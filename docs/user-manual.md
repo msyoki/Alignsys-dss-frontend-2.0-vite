@@ -69,7 +69,7 @@ From the toolbar you can also **Add Text** (and choose its colour) or void the d
 
 1. After uploading, choose **I want to send to others to sign**.
 2. Add each signer: email, and optionally a phone number for an SMS code. Turn on **Must log in** if they need a DSS account to sign.
-3. Set the signing order, and add a message if you like. To reuse this list later, select **Save this signing order as a workflow**; next time choose **Use a saved workflow**.
+3. Set the signing order, and add a message if you like. To reuse this list later, select **Save this signing order as a workflow**; next time choose **Use a saved workflow**. After choosing one of your own workflows you can add, remove or reorder its signers and select **Update workflow** to save the changes, or **Delete workflow**.
 4. Select **Place signature boxes** and draw each signer's boxes on the document. Each signer has their own colour.
 5. Select **Send for signing**. Signers get an email with a link.
 
@@ -111,9 +111,9 @@ Open **Administration** from the menu.
 |---|---|
 | **Users** | Add a user, import users from a CSV file, edit details, roles and licences |
 | **Documents** | See all of the organisation's documents and their logs; manage signers like the sender can |
-| **Workflows** | Create and delete organisation signing orders that everyone can use |
+| **Workflows** | Organisation signing orders that everyone can use. **Saved workflows** lists them: pick one to rename it (pencil), add or remove signers (with optional SMS OTP), then **Update Workflow**, or **Delete workflow**. **Create new workflow** takes a title and the signers in order, then **Save Workflow**. |
 | **Reports**, **Account logs**, **OTP activity** | Usage and activity |
-| **Settings** | Time zone, organisation logo, mailer (SMTP) settings, your own SMS provider |
+| **Settings** | Time zone, organisation logo, your own SMS provider, and **Mailer SMTP settings**: the current server on the left; on the right fill in only what changes, then **Update configuration** and confirm (**Clear** empties the form) |
 
 ## For Alignsys super admins
 

@@ -9,6 +9,14 @@ for (const [name, ann] of [['signature', { id: 1, type: 'image', isSignature: tr
   const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 800 });
   const nest = []; const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 150)); if (/validateDOMNesting/.test(m.text())) nest.push(m.text()); });
+  // Backend calls get an empty answer, so the result doesn't depend on the servers in .env.
+  await page.setRequestInterception(true);
+  page.on('request', (r) => { const u = r.url();
+    if (u.startsWith('data:') || u.startsWith('blob:') || u.startsWith(BASE) || u.includes('cdnjs.cloudflare.com')) return r.continue();
+    const h = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
+    if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: h });
+    r.respond({ status: 200, contentType: 'application/json', headers: h, body: '{}' });
+  });
   await page.goto(`${BASE}/qr/preview/none`, { waitUntil: 'domcontentloaded' });
   await page.evaluate(async (ann) => {
     document.body.innerHTML = '';

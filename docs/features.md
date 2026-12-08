@@ -44,7 +44,7 @@ Keep this file current: add, change or remove an entry in the same change that a
 | Feature | Notes | Where |
 |---|---|---|
 | Add signers | Email, optional phone, signing order, message, "must log in" | `dialogs/AddSignersDialog.jsx` |
-| Workflows | Save a signing order and reuse it (personal and organisation workflows) | `dialogs/AddSignersDialog.jsx`, admin Workflows |
+| Workflows | Save a signing order and reuse it (personal and organisation workflows); edit (Update workflow) or delete your own. Signing order and SMS phones are kept | `dialogs/AddSignersDialog.jsx`, admin Workflows |
 | Signature boxes | Draw each signer's boxes on the document | `components/viewer/PDFViewerSigningAreas.jsx`, `dialogs/SignersBoxDialog.jsx` |
 | Signing by email link | Signers open the link, optionally confirm a password or SMS code (OTP), and sign in their boxes | `pages/SigningRedirectPage.jsx`, `auth/AuthenticateGuest.jsx`, `dialogs/OtpDialog.jsx` |
 | Decline | Signer declines from the signing toolbar | `components/viewer/PDFViewerSigningLoader.jsx` |
@@ -69,7 +69,7 @@ Keep this file current: add, change or remove an entry in the same change that a
 |---|---|---|
 | Users | Add, import (CSV), edit, roles, licences | `admin/Users.jsx`, `admin/ImportUsersDialog.jsx`, `dialogs/NewUserDialog.jsx` |
 | Organisation documents and their logs | Admin can manage signers | `admin/DocumentLogs.jsx`, `dialogs/AdminDocDetailsDialog.jsx` |
-| Workflows | Organisation signing orders | `pages/dashboards/AdminDashboard.jsx` |
+| Workflows | Organisation signing orders: list, rename, add or remove signers (with SMS OTP), create, delete | `pages/dashboards/AdminDashboard.jsx` (`AddSignerForm`, `SignersList`), styles in `styles/AdminDashboard.css` |
 | Reports, account logs, OTP activity | | `admin/ReportsOverview.jsx`, `admin/ActivityLogs.jsx`, `admin/OtpLogs.jsx` |
 | Settings | Time zone, organisation logo, SMTP (mailer) settings, the organisation's own SMS provider | `admin/TimeZoneSettings.jsx`, `admin/CompanyEdits.jsx`, `admin/SmsProviderSettings.jsx` |
 

@@ -117,11 +117,7 @@ const AddSignersDialog = (props) => {
   const preventSelfSigning = props.preventSelfSigning ?? !isV1;
 
   // ── Delete URL ────────────────────────────────────────────────────────────
-  const buildDeleteUrl = props.buildDeleteUrl ?? (
-    isV1
-      ? (id) => `${constants.devApiBaseUrl}/api/workflow/${id}/delete/`
-      : (id) => `${constants.devApiBaseUrl}/api/workflows/${id}/`
-  );
+  const buildDeleteUrl = props.buildDeleteUrl ?? ((id) => `${constants.devApiBaseUrl}/api/workflow/${id}/delete/`);
 
   // ── Destructure remaining shared props ───────────────────────────────────
   const {
@@ -170,6 +166,7 @@ const AddSignersDialog = (props) => {
   const [loadingSend, setLoadingSend] = useState(false);
   const [loadingAddSigner, setLoadingAddSigner] = useState(false);
   const [loadingDeleteWorkflow, setLoadingDeleteWorkflow] = useState(false);
+  const [loadingUpdateWorkflow, setLoadingUpdateWorkflow] = useState(false);
 
   const otpAvailability = useOtpAvailability(!!opendialogaddsigners);
   useEffect(() => {
@@ -346,7 +343,8 @@ const AddSignersDialog = (props) => {
   const addMailList = async (e) => {
     e.preventDefault();
     setLoadingAddSigner(true);
-    clearWorkflow();
+    // A personal workflow stays selected so the new signer can be saved to it (Update workflow).
+    if (!workflow.startsWith('personal-')) clearWorkflow();
 
     const email = emailInputRef.current.value.trim();
 
@@ -428,6 +426,27 @@ const AddSignersDialog = (props) => {
     setSigners(next);
     setSignatureBoxes((prev) => reindexBoxes(prev, next));
     setSelectedUser(null); // positions changed; pick the signer again
+  };
+
+  // Saved signers in the shape the workflow API stores: email, plus phone for an SMS code.
+  const workflowSigners = (list) => list.map(({ email, phone }) => (phone ? { email, phone } : { email }));
+
+  // Save the current signing order (signers, order, SMS codes) over the selected personal workflow.
+  const updateWorkflow = async () => {
+    setLoadingUpdateWorkflow(true);
+    try {
+      await axios.put(
+        `${constants.devApiBaseUrl}/api/workflow/${workflow.split('-')[1]}/update/`,
+        { wfsigners: workflowSigners(signers) },
+        { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authTokens.access}` } },
+      );
+      await getWorkflows();
+      showAlert('Workflow was updated successfully', 'success');
+    } catch (err) {
+      const e = requestError(err, 'Could not update the workflow.');
+      showAlert(e.message, 'error', e.duration);
+    }
+    setLoadingUpdateWorkflow(false);
   };
 
   const saveWorkflow = async () => {
@@ -531,6 +550,11 @@ const AddSignersDialog = (props) => {
   const boxCount = (email) => signatureBoxes.find((b) => b.signer.email === email)?.annotations?.length || 0;
   const signersWithBoxes = signers.filter((s) => boxCount(s.email) > 0).length;
   const workflowIsPersonal = workflow.startsWith('personal-');
+  // The selected personal workflow's signers were changed here (added, removed, reordered).
+  // Not offered when its SMS codes were left off, so saving can't drop them by accident.
+  const savedPersonalWorkflow = workflowIsPersonal ? workflows.find((wf) => wf.id === +workflow.split('-')[1]) : null;
+  const personalWorkflowChanged = !!savedPersonalWorkflow && !workflowNote && signers.length > 0 &&
+    JSON.stringify(workflowSigners(signers)) !== JSON.stringify(workflowSigners(savedPersonalWorkflow.signers || []));
 
   // --- Render --------------------------------------------------------------
   return (
@@ -727,6 +751,19 @@ const AddSignersDialog = (props) => {
                 <Tooltip title="Remove this workflow's signers and start again">
                   <Button onClick={clearWorkflowSigners} sx={{ ...PILL_OUTLINE, minHeight: 30, py: 0.25, px: 1.5, fontSize: 12 }}>Clear</Button>
                 </Tooltip>
+                {personalWorkflowChanged && (
+                  <Tooltip title="Save these signers and this order to the workflow">
+                    <Button
+                      variant="contained"
+                      onClick={updateWorkflow}
+                      disabled={loadingUpdateWorkflow}
+                      startIcon={loadingUpdateWorkflow ? <CircularProgress size={12} color="inherit" /> : null}
+                      sx={{ ...PILL_OUTLINE, minHeight: 30, py: 0.25, px: 1.5, fontSize: 12, bgcolor: '#2757aa', color: '#fff', borderColor: '#2757aa', '&:hover': { bgcolor: '#1d4282', borderColor: '#1d4282' } }}
+                    >
+                      Update workflow
+                    </Button>
+                  </Tooltip>
+                )}
                 {workflowIsPersonal && (
                   <Button
                     onClick={() => deleteWorkflow(workflow.split('-')[1])}

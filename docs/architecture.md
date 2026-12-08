@@ -78,6 +78,7 @@ Email link ──► /mail/sign/... (SigningRedirectPage) ──► Authenticate
 
 - **PDF rendering:** react-pdf. The worker is set once in `config/pdfWorker.js`; every viewer imports it.
 - **Shared viewer parts** (`components/viewer/`): `SmoothPage`, `ViewerToolbar`, `useFitWidthZoom`, `usePanelWidth`, `ThumbnailOverlay`, `SignBoxVisual`, `signerColors`.
+- **Workflows** are saved signer lists. Personal: `api/workflows/` (list), `new/workflow/`, `workflow/<id>/update/`, `workflow/<id>/delete/`, used by `AddSignersDialog`. Organisation: `api/organization/workflows/` (list), `.../create/`, `.../<id>/update/`, `organization/workflow/<id>/delete/`, managed on the admin dashboard. A signer is `{ email, phone? }`; a phone means an SMS code, and the order sent is the signing order. Saves with phones are refused when the organisation can't send SMS codes.
 - **Annotations** are positions on a page (page number, x, y, width, height, page size) plus an image (signature, stamp) or text. They are sent to the backend when signing completes.
 - **Send for others from M-Files** (`pages/integration/sendforothers/`) is a self-contained flow with its own `api.js`, `auth.js` and viewer (`SfoSigningAreasViewer`), lazy-loaded so it doesn't add to the main bundle.
 
@@ -105,6 +106,6 @@ docs/          features, architecture, user manual
 
 ## Testing and build
 
-- `npm run smoke`: starts Vite on port 3010 and runs `tests/smoke/*.mjs` in headless Chrome with the backend mocked. Covers every route for each kind of user, the signature dialog, placing, every-page signing, deleting, and the shared dialogs.
+- `npm run smoke`: starts Vite on port 3010 and runs `tests/smoke/*.mjs` in headless Chrome with the backend mocked. Covers every route for each kind of user, the signature dialog, placing, every-page signing, deleting, the shared dialogs, the admin Workflows and SMTP panels, and editing a personal workflow. `npm run smoke -- <name>` runs only matching tests.
 - `npm run build`: production build to `dist/`. The host must send unknown paths to `index.html` (`web.config` does this on IIS).
 - Refactors are checked by building before and after with `--minify false` and comparing the output statement by statement.

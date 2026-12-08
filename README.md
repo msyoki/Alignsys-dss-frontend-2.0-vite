@@ -84,7 +84,7 @@ The backend addresses are read in [`src/config/env.js`](src/config/env.js), and 
 
 ## Testing
 
-`npm run smoke` starts a dev server on port 3010, runs every test in `tests/smoke/` in headless Chrome, and exits with code 1 if any check fails. The backend is mocked, so no server or real account is needed.
+`npm run smoke` starts a dev server on port 3010, runs every test in `tests/smoke/` in headless Chrome, and exits with code 1 if any check fails. `npm run smoke -- admin` runs only the tests whose file name contains "admin". The backend is mocked, so no server or real account is needed.
 
 | Test | Covers |
 |---|---|
@@ -95,6 +95,8 @@ The backend addresses are read in [`src/config/env.js`](src/config/env.js), and 
 | `delete-in-viewer.mjs` | Deleting a placed signature through the confirmation dialog, with its location |
 | `delete-dialog.mjs` | Delete dialog for signatures, stamps and text |
 | `slide-dialogs.mjs` | Dialogs that use the shared slide-up animation open and close |
+| `admin-settings.mjs` | Admin Workflows (pick, signers, Create tab) and Email (SMTP) panels, the SMTP confirm dialog |
+| `personal-workflow.mjs` | Send dialog: pick a personal workflow, change its signers, Update workflow, Delete workflow |
 
 Chrome is expected at its default Windows location. To use another, set `CHROME_PATH`:
 

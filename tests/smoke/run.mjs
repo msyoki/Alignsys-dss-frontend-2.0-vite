@@ -1,5 +1,6 @@
 // Runs every smoke test against a fresh dev server on port 3010.
 //   npm run smoke            (Chrome path: CHROME_PATH, default Windows install)
+//   npm run smoke -- admin   only the tests whose file name contains "admin"
 // Each test prints PASS/FAIL lines; any FAIL makes this exit with code 1.
 import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, mkdirSync } from 'node:fs';
@@ -20,7 +21,7 @@ if (!up) { console.error('Dev server did not start'); stop(); process.exit(1); }
 for (const path of ['/qr/preview/none', '/src/main.jsx', '/src/App.jsx']) { try { await (await fetch(BASE + path)).text(); } catch { /* ignore */ } }
 
 let failed = 0;
-for (const file of readdirSync('tests/smoke').filter((f) => f.endsWith('.mjs') && f !== 'run.mjs').sort()) {
+for (const file of readdirSync('tests/smoke').filter((f) => f.endsWith('.mjs') && f !== 'run.mjs' && (!process.argv[2] || f.includes(process.argv[2]))).sort()) {
   const r = spawnSync('node', [`tests/smoke/${file}`], { encoding: 'utf8', env: { ...process.env, SMOKE_BASE: BASE }, timeout: 300000 });
   const lines = `${r.stdout}${r.stderr}`.split('\n').filter((l) => /^(PASS|FAIL)/.test(l));
   const fails = lines.filter((l) => l.startsWith('FAIL'));
