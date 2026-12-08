@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Document, Page, pdfjs } from 'react-pdf';
+import { Document, Page } from 'react-pdf';
+import '../../../../config/pdfWorker';
 import SmoothPage from '../../../../components/preview/SmoothPage';
 import useFitWidthZoom from '../../../../components/preview/useFitWidthZoom';
 import usePanelWidth from '../../../../components/preview/usePanelWidth';
@@ -19,7 +20,6 @@ import SignBoxVisual from '../../../../components/preview/SignBoxVisual';
 import ViewerToolbar from '../../../../components/preview/ViewerToolbar';
 
 // Same worker source as the app's other PDF viewers (PDFViewerSigning, PDFViewerPreview).
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const SfoSigningAreasViewer = ({
     title, complete, uploadeddocument, height, signer,

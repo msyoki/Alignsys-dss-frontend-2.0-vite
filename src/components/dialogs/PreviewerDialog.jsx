@@ -10,7 +10,6 @@ import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
-import Slide from '@mui/material/Slide';
 
 import axios from 'axios'
 import CommentsDialog from './CommentsDialog';
@@ -25,6 +24,7 @@ import PDFViewerPreviewLoader from '../preview/PDFViewerPreviewLoader';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 import { PILL } from '../common/pillButton';
+import { SlideUpTransition } from '../common/dialogKit';
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -58,10 +58,6 @@ function a11yProps(index) {
     'aria-controls': `simple-tabpanel-${index}`,
   };
 }
-
-const Transition = React.forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
 
 function PreviewerDialog(props) {
   const theme = useTheme();
@@ -141,7 +137,7 @@ function PreviewerDialog(props) {
         fullScreen
         open={props.openpreviewerdialog}
         onClose={handleClose}
-        TransitionComponent={Transition}
+        TransitionComponent={SlideUpTransition}
         aria-labelledby="previewer-title"
       >
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>

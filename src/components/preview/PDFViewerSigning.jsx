@@ -12,7 +12,8 @@ import {
   FaRotateRight
 } from 'react-icons/fa6';
 import { FaThList } from "react-icons/fa";
-import { Document, Page, pdfjs } from 'react-pdf';
+import { Document, Page } from 'react-pdf';
+import '../../config/pdfWorker';
 import SmoothPage from './SmoothPage';
 import useFitWidthZoom from './useFitWidthZoom';
 import usePanelWidth from './usePanelWidth';
@@ -38,8 +39,6 @@ import { TfiLayoutSidebarNone } from "react-icons/tfi";
 import ThumbnailOverlay from "./ThumbnailOverlay";
 import ViewerToolbar from './ViewerToolbar';
 import { localDateISO } from '../../utils/datetime';
-// Configure PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const PDFViewerSigning = (props) => {
   // State

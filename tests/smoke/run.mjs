@@ -16,6 +16,8 @@ for (let i = 0; i < 60 && !up; i++) {
   try { up = (await fetch(BASE)).ok; } catch { await new Promise((r) => setTimeout(r, 1000)); }
 }
 if (!up) { console.error('Dev server did not start'); stop(); process.exit(1); }
+// Warm up: the first page load on a fresh server compiles a lot; tests shouldn't pay for it.
+for (const path of ['/qr/preview/none', '/src/main.jsx', '/src/App.jsx']) { try { await (await fetch(BASE + path)).text(); } catch { /* ignore */ } }
 
 let failed = 0;
 for (const file of readdirSync('tests/smoke').filter((f) => f.endsWith('.mjs') && f !== 'run.mjs').sort()) {

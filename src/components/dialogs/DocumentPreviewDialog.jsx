@@ -4,15 +4,11 @@ import Dialog from '@mui/material/Dialog';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
-import Slide from '@mui/material/Slide';
 
 import { FaTimes } from 'react-icons/fa';
 
 import PDFViewerPreviewLoader from '../preview/PDFViewerPreviewLoader';
-
-const Transition = React.forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
+import { SlideUpTransition } from '../common/dialogKit';
 
 function DocumentPreviewDialog(props) {
   const handleClose = () => {
@@ -24,7 +20,7 @@ function DocumentPreviewDialog(props) {
       fullScreen
       open={props.openpreviewerdialog}
       onClose={handleClose}
-      TransitionComponent={Transition}
+      TransitionComponent={SlideUpTransition}
       PaperProps={{
         sx: {
           display: 'flex',

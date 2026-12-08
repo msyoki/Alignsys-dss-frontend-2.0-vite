@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import {
-  Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, InputAdornment, Tooltip, Typography,
+  Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, InputAdornment, Slide, Tooltip, Typography,
 } from '@mui/material';
 import { FaArrowLeft, FaTimes } from 'react-icons/fa';
 import { PILL, PILL_OUTLINE_NEUTRAL } from './pillButton';
@@ -10,6 +10,11 @@ import { BRAND, NEUTRAL_COLORS } from '../layout/shellTheme';
  * Dialog building blocks in the Alignsys EDMS style (title bar, property grid,
  * compact fields, Cancel + primary action), with DSS's pill buttons.
  */
+
+/** Dialog opening animation: slides up from the bottom. <Dialog TransitionComponent={SlideUpTransition}> */
+export const SlideUpTransition = React.forwardRef(function SlideUpTransition(props, ref) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
 
 /**
  * Blue title bar: icon, title and an optional "• subtitle" (usually the item's name).

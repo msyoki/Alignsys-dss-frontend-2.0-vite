@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Document, Page, pdfjs } from 'react-pdf';
+import { Document, Page } from 'react-pdf';
+import '../../config/pdfWorker';
 import SmoothPage from './SmoothPage';
 import useFitWidthZoom from './useFitWidthZoom';
 import usePanelWidth from './usePanelWidth';
@@ -18,7 +19,6 @@ import { TfiLayoutSidebarNone } from "react-icons/tfi";
 import SignBoxVisual from './SignBoxVisual';
 import ViewerToolbar from './ViewerToolbar';
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const PDFViewerSigningAreas = ({
     title, complete, uploadeddocument, height, signer,

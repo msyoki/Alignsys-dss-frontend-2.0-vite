@@ -15,7 +15,7 @@ import { TiArrowBack } from "react-icons/ti";
 
 // Custom compoenent imports
 
-import { Document, Page, pdfjs } from 'react-pdf';
+import '../../config/pdfWorker';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 
 import '../../styles/CustomViewer.css';
@@ -63,8 +63,6 @@ function PDFViewerSigningLoader(props) {
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    // Configure PDF.js worker
-    pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
     const updateAnnotations = (updatedAnnotations) => {
         viewAnnotations()
