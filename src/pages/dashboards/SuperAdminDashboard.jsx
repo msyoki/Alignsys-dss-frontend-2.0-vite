@@ -13,7 +13,7 @@ import { companyLogoUrl } from '../../utils/companyLogo'
 import AppShell from '../../components/layout/AppShell'
 import BrandLogo from '../../components/common/BrandLogo';
 import '../../styles/AdminDashboard.css';
-import * as constants from '../../components/constants/constants';
+import * as constants from '../../config/env';
 import IndividualAccounts from '../../components/IndividualAccounts';
 import SuperAdminUsers from '../../components/admin/SuperAdminUsers';
 import Companies from '../../components/Companies';

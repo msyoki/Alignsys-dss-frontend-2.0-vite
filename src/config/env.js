@@ -25,5 +25,3 @@ export const supportEmail=import.meta.env.VITE_SUPPORT_EMAIL || ''
 
 
 
-//PSPDFKIT License
-export const license=import.meta.env.VITE_PSPDFKIT

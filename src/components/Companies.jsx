@@ -19,7 +19,7 @@ import {
 import HumanizedDate from './HumanizeDate.jsx';
 import AuthContext from '../context/Authcontext.jsx';
 import axios from 'axios';
-import * as constants from './constants/constants.js';
+import * as constants from '../config/env';
 
 
 import { ConfirmDialog, PropertyRow, PropertyValue } from './common/dialogKit';

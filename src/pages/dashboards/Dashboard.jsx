@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef, useCallback, useContext } from 'react';
 import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom';
-import * as constants from "../../components/constants/constants"
+import * as constants from "../../config/env"
 import { FaSave, FaTrashAlt, FaUserShield, FaKey } from 'react-icons/fa';
 import StatusDot, { DOT_COLORS } from '../../components/common/StatusDot';
 import AppShell from '../../components/layout/AppShell';
@@ -32,6 +32,7 @@ import { companyLogoUrl } from '../../utils/companyLogo'
 
 
 import AuthContext from '../../context/Authcontext.jsx';
+import { PUBLIC_IP_URL } from '../../config/links';
 
 function CustomTabPanel({ children, value, index, ...other }) {
     return (
@@ -357,7 +358,7 @@ function Dashboard() {
         try {
             let userip = "hidden"
             try {
-                const ipResponse = await axios.get('https://api.ipify.org?format=json');
+                const ipResponse = await axios.get(PUBLIC_IP_URL);
                 userip = ipResponse.data.ip
             } catch { }
             await axios.post(`${constants.devApiBaseUrl}/api/new/log/`, {
@@ -380,7 +381,7 @@ function Dashboard() {
         try {
             let userIp = "hidden"
             try {
-                const { data } = await axios.get('https://api.ipify.org?format=json');
+                const { data } = await axios.get(PUBLIC_IP_URL);
                 userIp = data.ip
             } catch { }
             await axios.post(`${constants.devApiBaseUrl}/api/new/log/`, {

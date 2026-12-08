@@ -5,12 +5,13 @@ import { useNavigate  } from "react-router-dom";
 // App-start screen while the session is restored (was LoadingDialog, which rendered closed).
 import Loading from '../components/loaders/Loading';
 import axios from "axios"
-import * as constants from '../components/constants/constants'
+import * as constants from '../config/env'
 import { setDisplayTimeZone } from '../utils/datetime'
 import { isValidEmail } from '../utils/email'
 const Authcontext= createContext()
 
 export default Authcontext;
+import { GEO_IP_URL } from '../config/links';
 
 // --- Token helpers ---------------------------------------------------------
 // The backend rotates refresh tokens and blacklists the old one on use, so a
@@ -105,7 +106,7 @@ export const AuthProvider = ({children}) => {
             var config = {
                 method: 'get',
                 maxBodyLength: Infinity,
-                url: 'https://ipapi.co/json',
+                url: GEO_IP_URL,
                 headers: {}
             };
         
@@ -163,7 +164,7 @@ export const AuthProvider = ({children}) => {
         var config = {
             method: 'get',
             maxBodyLength: Infinity,
-            url: 'https://ipapi.co/json',
+            url: GEO_IP_URL,
             headers: {}
         };
     
@@ -269,7 +270,7 @@ export const AuthProvider = ({children}) => {
             var config = {
                 method: 'get',
                 maxBodyLength: Infinity,
-                url: 'https://ipapi.co/json',
+                url: GEO_IP_URL,
                 headers: {}
             };
         

@@ -6,6 +6,7 @@ import { Spinner } from './StatusScreens';
 import logo from '../../../../images/ZFBLU.webp';
 import { buildSendPayload, otpUnavailableText, phoneProblems, sendToSigners } from '../api';
 import SignerOtp from './SignerOtp';
+import { ALIGNSYS_WEBSITE } from '../../../../config/links';
 
 const noop = () => {};
 const NO_BOXES = [];
@@ -166,7 +167,7 @@ export default function Overview({
           )}
         </div>
 
-        <a className="overview-logo" href="https://alignsys.tech" target="_blank" rel="noreferrer">
+        <a className="overview-logo" href={ALIGNSYS_WEBSITE} target="_blank" rel="noreferrer">
           <img src={logo} alt="Alignsys" />
         </a>
       </Grid>

@@ -13,7 +13,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 
 import axios from 'axios'
 import CommentsDialog from './CommentsDialog';
-import * as constants from '../constants/constants'
+import * as constants from '../../config/env'
 import PropTypes from 'prop-types';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';

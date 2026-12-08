@@ -2,7 +2,7 @@ import React, { useContext, useState } from 'react';
 import axios from 'axios';
 import { FaKey } from 'react-icons/fa';
 import ProfileDialog from '../components/dialogs/ProfileDialog.jsx';
-import * as constants from '../components/constants/constants';
+import * as constants from '../config/env';
 import AuthContext from '../context/Authcontext.jsx';
 import { effectiveTimeZone } from '../utils/datetime';
 

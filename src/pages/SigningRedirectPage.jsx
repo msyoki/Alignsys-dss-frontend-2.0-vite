@@ -13,7 +13,7 @@ import HelpBubble from '../components/HelpBubble';
 import '../styles/SigningLayout.css';
 import LoadingDialog from '../components/loaders/LoadingDialog';
 import CommentsDialog from '../components/dialogs/CommentsDialog';
-import * as constants from '../components/constants/constants';
+import * as constants from '../config/env';
 import DocumentLoading from '../components/loaders/DocumentLoading';
 import AuthGuestDialog from '../components/AuthenticateGuest';
 import HumanizedDate from '../components/HumanizeDate';
@@ -22,6 +22,7 @@ import PDFViewerSigningLoader from '../components/preview/PDFViewerSigningLoader
 import { Comment as CommentIcon } from '@mui/icons-material';
 import Button from '@mui/material/Button';
 import { PILL } from '../components/common/pillButton';
+import { PUBLIC_IP_URL } from '../config/links';
 
 function SigningRedirectPage() {
   const { user, authTokens } = useContext(Authcontext);
@@ -152,7 +153,7 @@ function SigningRedirectPage() {
       // Get IP and log
       try {
         // Using ipify - reliable and CORS-friendly
-        const ipResponse = await axios.get('https://api.ipify.org?format=json');
+        const ipResponse = await axios.get(PUBLIC_IP_URL);
         setIp(ipResponse.data.ip);
         log(data.docname, data.guid, ipResponse.data.ip, data.email);
       } catch {

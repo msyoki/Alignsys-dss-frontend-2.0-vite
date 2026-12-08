@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import * as constants from '../../components/constants/constants';
+import * as constants from '../../config/env';
 import { isValidEmail } from '../../utils/email';
 import { AuthLayout, Badge, Field, Heading, Icons } from '../../components/auth/AuthUi';
 

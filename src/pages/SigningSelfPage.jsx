@@ -15,13 +15,14 @@ import HelpBubble from '../components/HelpBubble';
 import '../styles/SigningLayout.css';
 import LoadingDialog from '../components/loaders/LoadingDialog';
 import CommentsDialog from '../components/dialogs/CommentsDialog';
-import * as constants from '../components/constants/constants';
+import * as constants from '../config/env';
 import { getDocumentBase64 } from '../api/documentFiles';
 import DocumentLoading from '../components/loaders/DocumentLoading';
 import AuthGuestDialog from '../components/AuthenticateGuest';
 import PDFViewerSigningLoader from '../components/preview/PDFViewerSigningLoader';
 import HumanizedDate from '../components/HumanizeDate';
 import { PILL } from '../components/common/pillButton';
+import { PUBLIC_IP_URL } from '../config/links';
 
 function SigningSelfPage() {
   const location = useLocation();
@@ -125,7 +126,7 @@ function SigningSelfPage() {
   // API calls
   const getIP = async () => {
     try {
-      const response = await fetch('https://api.ipify.org?format=json');
+      const response = await fetch(PUBLIC_IP_URL);
       const data = await response.json();
       setIp(data.ip);
     } catch {

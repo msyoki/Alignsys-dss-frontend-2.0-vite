@@ -8,6 +8,7 @@ import { StatusChip } from './dialogKit';
 import { PILL } from './pillButton';
 import alignsysLogo from '../../images/ZFBLU.webp';
 import { formatDateTime } from '../../utils/datetime';
+import { ALIGNSYS_WEBSITE } from '../../config/links';
 
 // "Document details" side panel, shared by the dashboard preview and the signing pages, in the
 // same layout as "Who signs where?" (place signature boxes). Display only.
@@ -172,7 +173,7 @@ export default function DocumentDetailsPanel({
         >
           Comments ({commentsCount})
         </Button>
-        <a href="https://alignsys.tech" target="_blank" rel="noopener noreferrer">
+        <a href={ALIGNSYS_WEBSITE} target="_blank" rel="noopener noreferrer">
           <img src={alignsysLogo} alt="Alignsys" style={{ height: 28, width: 'auto', maxWidth: 130, objectFit: 'contain', display: 'inline-block' }} />
         </a>
       </Box>

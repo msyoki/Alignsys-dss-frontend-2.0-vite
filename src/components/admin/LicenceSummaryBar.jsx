@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert, Box, Button, LinearProgress, Link, Typography } from '@mui/material';
 import { FaIdCard } from 'react-icons/fa';
 import { StatusChip } from '../common/dialogKit';
-import { supportEmail } from '../constants/constants';
+import { supportEmail } from '../../config/env';
 import { daysUntil, expiryLabel, expiryTone, formatCalendarDate } from './licenseFormat';
 
 const TONES = {

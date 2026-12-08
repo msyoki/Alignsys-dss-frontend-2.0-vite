@@ -8,7 +8,7 @@ import { FaEye, FaFileAlt, FaFileWord, FaFileExcel, FaFilePowerpoint, FaTimes } 
 import PDFViewerPreview from '../preview/PDFViewerPreview';
 import { PILL } from '../common/pillButton';
 import { BRAND, NEUTRAL_COLORS } from '../layout/shellTheme';
-import * as constants from '../constants/constants';
+import * as constants from '../../config/env';
 
 const ext = (name = '') => (name.match(/\.([^.]+)$/)?.[1] || '').toLowerCase();
 const IMAGE_EXT = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'];

@@ -1,1 +1,141 @@
-# REACT SIDE BAR DROPDOWN MENU USING FRAMER MOTION
+# Alignsys DSS: frontend
+
+The web app for **Alignsys Digital Signing Service (DSS)**. People use it to sign documents, send documents to others for signing, and track every document through to completion. Organisation admins manage their users and documents, and Alignsys super admins manage organisations and licences.
+
+Built with **React 18**, **Vite** and **MUI v5**. It talks to the DSS backend (Django) over a REST API.
+
+---
+
+## Features
+
+**Signing**
+- Sign your own documents: place a signature or stamp on one page or on every page, then move and resize it.
+- Saved signatures and stamps, with a default signature for one-click signing ("Sign with default signature").
+- Draw or upload a new signature, with optional email and date/time on the signature image.
+- Send documents to others: add signers, then draw each signer's signature boxes on the document.
+- Signers sign in the assigned boxes from the link in their email, optionally after an SMS code (OTP).
+- Text annotations, decline or void a document, and a QR code verification page for signed documents.
+
+**Dashboard**
+- Inbox (waiting for me), Outbox (waiting for others), Completed, Voided, Saved for later, Trashed.
+- Document details: signers and their status, activity log, comments, preview and download.
+- AI assistant panel for questions about the document you're viewing.
+
+**Organisation admin**
+- Users (add, import, edit), all of the organisation's documents and their logs, workflows.
+- Reports and logs, SMTP settings, time zone.
+
+**Super admin (Alignsys)**
+- Organisations, sign-ups waiting for approval, users, individual accounts and licences.
+
+**Integration**
+- Send for signing from Alignsys EDMS / M-Files (`/integration/sendforothers/:guid`).
+
+---
+
+## Getting started
+
+### Requirements
+- **Node.js 18 or later** (developed on Node 22) and npm.
+- A running DSS backend, plus the document and viewer services listed in `.env.example`.
+- **Google Chrome**, only for the smoke tests.
+
+### Install and run
+
+```bash
+npm install
+cp .env.example .env    # then fill in the addresses (see below)
+npm run dev             # http://127.0.0.1:3000
+```
+
+### Environment variables
+
+All settings live in `.env`, which is never committed. `.env.example` lists every variable the app reads. Only variables that start with `VITE_` reach the browser, and they're fixed at build time, so rebuild after changing them.
+
+| Variable | What it is |
+|---|---|
+| `VITE_AUTH_URL` | DSS backend (sign-in, users, documents, signing) |
+| `VITE_CORP_URL` | Document file service |
+| `VITE_VIEWER_SERVICE` | Document viewer service |
+| `VITE_ANNOTATIONS_URL` | Annotations service |
+| `VITE_BOT_URL` | AI assistant service |
+| `VITE_PUBLIC_FILE_URL` | *Optional.* Temporary public links, used to preview Office files before upload |
+| `VITE_SUPPORT_EMAIL` | *Optional.* Shown for "Request more licences" |
+| `VITE_ALIGNSYS_WEBSITE`, `VITE_EDMS_WEBSITE` | Public links (logo, sign-in page). Defaults are built in. |
+| `VITE_PUBLIC_IP_URL`, `VITE_GEO_IP_URL` | IP lookup recorded with signing and sign-in. Defaults are built in. |
+
+The backend addresses are read in [`src/config/env.js`](src/config/env.js), and the public links in [`src/config/links.js`](src/config/links.js).
+
+---
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run smoke` | Browser smoke tests (below) |
+
+---
+
+## Testing
+
+`npm run smoke` starts a dev server on port 3010, runs every test in `tests/smoke/` in headless Chrome, and exits with code 1 if any check fails. The backend is mocked, so no server or real account is needed.
+
+| Test | Covers |
+|---|---|
+| `routes.mjs` | Every route renders for a signed-out user, a user, an organisation admin and a super admin, with no errors |
+| `signature-dialog.mjs` | Choosing, creating, making default and deleting saved signatures |
+| `placing-toolbar.mjs` | Toolbar while placing a signature, Place again, Cancel |
+| `multipage.mjs` | Signing every page: proceed, Abort, the dialog can't be dismissed by accident |
+| `delete-in-viewer.mjs` | Deleting a placed signature through the confirmation dialog, with its location |
+| `delete-dialog.mjs` | Delete dialog for signatures, stamps and text |
+| `slide-dialogs.mjs` | Dialogs that use the shared slide-up animation open and close |
+
+Chrome is expected at its default Windows location. To use another, set `CHROME_PATH`:
+
+```bash
+CHROME_PATH="/usr/bin/google-chrome" npm run smoke
+```
+
+Screenshots are saved to `tests/smoke/shots/`, which git ignores. Run the smoke tests and `npm run build` before every pull request.
+
+---
+
+## Project structure
+
+```
+src/
+  api/           Calls to the backend, one module per area (accounts, documentFiles, licensing, otp, reports)
+  config/        env.js (backend addresses), links.js (public links), pdfWorker.js, muiTheme.js
+  context/       Authcontext: sign-in, tokens, token refresh, the current user
+  components/
+    common/      Shared building blocks: dialogKit (dialogs), buttons, filters
+    dialogs/     Dialogs (signature, signers, document details, confirmations, ...)
+    preview/     PDF viewers: signing, signing areas, preview, shared toolbar and hooks
+    dashboard/   Dashboard tabs (Inbox, Outbox, Completed, ...)
+    admin/       Organisation admin and super admin panels
+    loaders/     Loading screens and spinners
+    layout/      App shell and theme colours
+  pages/         One file per route (dashboards, auth, signing pages, integration)
+  hooks/  utils/  styles/  data/  images/
+tests/smoke/     Browser smoke tests and their sample PDF
+```
+
+---
+
+## Conventions
+
+- **Dialogs:** build them from [`dialogKit`](src/components/common/dialogKit.jsx) (`DialogHeader`, `DialogFooter`, `PrimaryButton`, `SecondaryButton`, `ConfirmDialog`, `SlideUpTransition`), so every dialog looks and behaves the same.
+- **Icons:** use [react-icons](https://react-icons.github.io/react-icons/) sets other than Font Awesome, with Lucide (`react-icons/lu`) as the first choice. Older code still uses Font Awesome; replace it when you're working in that file.
+- **Addresses:** never type a server address or external link into a component. Add it to `.env`, `.env.example` and `src/config/`.
+- **PDF viewers:** import `src/config/pdfWorker.js`; never set the pdf.js worker anywhere else.
+- **File names:** components in PascalCase (`.jsx`), hooks as `useSomething.js`, other code in camelCase (`.js`). No version suffixes (`2`, `Merged`): replace the old file instead.
+- **Copy:** British English ("organisation", "customise", "licence").
+
+---
+
+## Deployment
+
+`npm run build` writes a static site to `dist/`, which any static host can serve. Configure the host to send every unknown path to `index.html`, so routes like `/admin/dashboard` work when opened directly. `web.config` does this on IIS.

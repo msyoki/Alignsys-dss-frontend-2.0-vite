@@ -8,7 +8,7 @@ import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
-import * as constants from '../constants/constants';
+import * as constants from '../../config/env';
 import SignersBoxDialog from './SignersBoxDialog';
 import { signerColor } from '../preview/signerColors';
 import { isValidEmail } from '../../utils/email';

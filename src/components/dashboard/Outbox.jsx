@@ -21,6 +21,7 @@ import HumanizedDate from '../HumanizeDate';
 import CircularProgress from '@mui/material/CircularProgress';
 import TimedAlert from '../TimedAlert';
 import { Button } from '@mui/material';
+import { ALIGNSYS_WEBSITE } from '../../config/links';
 
 
 function Outbox(props) {
@@ -316,7 +317,7 @@ function Outbox(props) {
         )}
 
         <div className="d-flex justify-content-end card-footer  mx-3 mt-2 bg-white mb-0">
-          <a href="https://alignsys.tech" target="_blank" rel="noopener noreferrer">
+          <a href={ALIGNSYS_WEBSITE} target="_blank" rel="noopener noreferrer">
             <img src={logo} alt="Alignsys" style={{ height: 32, width: 'auto', maxWidth: 140, objectFit: 'contain', display: 'inline-block' }} />
           </a>
         </div>

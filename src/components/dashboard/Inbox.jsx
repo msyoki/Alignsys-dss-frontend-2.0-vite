@@ -8,7 +8,7 @@ import Box from '@mui/material/Box';
 import DocDetailsDialog from '../dialogs/DocDetailsDialog.jsx';
 
 import logo from '../../images/ZFBLU.webp';
-import * as constants from '../constants/constants.js';
+import * as constants from '../../config/env';
 import axios from 'axios';
 import AuthContext from '../../context/Authcontext';
 import {
@@ -24,6 +24,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import TimedAlert from '../TimedAlert.jsx';
 import { Button } from '@mui/material';
 import { PILL_COMPACT } from '../common/pillButton';
+import { ALIGNSYS_WEBSITE } from '../../config/links';
 
 
 function Inbox(props) {
@@ -365,7 +366,7 @@ function Inbox(props) {
         )}
 
         <div className="d-flex justify-content-end card-footer  mx-3 mt-2 bg-white mb-0">
-          <a href="https://alignsys.tech" target="_blank" rel="noopener noreferrer">
+          <a href={ALIGNSYS_WEBSITE} target="_blank" rel="noopener noreferrer">
             <img src={logo} alt="Alignsys" style={{ height: 32, width: 'auto', maxWidth: 140, objectFit: 'contain', display: 'inline-block' }} />
           </a>
         </div>
