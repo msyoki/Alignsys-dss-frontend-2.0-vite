@@ -1,6 +1,6 @@
 # Working on this project
 
-Alignsys DSS frontend: React 18, Vite, MUI v5. See README.md for features, setup and structure.
+Alignsys DSS frontend: React 18, Vite, MUI v5. See README.md for setup, and docs/ for features, architecture and the user manual.
 
 ## Where things go
 - Backend addresses: `src/config/env.js`. Public links: `src/config/links.js`. Each one comes from `.env`; add new ones to `.env.example` too. Never type a URL into a component.
@@ -18,6 +18,10 @@ Alignsys DSS frontend: React 18, Vite, MUI v5. See README.md for features, setup
 - Don't leave unused files, copies or debug scripts in `src/`.
 - User-facing text in British English (organisation, customise, licence).
 - When restyling, keep the existing logic and props.
+
+## Documentation
+- `docs/features.md`, `docs/architecture.md` and `docs/user-manual.md` must match the code. Any change to a feature, screen, label, route, backend call, `.env` variable or folder updates them in the same commit: follow the `update-docs` skill.
+- Work the way the `efficient-changes` skill describes: search instead of reading whole files, script bulk edits, prove behaviour-neutral changes with a before/after build comparison.
 
 ## Before a commit
 - `npm run build` must pass, and `npm run smoke` must pass. Add a smoke test in `tests/smoke/` for new flows.

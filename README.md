@@ -4,6 +4,8 @@ The web app for **Alignsys Digital Signing Service (DSS)**. People use it to sig
 
 Built with **React 18**, **Vite** and **MUI v5**. It talks to the DSS backend (Django) over a REST API.
 
+**Documentation:** [features](docs/features.md) · [architecture](docs/architecture.md) · [user manual](docs/user-manual.md)
+
 ---
 
 ## Features
@@ -123,6 +125,8 @@ src/
   pages/         One file per route (dashboards, auth, signing pages, integration)
   hooks/  utils/  styles/  data/  images/
 tests/smoke/     Browser smoke tests and their sample PDF
+docs/            Features, architecture, user manual
+.claude/skills/  Working guides for Claude Code (update-docs, efficient-changes)
 ```
 
 ---
