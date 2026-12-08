@@ -22,6 +22,7 @@ import '../../styles/PDFViewerTechedge.css';
 import { Tooltip, Slider } from '@mui/material';
 import DeleteAnnotationDialog from '../DeleteAnnotation';
 import MultipageInfoDialog from '../dialogs/MultipageInfoDialog';
+// eslint-disable-next-line no-unused-vars -- "Sign assigned areas" confirmation, switched off for now (see below)
 import SignSignatureBoxesDialog from '../dialogs/SignSignatureBoxesDialog';
 import ColorPicker from '../ColorPicker';
 import { PDFDocument, rgb } from 'pdf-lib';
@@ -59,7 +60,15 @@ const PDFViewerSigning = (props) => {
   const [initialPageForMultipage, setInitialPageForMultipage] = useState(null);
   const [multipageAnnotation, setMultipageAnnotation] = useState({});
   const [openMultipageInfoDialog, setOpenMultipageInfoDialog] = useState(false);
-  const [showSignatureBoxes, setShowSignatureBoxes] = useState(true);
+  // An assigned area is hidden only while a placed signature fills it. (This was a
+  // flag that was never switched back on, so after Replace Signature, deleting the
+  // signature or closing the dialog the areas stayed hidden with nothing in them.)
+  const areaKey = (a) => String(a.annotation_id ?? `${a.page_number}:${a.x}:${a.y}`);
+  const filledAreas = new Set(
+    (props.annotations || []).filter(a => a.isSignature && a.assignedArea).map(a => a.assignedArea)
+  );
+  const isAreaOpen = (a) => !filledAreas.has(areaKey(a));
+  const showSignatureBoxes = (props.signerAnnotations || []).some(isAreaOpen);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isAsideOpen, setIsAsideOpen] = useState(false);
   const [signatureBox, setSignatureBox] = useState({ x: 200, y: 350, width: 100, height: 25 });
@@ -201,6 +210,17 @@ const PDFViewerSigning = (props) => {
     }
   };
 
+  // Once the signature for the assigned areas is chosen, the signature dialog asks
+  // for openDialogSignBoxes. The "Sign assigned areas" confirmation is switched off
+  // for now (commented out below), so place it in every area straight away.
+  // To bring the confirmation back: remove this effect and uncomment the dialog.
+  useEffect(() => {
+    if (!props.openDialogSignBoxes) return;
+    addPredefinedAnnotationsWithPageDims();
+    props.setOpenDialogSignBoxes(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.openDialogSignBoxes]);
+
   const addPredefinedAnnotationsWithPageDims = () => {
     let updatedAnnotations = [...props.annotations]; // start from existing
 
@@ -222,6 +242,7 @@ const PDFViewerSigning = (props) => {
         originalText: annotation.text,
         originalColor: annotation.color,
         isDraggable: false,
+        assignedArea: areaKey(annotation), // which assigned area it fills
       };
 
       // Check if there's an existing annotation that matches everything except `src`
@@ -251,7 +272,6 @@ const PDFViewerSigning = (props) => {
     props.updateAnnotations(updatedAnnotations);
     props.setCustomImage(null);
     props.setSignatureExists(true);
-    setShowSignatureBoxes(false);
   };
 
 
@@ -718,7 +738,7 @@ const PDFViewerSigning = (props) => {
     const containerWidth = container ? container.offsetWidth : 0;
     const containerHeight = container ? container.offsetHeight : 0;
     const filteredAnnotations = (props.signerAnnotations || [])
-      .filter((annotation) => annotation && annotation.page_number === pageNumber);
+      .filter((annotation) => annotation && annotation.page_number === pageNumber && isAreaOpen(annotation));
 
     const pageScale = getScaleForPage(pageNumber) * zoom;
 
@@ -732,8 +752,8 @@ const PDFViewerSigning = (props) => {
               key={annotation.annotation_id}
               onClick={(e) => {
                 e.stopPropagation();
-                props.setClickedSignatureBox(true);
-                props.SignSignatureBoxes();
+                // Same as the Sign button (one-click signing when possible).
+                props.handleSign();
               }}
               style={{
                 position: "absolute",
@@ -827,7 +847,7 @@ const PDFViewerSigning = (props) => {
       });
     const boxes = showSignatureBoxes
       ? (props.signerAnnotations || [])
-        .filter(b => b && b.page_number === pageNumber)
+        .filter(b => b && b.page_number === pageNumber && isAreaOpen(b))
         .map(b => ({ id: `b_${b.annotation_id}`, kind: 'box', x: b.x, y: b.y, width: b.width, height: b.height, color: b.color }))
       : [];
 
@@ -1126,7 +1146,11 @@ const PDFViewerSigning = (props) => {
   // Render
   return (
     <>
+      {/* "Sign assigned areas" confirmation: not used for now (the signature goes
+          straight into the assigned areas, see the effect above). Keep it here
+          in case we go back to asking first.
       <SignSignatureBoxesDialog handleAnnotation={addPredefinedAnnotationsWithPageDims} open={props.openDialogSignBoxes} setOpen={props.setOpenDialogSignBoxes} areas={props.signerAnnotations} />
+      */}
       <MultipageInfoDialog open={openMultipageInfoDialog} setOpen={setOpenMultipageInfoDialog} stamp={props.isStamp} addMultipageAnnotation={addMultipageAnnotation} />
       <DeleteAnnotationDialog findAnnotationById={id => props.annotations.find(a => a.id === id)} deleteAnnotation={deleteAnnotation} selectedAnnotationId={selectedAnnotationId} setDeleteAnnotationDialog={setDeleteAnnotationDialog} deleteAnnotationDialog={deleteAnnotationDialog} />
 

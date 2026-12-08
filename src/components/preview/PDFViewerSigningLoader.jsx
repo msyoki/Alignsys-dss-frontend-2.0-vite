@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import SignatureDialog from "../dialogs/SignatureDialog";
+import SignatureDialog, { isDefaultItem } from "../dialogs/SignatureDialog";
 import { Tooltip } from '@mui/material';
 import Button from '@mui/material/Button';
-import { FaSignature, FaStamp, FaMapMarkerAlt, FaPenNib, FaBan, FaTimes } from 'react-icons/fa';
+import { FaSignature, FaStamp, FaPenNib, FaBan, FaTimes, FaSlidersH } from 'react-icons/fa';
+import { LuImages, LuMousePointerClick, LuReplace, LuX } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import ConfirmCompleteDialog from "../dialogs/ConfirmCompleteDialog";
 import SigningOptionDialog from "../dialogs/SigningOptionDialog";
@@ -29,6 +30,7 @@ function PDFViewerSigningLoader(props) {
     const [textAnnotation, setTextAnnotations] = useState([])
     const [signedAt, setSignedAt] = useState(null) // when Finish was clicked
     const [isStamp, setIsStamp] = useState(false)
+    const [pickerMode, setPickerMode] = useState('auto') // auto: one-click signing | choose: always show the dialog
     const [openSignatureOptions, setOpenSignatureOptions] = React.useState(false);
     const [hasSignature, setSignatureExists] = useState(false)
 
@@ -177,7 +179,25 @@ function PDFViewerSigningLoader(props) {
         // console.log('Text Annotations:', textAnnotations);
     };
 
-    function handleSign() {
+    // Saved signatures are loaded up front, so the toolbar knows whether to offer
+    // "Customize signature" (the signature dialog refreshes them again when it opens).
+    useEffect(() => {
+        if (props.currentsignerEmail) props.getSavedSignatures?.();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [props.currentsignerEmail]);
+    const savedSignatureCount = Array.isArray(props.signersavedsignatures) ? props.signersavedsignatures.length : 0;
+    // "Sign with default signature" only when one of the saved signatures is the default.
+    const hasDefaultSignature = Array.isArray(props.signersavedsignatures) && props.signersavedsignatures.some(isDefaultItem);
+
+    /**
+     * Sign (and the signer's "Sign here" boxes): after choosing where it goes,
+     * the signature is placed in one click when possible (see SignatureDialog).
+     * mode "choose" always opens the signature dialog: "Customize signature", and
+     * "Replace Signature" once one is placed (unchanged behaviour).
+     */
+    function handleSign(modeArg) {
+        const mode = typeof modeArg === 'string' ? modeArg : (hasSignature ? 'choose' : 'auto');
+        setPickerMode(mode);
         setPendingMultipage(false);
         const signatureExists = annotations.some(annotation => annotation.isSignature === true);
         if (signatureExists) {
@@ -214,6 +234,7 @@ function PDFViewerSigningLoader(props) {
         }
 
         setIsStamp(true);
+        setPickerMode('choose');
         props.newSignature();
         props.setSinglepage(false);
         props.setMultipage(false);
@@ -376,6 +397,7 @@ function PDFViewerSigningLoader(props) {
 
                 pdskPlaceSignature={placeSignature}
                 isStamp={isStamp}
+                autoPlace={pickerMode === 'auto' && !isStamp}
                 setOpenDialogSignBoxes={setOpenDialogSignBoxes}
                 clickedSignatureBox={props.clickedSignatureBox}
                 multipage={props.multipage}
@@ -401,25 +423,76 @@ function PDFViewerSigningLoader(props) {
 
                     const iconSize = 13;
 
+                    // Next to Sign, before a signature is placed, when the signer has saved
+                    // signatures: always opens the signature dialog (pick, set default, draw…).
+                    const chooseSignatureBtn = !hasSignature && savedSignatureCount > 0 ? (
+                        <Tooltip title="Use a different signature, or turn the email and date on or off">
+                            <Button
+                                variant="outlined"
+                                color="inherit"
+                                onClick={() => handleSign('choose')}
+                                startIcon={<FaSlidersH style={{ color: '#2757aa' }} size={iconSize} />}
+                                sx={pillBtn}
+                            >
+                                <span style={{ color: '#2757aa' }}>Customize signature</span>
+                            </Button>
+                        </Tooltip>
+                    ) : null;
+
+                    // A signature or stamp has been picked and follows the pointer until the
+                    // page is clicked: show only that prompt (and Cancel) instead of Sign,
+                    // Customize signature and Stamp.
+                    const placing = selectedTool === 'image' && !!customImage && !props.openDialogSignBoxes;
+                    const cancelPlacing = () => { setSelectedTool(null); setCustomImage(null); };
+
                     return (
                         <>
                             {/* Signature / Stamp */}
-                            <div className="col-12 col-md-6 d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mb-2 mb-md-0">
+                            <div className="col-12 col-md-6 d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-2 mb-2 mb-md-0">
 
-                                {/* Primary actions first (most important on mobile) */}
-                                {props.tempUploadedsignature ? (
+                                {placing ? (
+                                    <>
+                                        <span role="status" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', borderRadius: 999, background: '#e3edf7', color: '#1a3a7a', fontSize: 13, fontWeight: 600 }}>
+                                            <LuMousePointerClick size={16} aria-hidden />
+                                            {windowWidth < 768 ? 'Tap' : 'Click'} the page to place your {isStamp ? 'stamp' : 'signature'}
+                                        </span>
+                                        <Tooltip title={`Don't place the ${isStamp ? 'stamp' : 'signature'}`}>
+                                            <Button variant="outlined" color="inherit" onClick={cancelPlacing} startIcon={<LuX size={iconSize} />} sx={pillBtn}>
+                                                Cancel
+                                            </Button>
+                                        </Tooltip>
+                                    </>
+                                ) : props.tempUploadedsignature ? (
                                     <>
                                         <Tooltip title="Place signature on current page">
                                             <Button
                                                 variant="contained"
                                                 color={hasSignature ? 'warning' : 'primary'}
                                                 onClick={handleSign}
-                                                startIcon={<FaSignature size={iconSize} />}
+                                                startIcon={hasSignature ? <LuReplace size={iconSize} /> : <FaSignature size={iconSize} />}
                                                 sx={pillBtn}
                                             >
                                                 {hasSignature ? 'Replace Signature' : 'Sign'}
                                             </Button>
                                         </Tooltip>
+                                        {chooseSignatureBtn}
+                                             {/* Secondary action LAST on mobile */}
+                                        {!props.clickedSignatureBox &&
+                                            !pendingMultipage &&
+                                            hasSignature && (
+                                                <Tooltip title="Place again">
+                                                    <Button
+                                                        variant="outlined"
+                                                        color="inherit"
+                                                        onClick={placeSignatureAgain}
+                                                        startIcon={<LuImages style={{ color: '#2757aa' }} size={iconSize} />}
+                                                        sx={pillBtn}
+                                                    >
+                                                        <span style={{ color: '#2757aa' }}> Place {isStamp ? 'Stamp' : 'Signature'} Again</span>
+
+                                                    </Button>
+                                                </Tooltip>
+                                            )}
 
                                         <Tooltip title="Place stamp on current page">
                                             <Button
@@ -432,23 +505,7 @@ function PDFViewerSigningLoader(props) {
                                             </Button>
                                         </Tooltip>
 
-                                        {/* Secondary action LAST on mobile */}
-                                        {!props.clickedSignatureBox &&
-                                            !pendingMultipage &&
-                                            hasSignature && (
-                                                <Tooltip title="Place again">
-                                                    <Button
-                                                        variant="outlined"
-                                                        color="inherit"
-                                                        onClick={placeSignatureAgain}
-                                                        startIcon={<FaMapMarkerAlt style={{ color: '#2757aa' }} size={iconSize} />}
-                                                        sx={pillBtn}
-                                                    >
-                                                        <span style={{ color: '#2757aa' }}> Place {isStamp ? 'Stamp' : 'Signature'} Again</span>
-
-                                                    </Button>
-                                                </Tooltip>
-                                            )}
+                                   
                                     </>
                                 ) : (
                                     <>
@@ -459,9 +516,10 @@ function PDFViewerSigningLoader(props) {
                                                 startIcon={<FaSignature size={iconSize} />}
                                                 sx={pillBtn}
                                             >
-                                                Sign
+                                                {hasDefaultSignature ? 'Sign with default signature' : 'Sign'}
                                             </Button>
                                         </Tooltip>
+                                        {chooseSignatureBtn}
 
                                         <Tooltip title="Place stamp on current page">
                                             <Button
@@ -479,7 +537,7 @@ function PDFViewerSigningLoader(props) {
 
                             {/* Complete (make it visually centered & dominant on mobile) */}
                             <div className="col-12 col-md-2 d-flex justify-content-center mb-2 mb-md-0 empty-collapse">
-                                {hasSignature && !pendingMultipage && (
+                                {hasSignature && !pendingMultipage && !placing && (
                                     <Tooltip title="Complete signing">
                                         <Button
                                             fullWidth

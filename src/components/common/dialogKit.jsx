@@ -2,7 +2,7 @@ import React, { useId } from 'react';
 import {
   Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, InputAdornment, Tooltip, Typography,
 } from '@mui/material';
-import { FaTimes } from 'react-icons/fa';
+import { FaArrowLeft, FaTimes } from 'react-icons/fa';
 import { PILL, PILL_OUTLINE_NEUTRAL } from './pillButton';
 import { BRAND, NEUTRAL_COLORS } from '../layout/shellTheme';
 
@@ -15,10 +15,15 @@ import { BRAND, NEUTRAL_COLORS } from '../layout/shellTheme';
  * Blue title bar: icon, title and an optional "• subtitle" (usually the item's name).
  * `onClose` adds a close ✕; with `closeLabel` it becomes a labelled button ("Close preview ✕").
  */
-export const DialogHeader = ({ id, icon, title, subtitle, onClose, closeLabel }) => (
-  <DialogTitle id={id} sx={{ bgcolor: BRAND.primary, color: '#fff', py: 0.9, pl: 2, pr: onClose ? 1 : 2 }}>
+export const DialogHeader = ({ id, icon, title, subtitle, onClose, closeLabel, onBack, backLabel = 'Back' }) => (
+  <DialogTitle id={id} sx={{ bgcolor: BRAND.primary, color: '#fff', py: 0.9, pl: onBack ? 1 : 2, pr: onClose ? 1 : 2 }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minHeight: 30, minWidth: 0 }}>
-      {icon && <Box component="span" aria-hidden sx={{ display: 'inline-flex', fontSize: 15, flexShrink: 0 }}>{icon}</Box>}
+      {onBack && (
+        <IconButton aria-label={backLabel} onClick={onBack} size="small" sx={{ color: '#fff', flexShrink: 0, '&:hover': { bgcolor: 'rgba(255,255,255,0.14)' } }}>
+          <FaArrowLeft size={13} />
+        </IconButton>
+      )}
+      {!onBack && icon && <Box component="span" aria-hidden sx={{ display: 'inline-flex', fontSize: 15, flexShrink: 0 }}>{icon}</Box>}
       <Typography component="span" sx={{ fontSize: 14.5, fontWeight: 600, lineHeight: 1.2, flexShrink: 0 }}>{title}</Typography>
       {subtitle && (
         <>
