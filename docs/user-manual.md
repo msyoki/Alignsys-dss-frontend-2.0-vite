@@ -111,7 +111,7 @@ Open **Administration** from the menu.
 |---|---|
 | **Users** | Add a user, import users from a CSV file, edit details, roles and licences |
 | **Documents** | See all of the organisation's documents and their logs; manage signers like the sender can |
-| **Workflows** | Organisation signing orders that everyone can use. **Saved workflows** lists them: pick one to rename it (pencil), add or remove signers (with optional SMS OTP), then **Update Workflow**, or **Delete workflow**. **Create new workflow** takes a title and the signers in order, then **Save Workflow**. |
+| **Workflows** | Organisation signing orders that everyone can use. **Saved workflows** lists them: pick one to rename it (pencil next to the title), add or remove signers, change the signing order with the up and down arrows, or select a signer's pencil to turn **SMS OTP verification** on or off and change their phone number, then **Update Workflow**, or **Delete workflow**. **Create new workflow** takes a title and the signers in order, then **Save Workflow**. |
 | **Reports**, **Account logs**, **OTP activity** | Usage and activity |
 | **Settings** | Time zone, organisation logo, your own SMS provider, and **Mailer SMTP settings**: the current server on the left; on the right fill in only what changes, then **Update configuration** and confirm (**Clear** empties the form) |
 

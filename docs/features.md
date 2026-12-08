@@ -69,7 +69,7 @@ Keep this file current: add, change or remove an entry in the same change that a
 |---|---|---|
 | Users | Add, import (CSV), edit, roles, licences | `admin/Users.jsx`, `admin/ImportUsersDialog.jsx`, `dialogs/NewUserDialog.jsx` |
 | Organisation documents and their logs | Admin can manage signers | `admin/DocumentLogs.jsx`, `dialogs/AdminDocDetailsDialog.jsx` |
-| Workflows | Organisation signing orders: list, rename, add or remove signers (with SMS OTP), create, delete | `pages/dashboards/AdminDashboard.jsx` (`AddSignerForm`, `SignersList`), styles in `styles/AdminDashboard.css` |
+| Workflows | Organisation signing orders: list, rename, add, remove and reorder signers, edit a signer's SMS OTP and phone, create, delete | `pages/dashboards/AdminDashboard.jsx` (`AddSignerForm`, `SignersList`), styles in `styles/AdminDashboard.css` |
 | Reports, account logs, OTP activity | | `admin/ReportsOverview.jsx`, `admin/ActivityLogs.jsx`, `admin/OtpLogs.jsx` |
 | Settings | Time zone, organisation logo, SMTP (mailer) settings, the organisation's own SMS provider | `admin/TimeZoneSettings.jsx`, `admin/CompanyEdits.jsx`, `admin/SmsProviderSettings.jsx` |
 

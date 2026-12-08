@@ -29,6 +29,7 @@ page.on('request', (r) => {
   if (u.includes('/api/token/refresh/')) body = JSON.stringify(tokens);
   else if (u.includes('/api/organization/workflows/')) body = JSON.stringify(workflows);
   else if (u.includes('/api/get/smtp/configs/')) body = JSON.stringify(smtp);
+  else if (u.includes('otp/availability')) body = JSON.stringify({ available: true });
   r.respond({ status: 200, contentType: 'application/json', headers: h, body });
 });
 const errors = []; page.on('pageerror', (e) => errors.push(e.message.slice(0, 140)));
@@ -52,6 +53,29 @@ check(await clickText('Contract approvals', '.wf-item .wf-item-title'), 'workflo
 await wait(500);
 t = await bodyText();
 check(t.includes('legal@example.com') && t.includes('OTP') && t.includes('Delete workflow'), 'signers, OTP tag and delete shown');
+check(!t.includes('Update Workflow'), 'no Update Workflow before a change');
+const order = () => page.evaluate(() => [...document.querySelectorAll('.wf-signer-email')].map((e) => e.innerText));
+await page.click('[aria-label="Move legal@example.com down"]');
+await wait(300);
+check(JSON.stringify(await order()) === JSON.stringify(['finance@example.com', 'legal@example.com']), 'signer can be moved down', JSON.stringify(await order()));
+check(await page.evaluate(() => document.body.innerText.includes('Update Workflow')), 'Update Workflow shows after reordering');
+// Edit: give finance an SMS code, then take legal's away.
+await page.click('[aria-label="Edit finance@example.com"]');
+await wait(300);
+await page.click('[aria-label="SMS OTP for finance@example.com"]');
+await wait(200);
+await page.type('.wf-signer-editor input[type=tel]', '733000222');
+await clickText('Save', '.wf-signer-editor button');
+await wait(300);
+t = await bodyText();
+check(t.includes('+254733000222'), 'phone added through the editor');
+await page.click('[aria-label="Edit legal@example.com"]');
+await wait(300);
+await page.click('[aria-label="SMS OTP for legal@example.com"]');
+await clickText('Save', '.wf-signer-editor button');
+await wait(300);
+t = await bodyText();
+check(!t.includes('+254722000111'), 'SMS OTP turned off through the editor');
 await page.screenshot({ path: 'tests/smoke/shots/admin-workflows.png', fullPage: true });
 check(await clickText('Create new workflow', '.wf-tab'), 'Create tab found');
 await wait(400);

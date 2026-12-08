@@ -2,7 +2,7 @@ import React, { useRef, useContext, useState, useEffect, useCallback } from 'rea
 import '../../styles/Dashboard.css'
 import '../../styles/AdminDashboard.css'
 import { FaUserPlus, FaMobile, FaUserShield, FaTrashAlt, FaUser, FaFolderOpen, FaList, FaProjectDiagram, FaImages, FaCog } from 'react-icons/fa';
-import { LuCheck, LuEye, LuEyeOff, LuPencil, LuPlus, LuServer, LuShieldCheck, LuTrash2, LuUserCheck, LuUserPlus, LuUsers, LuX } from 'react-icons/lu';
+import { LuCheck, LuEye, LuEyeOff, LuPencil, LuPlus, LuServer, LuShieldCheck, LuTrash2, LuUserCheck, LuUserPlus, LuUsers, LuX, LuChevronUp, LuChevronDown } from 'react-icons/lu';
 import AuthContext from '../../context/AuthContext'
 import axios from 'axios'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -147,46 +147,124 @@ const AddSignerForm = ({
     </form>
 )
 
-const SignersList = ({ signers, removeSigner }) => (
-    <div className="wf-signers">
-        <div className="wf-section-label">
-            <span>Signers, in signing order</span>
-            <span>{signerCount(signers.length)}</span>
+// "+254722000111" -> { code: '+254', number: '722000111' } (longest matching dial code).
+const splitPhone = (phone = '') => {
+    const codes = ['+254', ...jsonPhoneCodesData.map((c) => c.dial_code)].filter(Boolean)
+    const code = codes.filter((c) => phone.startsWith(c)).sort((a, b) => b.length - a.length)[0] || '+254'
+    return { code, number: phone.startsWith(code) ? phone.slice(code.length) : phone.replace(/^\+/, '') }
+}
+
+// Inline editor for one signer: SMS OTP on/off and the phone number.
+const SignerEditor = ({ signer, otpAvailable, otpMessage, onSave, onCancel }) => {
+    const initial = splitPhone(signer.phone || '')
+    const [otp, setOtp] = useState(!!signer.phone)
+    const [code, setCode] = useState(initial.code)
+    const [number, setNumber] = useState(signer.phone ? initial.number : '')
+    const [error, setError] = useState('')
+    const save = () => {
+        if (otp && !otpAvailable) return setError(otpMessage || 'SMS codes are not available for your organisation.')
+        if (otp && !/^[1-9][0-9]{6,14}$/.test(number.trim())) return setError('Enter a valid phone number without the country code, e.g. 722XXXXXX')
+        onSave(otp ? `${code}${number.trim()}` : '')
+    }
+    return (
+        <div className="wf-signer-editor">
+            <div className="wf-add-option">
+                <Tooltip title={!otpAvailable && !signer.phone ? otpMessage : ''} placement="top">
+                    <span>
+                        <Switch size="small" checked={otp} disabled={!otpAvailable && !otp}
+                            onChange={(e) => { setOtp(e.target.checked); setError('') }}
+                            inputProps={{ 'aria-label': `SMS OTP for ${signer.email}` }} />
+                    </span>
+                </Tooltip>
+                <span>SMS OTP verification</span>
+            </div>
+            {otp && (
+                <div className="wf-add-row">
+                    <select className="admin-input wf-add-code" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Select country code">
+                        <option value="+254">Kenya (+254)</option>
+                        {jsonPhoneCodesData.map((item, index) => (
+                            <option key={index} value={item.dial_code}>{item.name} ({item.dial_code})</option>
+                        ))}
+                    </select>
+                    <input className="admin-input wf-add-phone" type="tel" maxLength={15} placeholder="e.g. 722XXXXXX"
+                        value={number} onChange={(e) => { setNumber(e.target.value); setError('') }} aria-label="Phone number"
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save() } }} />
+                </div>
+            )}
+            {error && <div className="wf-editor-error" role="alert">{error}</div>}
+            <div className="wf-editor-actions">
+                <Button type="button" variant="outlined" sx={PILL} onClick={onCancel}>Cancel</Button>
+                <Button type="button" variant="contained" sx={PILL} onClick={save}>Save</Button>
+            </div>
         </div>
-        <ol className="wf-signer-list">
-            {signers.map((item, index) => (
-                <li key={index} className="wf-signer">
-                    <span className="wf-signer-num">{index + 1}</span>
-                    <span className="wf-signer-main">
-                        <span className="wf-signer-email">{item.email}</span>
-                        {item.phone && <span className="wf-signer-phone">{item.phone}</span>}
-                    </span>
-                    <span className="wf-signer-tags">
-                        {item.phone && (
-                            <Tooltip title="OTP authentication enabled" placement="top">
-                                <span className="wf-tag wf-tag-otp"><LuShieldCheck aria-hidden="true" />OTP</span>
-                            </Tooltip>
+    )
+}
+
+// Signers of a workflow in signing order: move up/down, edit SMS OTP and phone, remove.
+const SignersList = ({ signers, removeSigner, moveSigner, updateSigner, otpAvailable = true, otpMessage = '' }) => {
+    const [editing, setEditing] = useState(null) // email of the signer being edited
+    return (
+        <div className="wf-signers">
+            <div className="wf-section-label">
+                <span>Signers, in signing order</span>
+                <span>{signerCount(signers.length)}</span>
+            </div>
+            <ol className="wf-signer-list">
+                {signers.map((item, index) => (
+                    <li key={item.email} className={`wf-signer${editing === item.email ? ' is-editing' : ''}`}>
+                        <span className="wf-signer-num">{index + 1}</span>
+                        <span className="wf-signer-main">
+                            <span className="wf-signer-email">{item.email}</span>
+                            {item.phone && <span className="wf-signer-phone">{item.phone}</span>}
+                        </span>
+                        <span className="wf-signer-tags">
+                            {item.phone && (
+                                <Tooltip title="OTP authentication enabled" placement="top">
+                                    <span className="wf-tag wf-tag-otp"><LuShieldCheck aria-hidden="true" />OTP</span>
+                                </Tooltip>
+                            )}
+                            {item.authenticate && (
+                                <Tooltip title="Account verification enabled" placement="top">
+                                    <span className="wf-tag wf-tag-verify"><LuUserCheck aria-hidden="true" />Verified</span>
+                                </Tooltip>
+                            )}
+                            {moveSigner && (
+                                <>
+                                    <button type="button" className="admin-icon-btn" title="Move up" aria-label={`Move ${item.email} up`}
+                                        disabled={index === 0} onClick={() => moveSigner(index, -1)}><LuChevronUp /></button>
+                                    <button type="button" className="admin-icon-btn" title="Move down" aria-label={`Move ${item.email} down`}
+                                        disabled={index === signers.length - 1} onClick={() => moveSigner(index, 1)}><LuChevronDown /></button>
+                                </>
+                            )}
+                            {updateSigner && (
+                                <button type="button" className="admin-icon-btn" title="Edit signer" aria-label={`Edit ${item.email}`}
+                                    onClick={() => setEditing(editing === item.email ? null : item.email)}><LuPencil /></button>
+                            )}
+                            <button
+                                type="button"
+                                className="admin-icon-btn"
+                                title="Remove signer"
+                                aria-label={`Remove ${item.email}`}
+                                onClick={e => removeSigner(e, item.email)}
+                            >
+                                <LuX />
+                            </button>
+                        </span>
+                        {editing === item.email && (
+                            <SignerEditor
+                                signer={item}
+                                otpAvailable={otpAvailable}
+                                otpMessage={otpMessage}
+                                onCancel={() => setEditing(null)}
+                                onSave={(phone) => { updateSigner(item.email, phone); setEditing(null) }}
+                            />
                         )}
-                        {item.authenticate && (
-                            <Tooltip title="Account verification enabled" placement="top">
-                                <span className="wf-tag wf-tag-verify"><LuUserCheck aria-hidden="true" />Verified</span>
-                            </Tooltip>
-                        )}
-                        <button
-                            type="button"
-                            className="admin-icon-btn"
-                            title="Remove signer"
-                            aria-label={`Remove ${item.email}`}
-                            onClick={e => removeSigner(e, item.email)}
-                        >
-                            <LuX />
-                        </button>
-                    </span>
-                </li>
-            ))}
-        </ol>
-    </div>
-);
+                    </li>
+                ))}
+            </ol>
+        </div>
+    )
+}
 
 function AdminDashboard() {
     // --- State ---
@@ -270,6 +348,28 @@ function AdminDashboard() {
             }
             return updated
         })
+    }, [value2])
+
+    // Change the signing order: swap a signer with the one above (-1) or below (+1).
+    const moveSigner = useCallback((index, direction) => {
+        setSigners(prev => {
+            const target = index + direction
+            if (target < 0 || target >= prev.length) return prev
+            const next = [...prev];
+            [next[index], next[target]] = [next[target], next[index]]
+            return next
+        })
+        if (value2 === 0) setUpdateWorkflow(true)
+    }, [value2])
+
+    // Turn SMS OTP on (with a phone number) or off (empty phone) for one signer.
+    const updateSigner = useCallback((email, phone) => {
+        setSigners(prev => prev.map(s => {
+            if (s.email !== email) return s
+            const { phone: _old, ...rest } = s // eslint-disable-line no-unused-vars
+            return phone ? { ...rest, phone } : rest
+        }))
+        if (value2 === 0) setUpdateWorkflow(true)
     }, [value2])
 
     const addMailList = useCallback((e) => {
@@ -490,8 +590,12 @@ function AdminDashboard() {
             setSigners([])
             getWorkflows()
         } catch (error) {
+            // Show why: an SMS (OTP) block or the server's own message, else a general one.
+            const e = otpError(error, "Error creating workflow, please try again later")
+            const d = error?.response?.data || {}
+            const text = e.code ? e.message : [d.detail, d.error, d.message].find((v) => typeof v === 'string' && v.trim())
             setOpenAlert(true)
-            setAlertMsg("Error creating workflow, please try again later")
+            setAlertMsg(text || (error?.response ? `Error creating workflow (server error ${error.response.status}), please try again later` : "Could not reach the server, check your connection"))
             setAlertSeverity("error")
         }
         setWorkflowLoading(false)
@@ -1024,7 +1128,7 @@ function AdminDashboard() {
                                                 )}
                                                 {(signers?.length > 0 || workflow) && (
                                                     <div className='wf-body'>
-                                                        {signers?.length > 0 && <SignersList signers={signers} removeSigner={removeSigner} />}
+                                                        {signers?.length > 0 && <SignersList signers={signers} removeSigner={removeSigner} moveSigner={moveSigner} updateSigner={updateSigner} otpAvailable={otpAvailability.available} otpMessage={otpAvailability.message} />}
                                                         {workflow && (
                                                             <AddSignerForm
                                                                 onSubmit={addMailList}
@@ -1080,7 +1184,7 @@ function AdminDashboard() {
                                                     </label>
                                                 )}
                                                 {signers?.length > 0
-                                                    ? <SignersList signers={signers} removeSigner={removeSigner} />
+                                                    ? <SignersList signers={signers} removeSigner={removeSigner} moveSigner={moveSigner} updateSigner={updateSigner} otpAvailable={otpAvailability.available} otpMessage={otpAvailability.message} />
                                                     : <p className='wf-empty'>Add the people who sign, in the order they sign.</p>}
                                             </form>
                                             <div className='wf-body pt-0'>
