@@ -1,6 +1,6 @@
 import * as React from 'react';
-import autoSizeColumns from './common/autoSizeColumns';
-import DateRangeFilter from './common/DateRangeFilter';
+import autoSizeColumns from '../common/autoSizeColumns';
+import DateRangeFilter from '../common/DateRangeFilter';
 import { Box, CircularProgress } from '@mui/material';
 import {
   DataGrid,
@@ -9,8 +9,8 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import { formatDateTime } from '../utils/datetime';
-import { ADMIN_GRID_PROPS } from './admin/AdminTableKit';
+import { formatDateTime } from '../../utils/datetime';
+import { ADMIN_GRID_PROPS } from './AdminTableKit';
 
 
 function ActivityLogs(props) {

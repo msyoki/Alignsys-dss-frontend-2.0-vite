@@ -25,8 +25,8 @@ await page.evaluate(async ({ PNG }) => {
   const React = (await import(src.match(/from\s+["'](\/node_modules\/\.vite\/deps\/react\.js[^"']*)["']/)[1])).default;
   const RDC = await import(src.match(/["'](\/node_modules\/\.vite\/deps\/react-dom_client\.js[^"']*)["']/)[1]);
   const RR = await import(app.match(/["'](\/node_modules\/\.vite\/deps\/react-router-dom\.js[^"']*)["']/)[1]);
-  const L = (await import('/src/components/preview/PDFViewerSigningLoader.jsx')).default;
-  const Ctx = (await import('/src/context/Authcontext.jsx')).default;
+  const L = (await import('/src/components/viewer/PDFViewerSigningLoader.jsx')).default;
+  const Ctx = (await import('/src/context/AuthContext.jsx')).default;
   const pdf = URL.createObjectURL(await (await fetch('/tests/smoke/fixtures/Sample.pdf')).blob());
   const saved = [{ id: 1, title: 'Mine', signature: PNG, isDefaut: true }];
   function Host() {

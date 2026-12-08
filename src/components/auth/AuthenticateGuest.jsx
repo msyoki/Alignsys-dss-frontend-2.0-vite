@@ -3,9 +3,9 @@ import {
   Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, InputAdornment, TextField, Typography,
 } from '@mui/material';
 import { FaLock, FaLockOpen, FaEye, FaEyeSlash, FaKey, FaCheckCircle } from 'react-icons/fa';
-import Authcontext from '../context/Authcontext.jsx';
-import { PILL, PILL_OUTLINE_NEUTRAL } from './common/pillButton';
-import { BRAND, NEUTRAL_COLORS } from './layout/shellTheme';
+import Authcontext from '../../context/AuthContext.jsx';
+import { PILL, PILL_OUTLINE_NEUTRAL } from '../common/pillButton';
+import { BRAND, NEUTRAL_COLORS } from '../layout/shellTheme';
 
 /**
  * Password check before signing (self-sign, and signers whose sender requires

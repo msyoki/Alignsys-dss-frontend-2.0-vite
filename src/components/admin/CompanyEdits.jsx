@@ -2,11 +2,11 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { Alert, Box, Button, Dialog, DialogContent, Typography } from '@mui/material';
 import { FaImage, FaUpload, FaSave } from 'react-icons/fa';
-import BrandLogo from './common/BrandLogo';
-import AuthContext from '../context/Authcontext.jsx';
-import * as constants from '../config/env';
-import { DialogFooter, DialogHeader, PrimaryButton, PropertyRow, SecondaryButton } from './common/dialogKit';
-import { PILL_OUTLINE } from './common/pillButton';
+import BrandLogo from '../common/BrandLogo';
+import AuthContext from '../../context/AuthContext.jsx';
+import * as constants from '../../config/env';
+import { DialogFooter, DialogHeader, PrimaryButton, PropertyRow, SecondaryButton } from '../common/dialogKit';
+import { PILL_OUTLINE } from '../common/pillButton';
 
 const CompanyEdits = ({ opendialogcompanyedits, setOpenDialogCompanyEdits, companylogo, setCompanyLogo }) => {
   const { authTokens, user } = useContext(AuthContext);

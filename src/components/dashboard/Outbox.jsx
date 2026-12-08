@@ -7,7 +7,7 @@ const ICON_COLOR = '#2757aa';
 import { FaCircle, FaEye, FaInfoCircle } from 'react-icons/fa';
 import { FaPenNib, FaTrash, FaFilter } from 'react-icons/fa';
 import Box from '@mui/material/Box';
-import DocDetailsDialog from '../dialogs/DocDetailsDialog';
+import DocDetailsDialog from '../dialogs/DashboardDocDetailsDialog';
 import logo from '../../images/ZFBLU.webp';
 import {
   DataGrid,
@@ -16,10 +16,10 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import DocExpiryDate from '../GetExpiryDate';
-import HumanizedDate from '../HumanizeDate';
+import DocExpiryDate from '../common/DocExpiryDate';
+import HumanizedDate from '../common/HumanizedDate';
 import CircularProgress from '@mui/material/CircularProgress';
-import TimedAlert from '../TimedAlert';
+import TimedAlert from '../common/TimedAlert';
 import { Button } from '@mui/material';
 import { ALIGNSYS_WEBSITE } from '../../config/links';
 

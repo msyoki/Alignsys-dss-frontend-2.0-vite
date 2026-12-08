@@ -9,12 +9,11 @@ import * as constants from '../config/env'
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
-// import HumanizedDate from '../HumanizeDate';
 
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { Typography } from '@mui/material'
-import PDFViewerPreviewLoader from '../components/preview/PDFViewerPreviewLoader';
+import PDFViewerPreviewLoader from '../components/viewer/PDFViewerPreviewLoader';
 
 function QRPreview() {
     const { guid } = useParams();

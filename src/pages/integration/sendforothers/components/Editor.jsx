@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Box, Button, Grid } from '@mui/material';
 import { FaPaperPlane, FaArrowLeft } from 'react-icons/fa';
-import SignerBoxesPanel from '../../../../components/preview/SignerBoxesPanel';
-import { signerColor } from '../../../../components/preview/signerColors';
+import SignerBoxesPanel from '../../../../components/viewer/SignerBoxesPanel';
+import { signerColor } from '../../../../components/viewer/signerColors';
 import SfoSigningAreasViewer from '../viewer/SfoSigningAreasViewer';
 import { PILL } from '../../../../components/common/pillButton';
 import ReviewDialog from './ReviewDialog';

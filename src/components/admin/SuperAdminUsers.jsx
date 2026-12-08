@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Autocomplete, Box, TextField, Typography } from '@mui/material';
-import AuthContext from '../../context/Authcontext';
-import Users from '../Users';
+import AuthContext from '../../context/AuthContext';
+import Users from './Users';
 import UserUpdateDialog from '../dialogs/UserUpdateDialog';
 import { listUsers } from '../../api/accounts';
 

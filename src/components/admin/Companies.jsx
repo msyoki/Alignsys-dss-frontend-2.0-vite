@@ -1,12 +1,12 @@
 import React, { useContext, useEffect, useState } from 'react';
-import autoSizeColumns from './common/autoSizeColumns';
+import autoSizeColumns from '../common/autoSizeColumns';
 import Box from '@mui/material/Box';
 import { FaToggleOn, FaToggleOff, FaIdCard } from 'react-icons/fa';
-import TableIconButton from './common/TableIconButton';
-import { ADMIN_GRID_PROPS, SeatsCell } from './admin/AdminTableKit';
-import CompanyLicenseDialog from './admin/CompanyLicenseDialog';
-import { formatCalendarDate } from './admin/licenseFormat';
-import { getCompaniesLicenceUsage, licenseError, setCompanySuspended } from '../api/licensing';
+import TableIconButton from '../common/TableIconButton';
+import { ADMIN_GRID_PROPS, SeatsCell } from './AdminTableKit';
+import CompanyLicenseDialog from './CompanyLicenseDialog';
+import { formatCalendarDate } from './licenseFormat';
+import { getCompaniesLicenceUsage, licenseError, setCompanySuspended } from '../../api/licensing';
 import Switch from '@mui/material/Switch';
 
 import {
@@ -16,13 +16,13 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import HumanizedDate from './HumanizeDate.jsx';
-import AuthContext from '../context/Authcontext.jsx';
+import HumanizedDate from '../common/HumanizedDate.jsx';
+import AuthContext from '../../context/AuthContext.jsx';
 import axios from 'axios';
-import * as constants from '../config/env';
+import * as constants from '../../config/env';
 
 
-import { ConfirmDialog, PropertyRow, PropertyValue } from './common/dialogKit';
+import { ConfirmDialog, PropertyRow, PropertyValue } from '../common/dialogKit';
 function Companies(props) {
   let { authTokens } = useContext(AuthContext);
   const isTrue = (v) => v === 'True' || v === true || v === 'true';

@@ -14,14 +14,14 @@ import {
   useMediaQuery
 } from '@mui/material';
 import { FaTrashAlt, FaChevronDown } from 'react-icons/fa';
-import LoadingMini from './loaders/LoadingMini.jsx';
+import LoadingMini from '../loaders/LoadingMini.jsx';
 
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { FaUpload, FaPlusSquare, FaPenNib, FaEnvelope, FaArchive, FaTimes, FaEye } from 'react-icons/fa';
-import UploadPreviewDialog from './dialogs/UploadPreviewDialog.jsx';
-import { PILL } from './common/pillButton';
+import UploadPreviewDialog from '../dialogs/UploadPreviewDialog.jsx';
+import { PILL } from '../common/pillButton';
 
 function SortableFile({ fileObj, index, deleteFile, onPreview }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: fileObj.id });

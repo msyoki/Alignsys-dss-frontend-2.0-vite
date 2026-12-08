@@ -4,7 +4,7 @@ import {
   Button, CircularProgress, Collapse, FormControl, InputAdornment, InputLabel, MenuItem, Select, Switch, TextField, Tooltip,
 } from '@mui/material';
 import { FaCheckCircle, FaChevronDown, FaChevronRight, FaExclamationTriangle, FaInfoCircle, FaPaperPlane, FaSave } from 'react-icons/fa';
-import AuthContext from '../../context/Authcontext';
+import AuthContext from '../../context/AuthContext';
 import { getOtpConfig, otpError, saveOtpConfig, testOtpConfig } from '../../api/otp';
 import { formatDateTime } from '../../utils/datetime';
 

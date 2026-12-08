@@ -1,4 +1,4 @@
-import autoSizeColumns from './common/autoSizeColumns';
+import autoSizeColumns from '../common/autoSizeColumns';
 import React, { useState } from 'react';
 import Box from '@mui/material/Box';
 import {
@@ -8,8 +8,8 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import HumanizedDate from './HumanizeDate.jsx';
-import { ADMIN_GRID_PROPS, Pill, RowButton } from './admin/AdminTableKit';
+import HumanizedDate from '../common/HumanizedDate.jsx';
+import { ADMIN_GRID_PROPS, Pill, RowButton } from './AdminTableKit';
 
 /** Super admin: organisations waiting for approval. */
 function NewCompanies(props) {

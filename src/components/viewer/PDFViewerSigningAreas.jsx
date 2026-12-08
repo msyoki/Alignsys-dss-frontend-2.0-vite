@@ -7,7 +7,7 @@ import usePanelWidth from './usePanelWidth';
 import ThumbnailOverlay from './ThumbnailOverlay';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import Draggable from 'react-draggable';
-import '../../styles/Pdfviewersigningareas.css'
+import '../../styles/PDFViewerSigningAreas.css'
 import LoadingDialog from '../loaders/LoadingDialog';
 import {
     FaChevronLeft,

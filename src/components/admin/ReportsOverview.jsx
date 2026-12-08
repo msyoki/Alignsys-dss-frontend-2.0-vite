@@ -5,7 +5,7 @@ import {
   Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { FaDownload, FaInfoCircle, FaSyncAlt } from 'react-icons/fa';
-import AuthContext from '../../context/Authcontext';
+import AuthContext from '../../context/AuthContext';
 import { PILL_COMPACT } from '../common/pillButton';
 import { downloadCsv, getReportsOverview, reportError } from '../../api/reports';
 import { localDateISO } from '../../utils/datetime';

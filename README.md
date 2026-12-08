@@ -109,13 +109,15 @@ Screenshots are saved to `tests/smoke/shots/`, which git ignores. Run the smoke 
 src/
   api/           Calls to the backend, one module per area (accounts, documentFiles, licensing, otp, reports)
   config/        env.js (backend addresses), links.js (public links), pdfWorker.js, muiTheme.js
-  context/       Authcontext: sign-in, tokens, token refresh, the current user
+  context/       AuthContext: sign-in, tokens, token refresh, the current user
   components/
-    common/      Shared building blocks: dialogKit (dialogs), buttons, filters
-    dialogs/     Dialogs (signature, signers, document details, confirmations, ...)
-    preview/     PDF viewers: signing, signing areas, preview, shared toolbar and hooks
-    dashboard/   Dashboard tabs (Inbox, Outbox, Completed, ...)
+    auth/        Sign-in building blocks, PrivateRoute, password check before signing
+    common/      Shared building blocks: dialogKit (dialogs), buttons, filters, alerts, dates
+    dialogs/     Dialogs (signature, signers, document details, confirmations, OTP, ...)
+    viewer/      PDF viewers: signing, signing areas, preview, shared toolbar and hooks
+    dashboard/   Dashboard tabs (Inbox, Outbox, Completed, ...) and file upload
     admin/       Organisation admin and super admin panels
+    assistant/   AI assistant and help bubble
     loaders/     Loading screens and spinners
     layout/      App shell and theme colours
   pages/         One file per route (dashboards, auth, signing pages, integration)

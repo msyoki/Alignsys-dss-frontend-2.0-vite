@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Document, Page } from 'react-pdf';
 import '../../../../config/pdfWorker';
-import SmoothPage from '../../../../components/preview/SmoothPage';
-import useFitWidthZoom from '../../../../components/preview/useFitWidthZoom';
-import usePanelWidth from '../../../../components/preview/usePanelWidth';
-import ThumbnailOverlay from '../../../../components/preview/ThumbnailOverlay';
+import SmoothPage from '../../../../components/viewer/SmoothPage';
+import useFitWidthZoom from '../../../../components/viewer/useFitWidthZoom';
+import usePanelWidth from '../../../../components/viewer/usePanelWidth';
+import ThumbnailOverlay from '../../../../components/viewer/ThumbnailOverlay';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import Draggable from 'react-draggable';
 import './SfoViewer.css';
@@ -16,8 +16,8 @@ import {
 import { TfiLayoutSidebarLeft } from "react-icons/tfi";
 import { TfiLayoutSidebarNone } from "react-icons/tfi";
 // Same look as the DSS app's place-signature-boxes viewer.
-import SignBoxVisual from '../../../../components/preview/SignBoxVisual';
-import ViewerToolbar from '../../../../components/preview/ViewerToolbar';
+import SignBoxVisual from '../../../../components/viewer/SignBoxVisual';
+import ViewerToolbar from '../../../../components/viewer/ViewerToolbar';
 
 // Same worker source as the app's other PDF viewers (PDFViewerSigning, PDFViewerPreview).
 

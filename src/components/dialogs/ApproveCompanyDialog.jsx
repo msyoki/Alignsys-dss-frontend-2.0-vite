@@ -3,7 +3,7 @@ import { useContext, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Alert, Dialog, DialogContent, Typography } from '@mui/material';
 import { FaCheckCircle } from 'react-icons/fa';
-import AuthContext from '../../context/Authcontext';
+import AuthContext from '../../context/AuthContext';
 import * as constants from '../../config/env';
 import { DialogFooter, DialogHeader, PrimaryButton, PropertyRow, PropertyValue, SecondaryButton } from '../common/dialogKit';
 import LicenseTermsFields, { termsPayload, termsReady } from '../admin/LicenseTermsFields';

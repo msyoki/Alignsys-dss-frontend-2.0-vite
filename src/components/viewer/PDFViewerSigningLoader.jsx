@@ -8,7 +8,7 @@ import { LuImages, LuMousePointerClick, LuReplace, LuX } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import ConfirmCompleteDialog from "../dialogs/ConfirmCompleteDialog";
 import SigningOptionDialog from "../dialogs/SigningOptionDialog";
-import OtpDialog from "../OtpDialog";
+import OtpDialog from "../dialogs/OtpDialog";
 import { PILL } from '../common/pillButton';
 import { TiArrowBack } from "react-icons/ti";
 

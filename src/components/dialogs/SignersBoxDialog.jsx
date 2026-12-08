@@ -5,9 +5,9 @@ import Box from '@mui/material/Box';
 import { Button, Typography } from '@mui/material';
 import { FaPen } from 'react-icons/fa';
 
-import PDFViewerSigningAreasLoader from '../preview/PDFViewerSigningAreasLoader';
-import SignerBoxesPanel from '../preview/SignerBoxesPanel';
-import { signerColor } from '../preview/signerColors';
+import PDFViewerSigningAreasLoader from '../viewer/PDFViewerSigningAreasLoader';
+import SignerBoxesPanel from '../viewer/SignerBoxesPanel';
+import { signerColor } from '../viewer/signerColors';
 import { PILL } from '../common/pillButton';
 import { SlideUpTransition } from '../common/dialogKit';
 

@@ -5,12 +5,12 @@ import CollapsibleFilters from '../common/CollapsibleFilters';
 import { FaPenNib, FaEye, FaInfoCircle, FaTrash, FaCircle, FaFilter } from 'react-icons/fa';
 import StatusDot, { DOT_COLORS } from '../common/StatusDot';
 import Box from '@mui/material/Box';
-import DocDetailsDialog from '../dialogs/DocDetailsDialog.jsx';
+import DocDetailsDialog from '../dialogs/DashboardDocDetailsDialog.jsx';
 
 import logo from '../../images/ZFBLU.webp';
 import * as constants from '../../config/env';
 import axios from 'axios';
-import AuthContext from '../../context/Authcontext';
+import AuthContext from '../../context/AuthContext';
 import {
   DataGrid,
   GridToolbarFilterButton,
@@ -18,10 +18,10 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import DocExpiryDate from '../GetExpiryDate';
-import HumanizedDate from '../HumanizeDate';
+import DocExpiryDate from '../common/DocExpiryDate';
+import HumanizedDate from '../common/HumanizedDate';
 import CircularProgress from '@mui/material/CircularProgress';
-import TimedAlert from '../TimedAlert.jsx';
+import TimedAlert from '../common/TimedAlert.jsx';
 import { Button } from '@mui/material';
 import { PILL_COMPACT } from '../common/pillButton';
 import { ALIGNSYS_WEBSITE } from '../../config/links';

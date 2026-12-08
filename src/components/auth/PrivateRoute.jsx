@@ -2,7 +2,7 @@ import { Navigate } from 'react-router-dom'
 
 import React from 'react'
 import { useContext } from 'react';
-import Authcontext from '../context/Authcontext.jsx';
+import Authcontext from '../../context/AuthContext.jsx';
 
 
 // Signed-in pages. A user with a temporary (emailed) password is sent to choose

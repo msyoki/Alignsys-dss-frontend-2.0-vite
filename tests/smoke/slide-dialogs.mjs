@@ -7,7 +7,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new'
 const results = []; const check = (n, ok, x = '') => results.push(`${ok ? 'PASS' : 'FAIL'} ${n}${ok ? '' : ' ' + x}`);
 const cases = [
   ['DocumentPreviewDialog', { openpreviewerdialog: true, filepreviewurl: '' }, 'setOpenPreviewerDialog'],
-  ['PreviewerDialog', { openpreviewerdialog: true, filepreviewurl: '', filepreviewtitle: 'Sample.pdf', signers: [], comments: [], getComments: () => {}, docinfo: {} }, 'setOpenPreviewerDialog'],
+  ['SignedDocumentPreviewDialog', { openpreviewerdialog: true, filepreviewurl: '', filepreviewtitle: 'Sample.pdf', signers: [], comments: [], getComments: () => {}, docinfo: {} }, 'setOpenPreviewerDialog'],
   ['SignatureUploadMsgDialog', { badsignature: true, signatureHeight: 10, signatureWidth: 10 }, 'setBadSignature'],
   ['SignersBoxDialog', { open: true, docTitle: 'Sample.pdf', file: '', signers: [], signatureBoxes: [], setSignatureBoxes: () => {}, selectedUser: null, setSelectedUser: () => {}, selectedAnnotationId: null, setSelectedAnnotationId: () => {} }, 'setOpen'],
 ];
@@ -23,7 +23,7 @@ for (const [name, props, setter] of cases) {
     const React = (await import(src.match(/from\s+["'](\/node_modules\/\.vite\/deps\/react\.js[^"']*)["']/)[1])).default;
     const RDC = await import(src.match(/["'](\/node_modules\/\.vite\/deps\/react-dom_client\.js[^"']*)["']/)[1]);
     const RR = await import(app.match(/["'](\/node_modules\/\.vite\/deps\/react-router-dom\.js[^"']*)["']/)[1]);
-    const Ctx = (await import('/src/context/Authcontext.jsx')).default;
+    const Ctx = (await import('/src/context/AuthContext.jsx')).default;
     const D = (await import(`/src/components/dialogs/${name}.jsx`)).default;
     window.__closed = false;
     function Host() { const [open, setOpen] = React.useState(true);

@@ -21,11 +21,11 @@ import 'react-pdf/dist/Page/AnnotationLayer.css';
 import Draggable from 'react-draggable';
 import '../../styles/PDFViewerTechedge.css';
 import { Tooltip, Slider } from '@mui/material';
-import DeleteAnnotationDialog from '../DeleteAnnotation';
+import DeleteAnnotationDialog from '../dialogs/DeleteAnnotationDialog';
 import MultipageInfoDialog from '../dialogs/MultipageInfoDialog';
 // eslint-disable-next-line no-unused-vars -- "Sign assigned areas" confirmation, switched off for now (see below)
 import SignSignatureBoxesDialog from '../dialogs/SignSignatureBoxesDialog';
-import ColorPicker from '../ColorPicker';
+import ColorPicker from '../common/ColorPicker';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { Button, Box, Typography, Switch } from '@mui/material';
 import { FaImages } from "react-icons/fa";

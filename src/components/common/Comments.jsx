@@ -6,7 +6,7 @@ import ListItemText from '@mui/material/ListItemText';
 import ListItemAvatar from '@mui/material/ListItemAvatar';
 import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
-import davatar from '../images/default_avatar.png';
+import davatar from '../../images/default_avatar.png';
 
 export default function AlignItemsList(props) {
   return (

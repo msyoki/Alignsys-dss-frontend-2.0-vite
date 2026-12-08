@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import { LuTrash2 } from 'react-icons/lu';
-import { ConfirmDialog } from './common/dialogKit';
+import { ConfirmDialog } from '../common/dialogKit';
 
 // What the annotation is, for the title and message.
 const kindOf = (annotation) => {

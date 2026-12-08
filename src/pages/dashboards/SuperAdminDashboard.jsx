@@ -1,11 +1,11 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { FaHome, FaUserShield, FaBuilding, FaUsers, FaInbox } from 'react-icons/fa';
 import { FaCircleUser, FaChartSimple } from 'react-icons/fa6';
-import AuthContext from '../../context/Authcontext';
+import AuthContext from '../../context/AuthContext';
 import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom';
 
-import NewUserDialog from '../../components/NewUserDialog';
+import NewUserDialog from '../../components/dialogs/NewUserDialog';
 import UserUpdateDialog from '../../components/dialogs/UserUpdateDialog';
 import CompanyUpdateDialog from '../../components/dialogs/CompanyUpdateDialog';
 import ApproveCompanyDialog from '../../components/dialogs/ApproveCompanyDialog';
@@ -14,16 +14,16 @@ import AppShell from '../../components/layout/AppShell'
 import BrandLogo from '../../components/common/BrandLogo';
 import '../../styles/AdminDashboard.css';
 import * as constants from '../../config/env';
-import IndividualAccounts from '../../components/IndividualAccounts';
+import IndividualAccounts from '../../components/admin/IndividualAccounts';
 import SuperAdminUsers from '../../components/admin/SuperAdminUsers';
-import Companies from '../../components/Companies';
-import NewCompanies from '../../components/NewCompanies';
+import Companies from '../../components/admin/Companies';
+import NewCompanies from '../../components/admin/NewCompanies';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
-import TimedAlert from '../../components/TimedAlert';
-import OrganizationDocChart from '../../components/DocumentStats';
+import TimedAlert from '../../components/common/TimedAlert';
+import OrganizationDocChart from '../../components/admin/DocumentStats';
 import ReportsOverview from '../../components/admin/ReportsOverview';
 import OtpLogs from '../../components/admin/OtpLogs';
 import useProfileEditor from '../../hooks/useProfileEditor';

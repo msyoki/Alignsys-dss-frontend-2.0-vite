@@ -13,14 +13,14 @@ import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import Trashed from '../../components/dashboard/Trashed.jsx';
 import LicenseStatus from '../../components/dialogs/LicenseStatusDialog.jsx';
-import TimedAlert from '../../components/TimedAlert.jsx';
+import TimedAlert from '../../components/common/TimedAlert.jsx';
 import AddSignersDialog from '../../components/dialogs/AddSignersDialog';
 import { readDraft } from '../../utils/addSignersDraft';
 import CommentsDialog from '../../components/dialogs/CommentsDialog.jsx';
 import ProfileDialog from '../../components/dialogs/ProfileDialog.jsx';
 import { effectiveTimeZone } from '../../utils/datetime';
-import PreviewerDialog from '../../components/dialogs/PreviewerDialog.jsx';
-import FileUpload from '../../components/FileUpload.jsx';
+import PreviewerDialog from '../../components/dialogs/SignedDocumentPreviewDialog.jsx';
+import FileUpload from '../../components/dashboard/FileUpload.jsx';
 import Complete from '../../components/dashboard/Complete'
 import Inbox from '../../components/dashboard/Inbox'
 import Voided from '../../components/dashboard/Voided'
@@ -31,7 +31,7 @@ import BrandLogo from '../../components/common/BrandLogo'
 import { companyLogoUrl } from '../../utils/companyLogo'
 
 
-import AuthContext from '../../context/Authcontext.jsx';
+import AuthContext from '../../context/AuthContext.jsx';
 import { PUBLIC_IP_URL } from '../../config/links';
 
 function CustomTabPanel({ children, value, index, ...other }) {

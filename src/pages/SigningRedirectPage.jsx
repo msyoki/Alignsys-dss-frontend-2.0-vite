@@ -3,21 +3,21 @@ import { FaCheckCircle, FaEnvelopeOpenText, FaEnvelope, FaComment, FaShieldAlt, 
 import '../styles/App.css';
 import { useParams, useNavigate } from "react-router-dom";
 import axios from 'axios';
-import Authcontext from '../context/Authcontext';
+import Authcontext from '../context/AuthContext';
 import Loading from '../components/loaders/Loading';
 import logo from '../images/ZFBLU.webp';
 import BrandLogo from '../components/common/BrandLogo';
 import DocumentDetailsPanel from '../components/common/DocumentDetailsPanel';
-import ConfirmVoid from '../components/ConfirmVoid';
-import HelpBubble from '../components/HelpBubble';
+import ConfirmVoid from '../components/dialogs/ConfirmVoidDialog';
+import HelpBubble from '../components/assistant/HelpBubble';
 import '../styles/SigningLayout.css';
 import LoadingDialog from '../components/loaders/LoadingDialog';
 import CommentsDialog from '../components/dialogs/CommentsDialog';
 import * as constants from '../config/env';
 import DocumentLoading from '../components/loaders/DocumentLoading';
-import AuthGuestDialog from '../components/AuthenticateGuest';
-import HumanizedDate from '../components/HumanizeDate';
-import PDFViewerSigningLoader from '../components/preview/PDFViewerSigningLoader';
+import AuthGuestDialog from '../components/auth/AuthenticateGuest';
+import HumanizedDate from '../components/common/HumanizedDate';
+import PDFViewerSigningLoader from '../components/viewer/PDFViewerSigningLoader';
 
 import { Comment as CommentIcon } from '@mui/icons-material';
 import Button from '@mui/material/Button';

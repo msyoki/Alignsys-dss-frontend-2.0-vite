@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
-import autoSizeColumns from './common/autoSizeColumns';
-import mergeActionColumns from './common/mergeActionColumns';
-import TableIconButton from './common/TableIconButton';
+import autoSizeColumns from '../common/autoSizeColumns';
+import mergeActionColumns from '../common/mergeActionColumns';
+import TableIconButton from '../common/TableIconButton';
 import Box from '@mui/material/Box';
 import { Alert, CircularProgress } from '@mui/material';
 import { FaCheckCircle, FaPen, FaTimesCircle, FaTrashAlt, FaUserSlash } from 'react-icons/fa';
@@ -12,13 +12,13 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import AuthContext from '../context/Authcontext';
-import HumanizedDate from './HumanizeDate.jsx';
-import { ConfirmDialog, PropertyRow, PropertyValue } from './common/dialogKit';
-import { ADMIN_GRID_PROPS, AdminSwitch, Pill, StatusText } from './admin/AdminTableKit';
-import { accountError, approveIndividual, deleteUser, rejectIndividual } from '../api/accounts';
-import { assignUserLicense, licenseError, withdrawUserLicense } from '../api/licensing';
-import UserUpdateDialog from './dialogs/UserUpdateDialog';
+import AuthContext from '../../context/AuthContext';
+import HumanizedDate from '../common/HumanizedDate.jsx';
+import { ConfirmDialog, PropertyRow, PropertyValue } from '../common/dialogKit';
+import { ADMIN_GRID_PROPS, AdminSwitch, Pill, StatusText } from './AdminTableKit';
+import { accountError, approveIndividual, deleteUser, rejectIndividual } from '../../api/accounts';
+import { assignUserLicense, licenseError, withdrawUserLicense } from '../../api/licensing';
+import UserUpdateDialog from '../dialogs/UserUpdateDialog';
 
 const fullName = (row) => `${row?.first_name || ''} ${row?.last_name || ''}`.trim();
 

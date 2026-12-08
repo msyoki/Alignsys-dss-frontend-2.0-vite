@@ -3,13 +3,13 @@ import { FaEnvelopeOpen, FaDownload, FaHome, FaCheckCircle } from 'react-icons/f
 import { Button, Typography, Box, Paper, Alert, AlertTitle } from '@mui/material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import AuthContext from '../context/Authcontext';
+import AuthContext from '../context/AuthContext';
 
 import AddSignersDialog from '../components/dialogs/AddSignersDialog';
 import { readDraftFor } from '../utils/addSignersDraft';
 import DocumentPreviewDialog from '../components/dialogs/DocumentPreviewDialog';
 import Loading from '../components/loaders/Loading';
-import PDFViewerPreviewLoader from '../components/preview/PDFViewerPreviewLoader';
+import PDFViewerPreviewLoader from '../components/viewer/PDFViewerPreviewLoader';
 
 import logo from '../images/ZFBLU.webp';
 import * as constants from '../config/env';

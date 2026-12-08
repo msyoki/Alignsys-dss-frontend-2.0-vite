@@ -1,11 +1,11 @@
 import * as React from 'react';
 import { FaEnvelope, FaPhone, FaUser, FaUserPlus } from 'react-icons/fa';
 import { Dialog, DialogContent, TextField, Typography } from '@mui/material';
-import * as constants from '../config/env';
-import Alerts from './Alert.jsx';
-import { isValidEmail } from '../utils/email';
-import { DialogFooter, DialogHeader, PrimaryButton, PropertyRow, SecondaryButton, fieldIcon, fieldSx } from './common/dialogKit';
-import '../styles/App.css';
+import * as constants from '../../config/env';
+import Alerts from '../common/Alert.jsx';
+import { isValidEmail } from '../../utils/email';
+import { DialogFooter, DialogHeader, PrimaryButton, PropertyRow, SecondaryButton, fieldIcon, fieldSx } from '../common/dialogKit';
+import '../../styles/App.css';
 
 const NewUserDialog = (props) => {
   const [busy, setBusy] = React.useState(false);

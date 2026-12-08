@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import AuthContext from '../../context/Authcontext.jsx';
+import AuthContext from '../../context/AuthContext.jsx';
 import { getDocumentBase64 } from '../../api/documentFiles';
 
 import DocumentLoading from "../loaders/DocumentLoading";

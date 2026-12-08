@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { PILL_OUTLINE } from './common/pillButton';
-import { DialogHeader, PrimaryButton } from './common/dialogKit';
-import { BRAND } from './layout/shellTheme';
+import { PILL_OUTLINE } from '../common/pillButton';
+import { DialogHeader, PrimaryButton } from '../common/dialogKit';
+import { BRAND } from '../layout/shellTheme';
 import {
   FaLock, FaUnlockAlt, FaMobileAlt, FaRedoAlt, FaClock, FaExclamationTriangle, FaCheckCircle, FaPaperPlane,
 } from 'react-icons/fa';
@@ -11,10 +11,10 @@ import { styled } from '@mui/system';
 import CircularProgress from '@mui/material/CircularProgress';
 import { Button, Box, Typography } from '@mui/material';
 
-import Alert from '../components/Alert';
+import Alert from '../common/Alert';
 import {
   getOtpStatus, sendOtp, verifyOtp, getVerifiedToken, saveVerifiedToken, otpError,
-} from '../api/otp';
+} from '../../api/otp';
 
 // One digit box. Sized to fit six across a 320px phone.
 const InputField = styled('input')({

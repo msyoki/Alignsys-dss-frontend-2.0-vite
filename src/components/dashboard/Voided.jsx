@@ -5,7 +5,7 @@ const ICON_COLOR = '#2757aa';
 import { FaCircle, FaEye, FaInfoCircle } from 'react-icons/fa';
 import StatusDot, { DOT_COLORS } from '../common/StatusDot';
 import Box from '@mui/material/Box';
-import DocDetailsDialog from '../dialogs/DocDetailsDialog';
+import DocDetailsDialog from '../dialogs/DashboardDocDetailsDialog';
 import logo from '../../images/ZFBLU.webp'
 
 import {
@@ -15,7 +15,7 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import HumanizedDate from '../HumanizeDate';
+import HumanizedDate from '../common/HumanizedDate';
 import { ALIGNSYS_WEBSITE } from '../../config/links';
 
 

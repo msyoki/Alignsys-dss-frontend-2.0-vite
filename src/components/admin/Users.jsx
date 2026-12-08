@@ -1,19 +1,19 @@
-import TableIconButton from './common/TableIconButton';
-import mergeActionColumns from './common/mergeActionColumns';
-import autoSizeColumns from './common/autoSizeColumns';
+import TableIconButton from '../common/TableIconButton';
+import mergeActionColumns from '../common/mergeActionColumns';
+import autoSizeColumns from '../common/autoSizeColumns';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Tooltip } from '@mui/material';
-import { ADMIN_GRID_PROPS, AdminSwitch, Pill, StatusText } from './admin/AdminTableKit';
+import { ADMIN_GRID_PROPS, AdminSwitch, Pill, StatusText } from './AdminTableKit';
 import { FaPen, FaUserPlus, FaUserSlash } from 'react-icons/fa';
-import { PILL_COMPACT } from './common/pillButton';
-import { accountError, deleteUser, setUserRole } from '../api/accounts';
+import { PILL_COMPACT } from '../common/pillButton';
+import { accountError, deleteUser, setUserRole } from '../../api/accounts';
 import { FaFileImport, FaTrashAlt, FaUserShield } from 'react-icons/fa';
-import ImportUsersDialog from './admin/ImportUsersDialog';
-import AuthContext from '../context/Authcontext';
-import { ConfirmDialog, PropertyRow, PropertyValue } from './common/dialogKit';
-import { assignUserLicense, getCompanyLicense, licenseError, withdrawUserLicense } from '../api/licensing';
-import { daysUntil } from './admin/licenseFormat';
-import LicenceSummaryBar from './admin/LicenceSummaryBar';
+import ImportUsersDialog from './ImportUsersDialog';
+import AuthContext from '../../context/AuthContext';
+import { ConfirmDialog, PropertyRow, PropertyValue } from '../common/dialogKit';
+import { assignUserLicense, getCompanyLicense, licenseError, withdrawUserLicense } from '../../api/licensing';
+import { daysUntil } from './licenseFormat';
+import LicenceSummaryBar from './LicenceSummaryBar';
 
 import {
   DataGrid,

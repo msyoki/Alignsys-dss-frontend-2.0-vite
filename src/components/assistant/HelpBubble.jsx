@@ -3,9 +3,9 @@ import {
   Box, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Button, Tooltip, Typography,
 } from '@mui/material';
 import { FaInfoCircle, FaTimes } from 'react-icons/fa';
-import '../styles/HelpBubble.css'; // Import the CSS file for styling
+import '../../styles/HelpBubble.css'; // Import the CSS file for styling
 import Chatbot from './Chatbot.jsx';
-import { BRAND, NEUTRAL_COLORS } from './layout/shellTheme';
+import { BRAND, NEUTRAL_COLORS } from '../layout/shellTheme';
 
 /** A button name as it appears on screen. */
 const Btn = ({ children }) => (

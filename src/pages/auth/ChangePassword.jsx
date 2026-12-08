@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import Authcontext from '../../context/Authcontext.jsx';
+import Authcontext from '../../context/AuthContext.jsx';
 import * as constants from '../../config/env';
 import {
   AuthLayout, Checklist, Field, Heading, StrengthMeter, rulesMet,

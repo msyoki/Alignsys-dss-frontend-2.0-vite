@@ -5,7 +5,7 @@ import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import AlignItemsList from '../Comments';
+import AlignItemsList from '../common/Comments';
 import { DialogHeader } from '../common/dialogKit';
 
 const CommentsDialog = (props) => {

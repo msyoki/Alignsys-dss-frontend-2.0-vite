@@ -11,8 +11,8 @@ import {
     ResponsiveContainer,
 } from "recharts";
 import { Button } from "@mui/material";
-import * as constants from "../config/env";
-import { localDateISO } from '../utils/datetime';
+import * as constants from "../../config/env";
+import { localDateISO } from '../../utils/datetime';
 
 const OrganizationDocChart = () => {
     const [data, setData] = useState([]);

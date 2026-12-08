@@ -6,8 +6,8 @@ import {
 } from 'react-icons/fa';
 import { FaPenToSquare, FaRegCopy, FaCheck, FaRotateRight } from 'react-icons/fa6';
 import axios from 'axios';
-import '../styles/Chatbot.css';
-import * as constants from '../config/env';
+import '../../styles/Chatbot.css';
+import * as constants from '../../config/env';
 
 // Lazy load heavy dependencies
 const ReactMarkdown = lazy(() => import('react-markdown'));

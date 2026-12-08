@@ -7,8 +7,10 @@ Alignsys DSS frontend: React 18, Vite, MUI v5. See README.md for features, setup
 - Always write `import.meta.env.VITE_X` in full. Vite only replaces that exact form; `const env = import.meta.env` builds as `{}`.
 - PDF viewers import `src/config/pdfWorker.js`. Never set `pdfjs.GlobalWorkerOptions.workerSrc` anywhere else.
 - Dialogs use `src/components/common/dialogKit.jsx` (`DialogHeader`, `DialogFooter`, `PrimaryButton`, `SecondaryButton`, `ConfirmDialog`, `SlideUpTransition`). Don't hand-style a new dialog or copy a Transition.
-- Viewer parts are shared in `src/components/preview/` (`SmoothPage`, `ViewerToolbar`, `useFitWidthZoom`, `usePanelWidth`); reuse them before writing another copy.
+- Viewer parts are shared in `src/components/viewer/` (`SmoothPage`, `ViewerToolbar`, `useFitWidthZoom`, `usePanelWidth`); reuse them before writing another copy.
 - API calls go in `src/api/`, one module per area. One file per route in `src/pages/`.
+- Components go in the lowercase folder for their area (`auth`, `common`, `dialogs`, `viewer`, `dashboard`, `admin`, `assistant`, `loaders`, `layout`). Nothing loose in `src/components/`, and no new capitalised folders.
+- Import paths must match file names exactly, including capitals: Windows forgives a mismatch, Linux builds fail.
 
 ## Rules
 - Icons: react-icons, Lucide (`react-icons/lu`) first. Never Font Awesome (`fa`, `fa6`) in new code.

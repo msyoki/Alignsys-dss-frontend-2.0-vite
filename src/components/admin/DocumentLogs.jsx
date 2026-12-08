@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import mergeActionColumns from './common/mergeActionColumns';
-import autoSizeColumns from './common/autoSizeColumns';
+import mergeActionColumns from '../common/mergeActionColumns';
+import autoSizeColumns from '../common/autoSizeColumns';
 import { Box, CircularProgress, Button } from '@mui/material';
 import { FaInfoCircle } from 'react-icons/fa';
 
@@ -11,13 +11,13 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import AdminDocDetailsDialog from './dialogs/AdminDocDetailsDialog';
+import AdminDocDetailsDialog from '../dialogs/AdminDocDetailsDialog';
 
 
 
-import TableIconButton from './common/TableIconButton';
-import DateRangeFilter from './common/DateRangeFilter';
-import { ADMIN_GRID_PROPS, Pill } from './admin/AdminTableKit';
+import TableIconButton from '../common/TableIconButton';
+import DateRangeFilter from '../common/DateRangeFilter';
+import { ADMIN_GRID_PROPS, Pill } from './AdminTableKit';
 
 // Document stages, as on the dashboard tabs. The server sends `stage`; the fallback
 // works it out from the flags for an older backend (which doesn't send `trashed`).
