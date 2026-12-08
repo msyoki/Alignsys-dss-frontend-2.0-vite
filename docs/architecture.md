@@ -84,6 +84,7 @@ Email link ──► /mail/sign/... (SigningRedirectPage) ──► Authenticate
 
 ## UI building blocks
 
+- **Signer editor:** `components/common/SignerEditor.jsx` turns SMS OTP on or off and edits the phone for one signer; used by the send dialog and the admin Workflows panel.
 - **Dialogs:** `components/common/dialogKit.jsx` (`DialogHeader`, `DialogFooter`, `PrimaryButton`, `SecondaryButton`, `ConfirmDialog`, `SlideUpTransition`). Every new dialog uses these.
 - **Theme:** `config/muiTheme.js`, `components/layout/shellTheme.js`; the dashboards share `components/layout/AppShell.jsx`.
 - **Tables:** MUI DataGrid with `components/admin/AdminTableKit.jsx` and `components/common/` helpers (`autoSizeColumns`, `mergeActionColumns`, `TableIconButton`).

@@ -54,6 +54,16 @@ await wait(800);
 check(await has('b@example.com') && await has('From workflow'), 'its signers are loaded');
 check(!(await has('Update workflow')), 'no Update workflow before a change');
 
+// Edit a signer: give b an SMS code.
+await page.click('[aria-label="Edit b@example.com"]');
+await wait(300);
+await page.click('[aria-label="SMS OTP for b@example.com"]');
+await wait(200);
+await page.type('.signer-editor input[type=tel]', '733000222');
+await page.evaluate(() => [...document.querySelectorAll('.signer-editor button')].find((b) => b.innerText.trim() === 'Save')?.click());
+await wait(400);
+check(await page.evaluate(() => !document.querySelector('.signer-editor') && document.querySelectorAll('[aria-label^="SMS code to"]').length === 2), 'SMS code added through the signer editor');
+check(await has('Update workflow'), 'Update workflow shows after editing a signer');
 await page.click('[aria-label="Remove b@example.com"]');
 await wait(400);
 check(await has('Update workflow'), 'Update workflow shows after removing a signer');

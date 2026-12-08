@@ -38,6 +38,7 @@ import TimeZoneSettings from '../../components/admin/TimeZoneSettings';
 import useOtpAvailability from '../../hooks/useOtpAvailability';
 import { otpError } from '../../api/otp';
 import { PILL } from '../../components/common/pillButton';
+import SignerEditor from '../../components/common/SignerEditor';
 import { ConfirmDialog, PropertyRow, PropertyValue } from '../../components/common/dialogKit';
 
 function CustomTabPanel({ children, value, index, fill = false, className = '', ...other }) {
@@ -146,59 +147,6 @@ const AddSignerForm = ({
         )}
     </form>
 )
-
-// "+254722000111" -> { code: '+254', number: '722000111' } (longest matching dial code).
-const splitPhone = (phone = '') => {
-    const codes = ['+254', ...jsonPhoneCodesData.map((c) => c.dial_code)].filter(Boolean)
-    const code = codes.filter((c) => phone.startsWith(c)).sort((a, b) => b.length - a.length)[0] || '+254'
-    return { code, number: phone.startsWith(code) ? phone.slice(code.length) : phone.replace(/^\+/, '') }
-}
-
-// Inline editor for one signer: SMS OTP on/off and the phone number.
-const SignerEditor = ({ signer, otpAvailable, otpMessage, onSave, onCancel }) => {
-    const initial = splitPhone(signer.phone || '')
-    const [otp, setOtp] = useState(!!signer.phone)
-    const [code, setCode] = useState(initial.code)
-    const [number, setNumber] = useState(signer.phone ? initial.number : '')
-    const [error, setError] = useState('')
-    const save = () => {
-        if (otp && !otpAvailable) return setError(otpMessage || 'SMS codes are not available for your organisation.')
-        if (otp && !/^[1-9][0-9]{6,14}$/.test(number.trim())) return setError('Enter a valid phone number without the country code, e.g. 722XXXXXX')
-        onSave(otp ? `${code}${number.trim()}` : '')
-    }
-    return (
-        <div className="wf-signer-editor">
-            <div className="wf-add-option">
-                <Tooltip title={!otpAvailable && !signer.phone ? otpMessage : ''} placement="top">
-                    <span>
-                        <Switch size="small" checked={otp} disabled={!otpAvailable && !otp}
-                            onChange={(e) => { setOtp(e.target.checked); setError('') }}
-                            inputProps={{ 'aria-label': `SMS OTP for ${signer.email}` }} />
-                    </span>
-                </Tooltip>
-                <span>SMS OTP verification</span>
-            </div>
-            {otp && (
-                <div className="wf-add-row">
-                    <select className="admin-input wf-add-code" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Select country code">
-                        <option value="+254">Kenya (+254)</option>
-                        {jsonPhoneCodesData.map((item, index) => (
-                            <option key={index} value={item.dial_code}>{item.name} ({item.dial_code})</option>
-                        ))}
-                    </select>
-                    <input className="admin-input wf-add-phone" type="tel" maxLength={15} placeholder="e.g. 722XXXXXX"
-                        value={number} onChange={(e) => { setNumber(e.target.value); setError('') }} aria-label="Phone number"
-                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save() } }} />
-                </div>
-            )}
-            {error && <div className="wf-editor-error" role="alert">{error}</div>}
-            <div className="wf-editor-actions">
-                <Button type="button" variant="outlined" sx={PILL} onClick={onCancel}>Cancel</Button>
-                <Button type="button" variant="contained" sx={PILL} onClick={save}>Save</Button>
-            </div>
-        </div>
-    )
-}
 
 // Signers of a workflow in signing order: move up/down, edit SMS OTP and phone, remove.
 const SignersList = ({ signers, removeSigner, moveSigner, updateSigner, otpAvailable = true, otpMessage = '' }) => {
