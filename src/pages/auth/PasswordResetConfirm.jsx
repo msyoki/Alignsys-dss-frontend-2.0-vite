@@ -48,7 +48,7 @@ const PasswordResetConfirm = () => {
     return (
       <AuthLayout>
         <section className="auth-card center" aria-live="polite">
-          <Badge tone="green" round>{Icons.check(32)}</Badge>
+          <Badge tone="green">{Icons.check(28)}</Badge>
           {welcome
             ? <Heading title="Your account is ready">Sign in with your email and the password you just chose.</Heading>
             : <Heading title="Password updated">You can now sign in with your new password. The reset link can&apos;t be used again.</Heading>}
@@ -76,19 +76,20 @@ const PasswordResetConfirm = () => {
   }
 
   return (
-    <AuthLayout
-      headline={welcome ? 'Welcome to Alignsys.' : undefined}
-      sub={welcome ? 'Your administrator created an account for you. Choose a password to finish setting it up.' : undefined}
-    >
+    <AuthLayout>
       <form className="auth-card" onSubmit={submit} noValidate>
-        <Heading title={welcome ? 'Set your password' : 'Set a new password'}>Choose a password you don&apos;t use for other sites.</Heading>
+        <Heading title={welcome ? 'Set your password' : 'Set a new password'}>
+          {welcome
+            ? 'Welcome to Alignsys. Your administrator created an account for you: choose a password to finish setting it up.'
+            : 'Choose a password you don’t use for other sites.'}
+        </Heading>
         <Field
-          label="New password" password autoComplete="new-password" autoFocus value={password}
+          label="New password*" password autoComplete="new-password" autoFocus value={password}
           onChange={(e) => setPassword(e.target.value)} disabled={busy} error={error}
           after={<StrengthMeter password={password} />}
         />
         <Field
-          label="Confirm new password" password autoComplete="new-password" value={confirm}
+          label="Confirm new password*" password autoComplete="new-password" value={confirm}
           onChange={(e) => setConfirm(e.target.value)} disabled={busy}
           error={mismatch ? "The passwords don't match yet." : ''}
         />

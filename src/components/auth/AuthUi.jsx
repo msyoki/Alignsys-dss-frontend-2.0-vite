@@ -1,23 +1,17 @@
 // Building blocks for the password pages (see styles/AuthPages.css).
 import React, { useId, useState } from 'react';
-import logoWhite from '../../images/ZFWHITE.png';
+import LoginBanner from './LoginBanner.jsx';
+import '../../styles/Login.css';
 import '../../styles/AuthPages.css';
 
-/** Brand panel on the left (stacks on top on phones), the page's card on the right. */
-export const AuthLayout = ({ headline = 'Sign and send documents, wherever you work.', sub = 'Alignsys Digital Signing Service', below, children }) => (
-  <div className="auth-page">
-    <aside className="auth-brand">
-      <img src={logoWhite} alt="Alignsys" />
-      <div>
-        <p className="auth-brand-headline">{headline}</p>
-        <p className="auth-brand-sub">{sub}</p>
-      </div>
-      <p className="auth-brand-foot">© Alignsys</p>
-    </aside>
-    <main className="auth-main">
+/** Same frame as the Sign in page: the form column on the left, the LoginBanner on the right (hidden on phones). */
+export const AuthLayout = ({ below, children }) => (
+  <div className="login-container auth-page d-flex flex-column flex-md-row">
+    <main className="left-side auth-main w-100 w-md-50 bg-white">
       {children}
       {below && <p className="auth-note-below">{below}</p>}
     </main>
+    <LoginBanner />
   </div>
 );
 
@@ -25,6 +19,7 @@ const svg = (children, size = 24, width = 2) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 export const Icons = {
+  user: (s) => svg(<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>, s),
   key: (s) => svg(<><circle cx="8" cy="15" r="4" /><path d="M10.8 12.2 20 3" /><path d="m18 5 2 2" /><path d="m15 8 2 2" /></>, s),
   mail: (s) => svg(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>, s),
   check: (s) => svg(<path d="M20 6 9 17l-5-5" />, s, 2.5),
@@ -47,8 +42,11 @@ export const Heading = ({ title, children }) => (
   </div>
 );
 
-/** Labelled input; `password` adds a show/hide button. Errors are announced and linked to the field. */
-export const Field = ({ label, error, hint, password = false, value, onChange, onBlur, type = 'text', autoComplete, disabled, autoFocus, after }) => {
+/**
+ * Labelled underline input, like the Sign in page's fields; `icon` goes in front (password fields get the key).
+ * `password` adds a show/hide button. Errors are announced and linked to the field.
+ */
+export const Field = ({ label, error, hint, password = false, icon, value, onChange, onBlur, type = 'text', autoComplete, disabled, autoFocus, after }) => {
   const id = useId();
   const [shown, setShown] = useState(false);
   const describedBy = [error && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
@@ -56,6 +54,7 @@ export const Field = ({ label, error, hint, password = false, value, onChange, o
     <div className="auth-field">
       <label htmlFor={id}>{label}</label>
       <div className={`auth-input-wrap${error ? ' invalid' : ''}`}>
+        {(icon || password) && <span className="auth-input-icon">{icon || Icons.key(16)}</span>}
         <input
           id={id} type={password ? (shown ? 'text' : 'password') : type} value={value} onChange={onChange} onBlur={onBlur}
           autoComplete={autoComplete} disabled={disabled} autoFocus={autoFocus}

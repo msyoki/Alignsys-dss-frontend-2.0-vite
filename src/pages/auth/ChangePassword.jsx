@@ -50,14 +50,11 @@ const ChangePassword = () => {
 
   const firstName = (user.first_name && user.first_name !== 'None') ? user.first_name : '';
   return (
-    <AuthLayout
-      headline={forced ? `Welcome to Alignsys${firstName ? `, ${firstName}` : ''}.` : undefined}
-      sub={forced ? `Your administrator${user.company ? ` at ${user.company}` : ''} created this account. Choose a password to finish setting it up.` : undefined}
-    >
+    <AuthLayout>
       <form className="auth-card" onSubmit={submit} noValidate>
         <Heading title={forced ? 'Choose your password' : 'Change password'}>
           {forced
-            ? 'You signed in with the temporary password from your email. Choose your own to continue; the temporary one then stops working.'
+            ? `Welcome to Alignsys${firstName ? `, ${firstName}` : ''}. You signed in with the temporary password from your email${user.company ? ` (your administrator at ${user.company} created this account)` : ''}. Choose your own to continue; the temporary one then stops working.`
             : 'Enter your current password, then choose a new one.'}
         </Heading>
         {error && <div className="auth-alert error" role="alert">{error}</div>}
