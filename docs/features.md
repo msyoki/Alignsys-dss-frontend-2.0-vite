@@ -32,7 +32,7 @@ Keep this file current: add, change or remove an entry in the same change that a
 |---|---|---|
 | Place a signature or stamp | On the current page or on every page; move and resize; Place again copies the last one | `components/viewer/PDFViewerSigningLoader.jsx`, `PDFViewerSigning.jsx` |
 | Saved signatures and stamps | Choose, create (draw or upload), make default, delete; opens on Create when none are saved | `dialogs/SignatureDialog.jsx` |
-| Sign with default signature | One click when a default is set | `components/viewer/PDFViewerSigningLoader.jsx` |
+| Sign with default signature | One click when a default is set. The Sign buttons wait (up to 8 s) until saved signatures are checked, so the label doesn't change | `components/viewer/PDFViewerSigningLoader.jsx` |
 | Email and date on the signature | Optional, set per signature | `dialogs/SignatureDialog.jsx` |
 | Every page | Confirm to copy to every page, or Abort to remove it | `dialogs/MultipageInfoDialog.jsx` |
 | Text annotations | Add text with a chosen colour | `components/viewer/PDFViewerSigning.jsx`, `common/ColorPicker.jsx` |

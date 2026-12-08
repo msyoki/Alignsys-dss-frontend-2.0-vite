@@ -55,7 +55,7 @@ Select a document to see its details, or use the search and date filters above t
 
 1. The document opens in the signing viewer.
 2. Choose where your signature goes:
-   - **Sign with default signature** (if you've set a default) or **Sign** to choose one.
+   - **Sign with default signature** (if you've set a default) or **Sign** to choose one. While the page checks your saved signatures you'll briefly see "Checking your saved signatures…" in their place.
    - In the signature window, pick a saved signature or stamp, or create one by drawing or uploading an image. You can add your email and the date and time to it, make it your default, or delete ones you no longer need.
 3. Click or tap the page where the signature should go. While you're placing it, the toolbar shows **Cancel** if you change your mind.
 4. Move it by dragging and resize it from the corner. **Place again** puts a copy of the same signature on the page.
