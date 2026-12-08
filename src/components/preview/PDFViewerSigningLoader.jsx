@@ -472,7 +472,7 @@ function PDFViewerSigningLoader(props) {
                                                 startIcon={hasSignature ? <LuReplace size={iconSize} /> : <FaSignature size={iconSize} />}
                                                 sx={pillBtn}
                                             >
-                                                {hasSignature ? 'Replace Signature' : 'Sign'}
+                                                {hasSignature ? 'Replace Signature' : (hasDefaultSignature ? 'Sign with default signature' : 'Sign')}
                                             </Button>
                                         </Tooltip>
                                         {chooseSignatureBtn}

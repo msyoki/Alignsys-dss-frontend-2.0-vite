@@ -1,18 +1,36 @@
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
-import Slide from '@mui/material/Slide';
-import Button from '@mui/material/Button';
-import { FaTimes, FaTrash } from 'react-icons/fa';
-import { PILL } from './common/pillButton';
+import { Box, Typography } from '@mui/material';
+import { LuTrash2 } from 'react-icons/lu';
+import { ConfirmDialog } from './common/dialogKit';
 
-const Transition = React.forwardRef(function Transition(props, ref) {
-    return <Slide direction="up" ref={ref} {...props} />;
-});
+// What the annotation is, for the title and message.
+const kindOf = (annotation) => {
+    if (!annotation) return 'annotation';
+    if (annotation.type === 'text') return 'text';
+    if (annotation.type === 'image') return annotation.isSignature === false ? 'stamp' : 'signature';
+    return 'annotation';
+};
 
+// Where it is: "Page 3 of 10 · bottom right" (position from the item's centre on its page).
+const locationOf = (annotation, numPages) => {
+    if (!annotation?.pageNumber) return '';
+    const page = `Page ${annotation.pageNumber}${numPages ? ` of ${numPages}` : ''}`;
+    const pw = annotation.pageWidth;
+    const ph = annotation.pageHeight;
+    if (!pw || !ph) return page;
+    const cx = ((annotation.x || 0) + (annotation.width || 0) / 2) / pw;
+    const cy = ((annotation.y || 0) + (annotation.height || 0) / 2) / ph;
+    const v = cy < 1 / 3 ? 'top' : cy < 2 / 3 ? 'middle' : 'bottom';
+    const h = cx < 1 / 3 ? 'left' : cx < 2 / 3 ? 'centre' : 'right';
+    const spot = v === 'middle' && h === 'centre' ? 'centre' : v === 'middle' ? `middle ${h}` : h === 'centre' ? v : `${v} ${h}`;
+    return `${page} · ${spot}`;
+};
+
+/**
+ * Confirms removing a signature, stamp or text from the page (signing viewer).
+ * Same props as before; styled like the app's other confirmation dialogs.
+ */
 function DeleteAnnotationDialog(props) {
     const [annotation, setAnnotation] = useState(null);
 
@@ -25,98 +43,46 @@ function DeleteAnnotationDialog(props) {
         props.setDeleteAnnotationDialog(false);
     };
 
+    // Looked up when the dialog opens (and kept while it closes, so it doesn't flicker).
     useEffect(() => {
-        if (props.selectedAnnotationId && props.findAnnotationById) {
+        if (props.deleteAnnotationDialog && props.selectedAnnotationId && props.findAnnotationById) {
             const foundAnnotation = props.findAnnotationById(props.selectedAnnotationId);
             setAnnotation(foundAnnotation || null);
         }
-    }, [props.selectedAnnotationId, props.findAnnotationById]);
+    }, [props.deleteAnnotationDialog, props.selectedAnnotationId, props.findAnnotationById]);
 
-
-    
-const pillBtn = {
-  ...PILL,
-  display: 'flex',
-  alignItems: 'center',
-};
+    const kind = kindOf(annotation);
+    const location = locationOf(annotation, props.numPages);
+    const Kind = kind.charAt(0).toUpperCase() + kind.slice(1);
 
     return (
-        <div>
-            <Dialog
-                open={props.deleteAnnotationDialog}
-                TransitionComponent={Transition}
-                keepMounted
-                onClose={handleClose}
-                aria-describedby="alert-dialog-slide-description"
-            >
-                <DialogTitle className='text-white text-center' style={{ fontWeight: '400', fontSize: '12px', backgroundColor: '#1C4690' }}>
-                    {annotation?.type ? `${annotation.type.charAt(0).toUpperCase() + annotation.type.slice(1)} Annotation` : 'Annotation'}
-                </DialogTitle>
-                <DialogContent style={{maxWidth: '450px'}}>
-                    <DialogContentText 
-                        id="alert-dialog-slide-description" 
-                        className="text-center"
-                    >
-                        <p className="my-3 text-dark" style={{ fontSize: "14px" }}>
-                            Are you sure you want to delete this annotation?
-                        </p>
-                    </DialogContentText>
-
-                    <div className="text-center my-2">
-                        {annotation && annotation.src ? (
-                      
-                                    <img
-                                        width="40%"
-                                        height="40%"
-                                        src={annotation.src}
-                                        alt="Annotation"
-                                       
-                                    />
-                      
-                          
-                        ) : (
-                            <>
-                                {annotation && annotation.type === 'text' ? (
-                                    <>
-                                        
-                                        <div className='text-dark mt-2 p-3' style={{ fontSize: "12px" }}>
-                                            Text Content: 
-                                            <span className='mx-2' style={{ color: "blue" }}>"{annotation.content}"</span>
-                                        </div>
-                                    </>
-                                ) : (
-                                    annotation && (
-                                        <span className='text-capitalize'>
-                                            No Annotation
-                                        </span>
-                                    )
-                                )}
-                            </>
-                        )}
-                    </div>
-                    <div className='d-flex justify-content-center flex-wrap gap-2 mt-3'>
-                        <Button
-                            variant="outlined"
-                            color="warning"
-                            sx={pillBtn}
-                            onClick={handleClose}
-                            startIcon={<FaTimes />}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            variant="contained"
-                            color="error"
-                            sx={pillBtn}
-                            onClick={handleCloseAgree}
-                            startIcon={<FaTrash />}
-                        >
-                            Delete
-                        </Button>
-                    </div>
-                </DialogContent>
-            </Dialog>
-        </div>
+        <ConfirmDialog
+            open={!!props.deleteAnnotationDialog}
+            icon={<LuTrash2 />}
+            title={`Delete ${kind}`}
+            message={`Are you sure you want to delete this ${kind} from the document?`}
+            confirmLabel="Delete"
+            tone="danger"
+            onConfirm={handleCloseAgree}
+            onCancel={handleClose}
+        >
+            {location && (
+                <Typography sx={{ mx: 1, mb: 1, fontSize: 12.5, color: '#4b5563' }}>
+                    <Box component="span" sx={{ color: '#6D7386' }}>Location: </Box>{location}
+                </Typography>
+            )}
+            {annotation?.src ? (
+                <Box sx={{ mx: 1, p: 1.5, border: '1px solid #e5e7eb', borderRadius: 2, bgcolor: '#f9fafb', display: 'flex', justifyContent: 'center' }}>
+                    <Box component="img" src={annotation.src} alt={`${Kind} preview`} sx={{ maxWidth: '100%', maxHeight: 110, objectFit: 'contain' }} />
+                </Box>
+            ) : annotation?.type === 'text' ? (
+                <Box sx={{ mx: 1, px: 1.5, py: 1, border: '1px solid #e5e7eb', borderRadius: 2, bgcolor: '#f9fafb' }}>
+                    <Typography sx={{ fontSize: 13, color: '#374151', wordBreak: 'break-word' }}>
+                        “{annotation.content}”
+                    </Typography>
+                </Box>
+            ) : null}
+        </ConfirmDialog>
     );
 }
 

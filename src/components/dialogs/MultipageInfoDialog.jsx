@@ -1,74 +1,44 @@
 import * as React from 'react';
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import Slide from '@mui/material/Slide';
+import { useId } from 'react';
+import { Dialog, DialogContent, Typography } from '@mui/material';
+import { LuFiles } from 'react-icons/lu';
+import { DialogFooter, DialogHeader, PrimaryButton, SecondaryButton } from '../common/dialogKit';
 
-import { FaInfoCircle, FaCheck } from 'react-icons/fa';
-import { PILL } from '../common/pillButton';
-
-const Transition = React.forwardRef(function Transition(props, ref) {
-    return <Slide direction="up" ref={ref} {...props} />;
-});
-
+/**
+ * Shown after placing a signature or stamp with "all pages" chosen.
+ * - I understand, proceed: copies it to every page (addMultipageAnnotation).
+ * - Abort: cancels the whole thing and removes the one just placed (onAbort).
+ * Esc and clicking outside do nothing, so one of the two is always chosen.
+ */
 function MultipageInfoDialog(props) {
+    const titleId = useId();
+    const isStamp = !!props.stamp;
+    const kind = isStamp ? 'stamp' : 'signature';
 
-    const handleClose = () => {
-        props.addMultipageAnnotation()
+    const handleProceed = () => {
+        props.addMultipageAnnotation();
+        props.setOpen(false);
+    };
+
+    const handleAbort = () => {
+        props.onAbort?.();
         props.setOpen(false);
     };
 
     return (
-        <div>
-            <Dialog
-                open={props.open}
-                TransitionComponent={Transition}
-                keepMounted
-                onClose={handleClose}
-                aria-describedby="alert-dialog-slide-description"
-            >
-                <DialogContent>
-                    <DialogContentText
-                        id="alert-dialog-slide-description"
-                        className='text-center'
-                    >
-                        <FaInfoCircle
-                            style={{
-                                fontSize: "40px",
-                                color: '#1C4690'
-                            }}
-                        />
-
-                        <p
-                            className='m-4 text-dark'
-                            style={{ fontSize: "12px" }}
-                        >
-                            You have selected multipage {props.isStamp ? 'stamping' : 'signing'}.
-                            Once you're satisfied with the placement of the {props.stamp ? "stamp" : "signature"},
-                            click the '{props.stamp ? "Stamping" : "Sign"} All Pages' button to apply it to all pages,
-                            or use the 'Abort Multipage {props.isStamp ? 'Stamp' : 'Signing'}'
-                            button to discard option.
-                        </p>
-                    </DialogContentText>
-
-                    <div className='d-flex justify-content-center mt-3'>
-                        <Button
-                            variant="contained"
-                            color='inherit'
-                            onClick={handleClose}
-                            startIcon={<FaCheck />}
-                            sx={{
-                              ...PILL,
-                              color: '#1C4690',
-                            }}
-                        >
-                            I understand, proceed!
-                        </Button>
-                    </div>
-                </DialogContent>
-            </Dialog>
-        </div>
+        <Dialog open={!!props.open} maxWidth="xs" fullWidth aria-labelledby={titleId}>
+            <DialogHeader id={titleId} icon={<LuFiles />} title={isStamp ? 'Stamp all pages' : 'Sign all pages'} />
+            <DialogContent dividers sx={{ px: 3, py: 2 }}>
+                <Typography component="div" sx={{ fontSize: 13, color: '#374151', lineHeight: 1.55 }}>
+                    You have selected multipage {isStamp ? 'stamping' : 'signing'}. Click <b>I understand, proceed</b> to
+                    add this {kind} to every page in the same position, or <b>Abort</b> to cancel and remove it.
+                </Typography>
+            </DialogContent>
+            <DialogFooter>
+                <SecondaryButton onClick={handleAbort}>Abort</SecondaryButton>
+                <PrimaryButton onClick={handleProceed} autoFocus>I understand, proceed</PrimaryButton>
+            </DialogFooter>
+        </Dialog>
     );
 }
 
