@@ -20,7 +20,7 @@ Alignsys DSS frontend: React 18, Vite, MUI v5. See README.md for setup, and docs
 - When restyling, keep the existing logic and props.
 
 ## Documentation
-- `docs/features.md`, `docs/architecture.md` and `docs/user-manual.md` must match the code. Any change to a feature, screen, label, route, backend call, `.env` variable or folder updates them in the same commit: follow the `update-docs` skill.
+- `docs/features.md`, `docs/architecture.md` and `docs/user-manual.md` must match the code. Any change to a feature, screen, label, route, backend call, `.env` variable or folder updates them in the same commit: follow the `update-docs` skill. The user manual is edited in `docs/user-manual.md` and rebuilt into `docs/user-manual.docx` with `npm run docs:manual`.
 - Work the way the `efficient-changes` skill describes: search instead of reading whole files, script bulk edits, prove behaviour-neutral changes with a before/after build comparison.
 
 ## Before a commit

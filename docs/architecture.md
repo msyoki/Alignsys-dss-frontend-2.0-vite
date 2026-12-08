@@ -1,6 +1,6 @@
 # Architecture
 
-How the Alignsys DSS frontend is built. For what it does, see [features](features.md); for how people use it, see the [user manual](user-manual.md).
+How the Alignsys DSS frontend is built. For what it does, see [features](features.md); for how people use it, see the [user manual](user-manual.docx).
 
 Keep this file current: update it in the same change that adds a route, a backend, a module or a pattern described here.
 

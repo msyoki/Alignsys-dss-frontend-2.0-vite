@@ -4,7 +4,7 @@ The web app for **Alignsys Digital Signing Service (DSS)**. People use it to sig
 
 Built with **React 18**, **Vite** and **MUI v5**. It talks to the DSS backend (Django) over a REST API.
 
-**Documentation:** [features](docs/features.md) · [architecture](docs/architecture.md) · [user manual](docs/user-manual.md)
+**Documentation:** [features](docs/features.md) · [architecture](docs/architecture.md) · [user manual (Word)](docs/user-manual.docx)
 
 ---
 
@@ -78,6 +78,7 @@ The backend addresses are read in [`src/config/env.js`](src/config/env.js), and 
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run smoke` | Browser smoke tests (below) |
+| `npm run docs:manual` | Rebuild `docs/user-manual.docx` from `docs/user-manual.md` |
 
 ---
 

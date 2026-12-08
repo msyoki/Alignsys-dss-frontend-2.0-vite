@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "smoke": "node tests/smoke/run.mjs"
+    "smoke": "node tests/smoke/run.mjs",
+    "docs:manual": "node scripts/build-user-manual.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -61,6 +62,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.4",
     "@vitejs/plugin-react": "^6.0.1",
+    "docx": "^9.16.2",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^7.0.1",
     "puppeteer-core": "^23.11.1",

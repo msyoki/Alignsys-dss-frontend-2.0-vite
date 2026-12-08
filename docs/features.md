@@ -1,6 +1,6 @@
 # Features
 
-What Alignsys DSS (Digital Signing Service) does, by area. For how to use each feature, see the [user manual](user-manual.md); for how it is built, see [architecture](architecture.md).
+What Alignsys DSS (Digital Signing Service) does, by area. For how to use each feature, see the [user manual](user-manual.docx); for how it is built, see [architecture](architecture.md).
 
 Keep this file current: add, change or remove an entry in the same change that adds, changes or removes the feature.
 
