@@ -63,7 +63,12 @@ Select a document to see its details, or use the search and date filters above t
 6. To remove something you placed, select its bin icon (or press Delete). The confirmation shows what it is and where it is, for example "Page 3 of 10 · bottom right".
 7. When you're done, select **Complete signing**.
 
-From the toolbar you can also **Add Text** (and choose its colour) or void the document (**Void the document**, with a reason).
+From the toolbar you can also add text or void the document (**Void the document**, with a reason).
+
+To add text:
+1. Select **Add Text**, then click the page where the text should start (a faint box follows the pointer), and type. The box grows as you type and, at the edge of the page, carries on onto a new line. Press **Enter** for a new line and **Esc** to finish. A box you leave empty disappears.
+2. To insert something ready-made, select the arrow next to **Add Text** and choose **Today's date**, **My name**, **My initials** or **Cross mark (for a box)**, then click the page.
+3. Select a text box to show its bar: **S**, **M** or **L** for size, a colour, **B** for bold, and the bin to delete it. Click the text again (or tap it on a phone) to change the words. Drag it to move it.
 
 ## Sending a document to others
 

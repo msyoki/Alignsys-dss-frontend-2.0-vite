@@ -83,9 +83,6 @@ function ConfirmCompleteDialog(props) {
       "textAnnotations": processedTextAnnotations
     });
 
-    //console.log(props.textAnnotation)
-
-    console.log(payload);
 
     let config = {
       method: 'post',

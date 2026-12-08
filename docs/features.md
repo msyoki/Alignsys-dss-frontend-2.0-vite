@@ -35,7 +35,7 @@ Keep this file current: add, change or remove an entry in the same change that a
 | Sign with default signature | One click when a default is set. The Sign buttons wait (up to 8 s) until saved signatures are checked, so the label doesn't change | `components/viewer/PDFViewerSigningLoader.jsx` |
 | Email and date on the signature | Optional, set per signature | `dialogs/SignatureDialog.jsx` |
 | Every page | Confirm to copy to every page, or Abort to remove it | `dialogs/MultipageInfoDialog.jsx` |
-| Text annotations | Add text with a chosen colour | `components/viewer/PDFViewerSigning.jsx`, `common/ColorPicker.jsx` |
+| Text annotations | **Add Text** split button (arrow: Quick insert); a preview follows the pointer and the text starts where you click; type straight away (an empty box is removed); the box grows to the right as you type, wraps at the page's right edge, and Enter starts a new line; a bar on the selected text sets size (S/M/L), colour, bold, delete; Quick insert adds today's date, name, initials or an X; a second click or tap edits. Size and bold are sent to the annotation service | `components/viewer/PDFViewerSigning.jsx`, `viewer/TextTools.jsx` |
 | Delete a placed item | Bin icon or Delete key; confirmation shows what and where (page and position) | `dialogs/DeleteAnnotationDialog.jsx` |
 | Void a document | With a reason | `dialogs/ConfirmVoidDialog.jsx` |
 

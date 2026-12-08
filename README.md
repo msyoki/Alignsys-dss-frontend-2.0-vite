@@ -96,6 +96,7 @@ The backend addresses are read in [`src/config/env.js`](src/config/env.js), and 
 | `delete-dialog.mjs` | Delete dialog for signatures, stamps and text |
 | `slide-dialogs.mjs` | Dialogs that use the shared slide-up animation open and close |
 | `admin-settings.mjs` | Admin Workflows (pick, signers, Create tab) and Email (SMTP) panels, the SMTP confirm dialog |
+| `add-text.mjs` | Add Text: placing preview, empty box ready to type, box grows with the text, Enter for a new line, wrapping at the page edge, style bar (size, bold), empty boxes removed, Quick insert, click again to edit, Delete key while typing |
 | `personal-workflow.mjs` | Send dialog: pick a personal workflow, change its signers, Update workflow, Delete workflow |
 
 Chrome is expected at its default Windows location. To use another, set `CHROME_PATH`:

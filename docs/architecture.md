@@ -77,7 +77,9 @@ Email link ──► /mail/sign/... (SigningRedirectPage) ──► Authenticate
 ```
 
 - **PDF rendering:** react-pdf. The worker is set once in `config/pdfWorker.js`; every viewer imports it.
-- **Shared viewer parts** (`components/viewer/`): `SmoothPage`, `ViewerToolbar`, `useFitWidthZoom`, `usePanelWidth`, `ThumbnailOverlay`, `SignBoxVisual`, `signerColors`.
+- **Shared viewer parts** (`components/viewer/`): `SmoothPage`, `ViewerToolbar`, `useFitWidthZoom`, `usePanelWidth`, `ThumbnailOverlay`, `SignBoxVisual`, `signerColors`, `TextTools` (Add Text split button with Quick insert, and the style bar on a selected text box).
+- **Text boxes** carry `content`, `fontSize` (8 / 10 / 12), `bold` and `color`; `PDFViewerSigningLoader` sends them to the annotation service as `fontSize`, `isBold` and `fontColor`.
+- **Text box size** comes from `fitTextBox` / `fitTextAnnotation` in `TextTools` (text measured on a canvas): the box grows right and wraps at the page's right edge; `printText` holds the lines as shown and is what the annotation service and the PDF download get. While typing, `TextBoxEditor` keeps the text to itself and hands it back once when editing ends, so keystrokes don't re-render the pages. The frame is an inset outline so it takes no room from the text.
 - **Workflows** are saved signer lists. Personal: `api/workflows/` (list), `new/workflow/`, `workflow/<id>/update/`, `workflow/<id>/delete/`, used by `AddSignersDialog`. Organisation: `api/organization/workflows/` (list), `.../create/`, `.../<id>/update/`, `organization/workflow/<id>/delete/`, managed on the admin dashboard. A signer is `{ email, phone? }`; a phone means an SMS code, and the order sent is the signing order. Saves with phones are refused when the organisation can't send SMS codes.
 - **Annotations** are positions on a page (page number, x, y, width, height, page size) plus an image (signature, stamp) or text. They are sent to the backend when signing completes.
 - **Send for others from M-Files** (`pages/integration/sendforothers/`) is a self-contained flow with its own `api.js`, `auth.js` and viewer (`SfoSigningAreasViewer`), lazy-loaded so it doesn't add to the main bundle.

@@ -116,7 +116,7 @@ const HelpBubble = ({ content, base64, filename }) => {
 
             <Step n={5} title="Add a stamp or text (optional)">
               <Btn>Stamp</Btn> works the same way, using <Btn>Upload</Btn> or <Btn>Select</Btn>. To add text, click{' '}
-              <Btn>Add Text</Btn>, click on the page, then double-click the text to edit it.
+              <Btn>Add Text</Btn>, click where the text should start and type (Enter starts a new line; at the page edge it carries on onto the next line). Click the text again to edit it; the bar above it sets size, colour and bold. The arrow next to Add Text inserts today's date, your name or initials.
             </Step>
 
             <Step n={6} title="Click Finish">

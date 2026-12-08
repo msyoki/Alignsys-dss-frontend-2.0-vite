@@ -78,6 +78,30 @@
   box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
 }
 
+/* Text boxes (signing page): no frame once placed, a faint outline on hover,
+   solid brand frame when selected, dashed while typing. Images keep the rules above.
+   The frame is an inset outline, not a border, so it takes no room from the text
+   (the box is sized exactly to its text). */
+.annotation.text {
+  border: none;
+  outline: 1.5px dashed transparent;
+  outline-offset: -1.5px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.annotation.text:hover { outline-color: rgba(39, 87, 170, 0.45); }
+.annotation.text.selected {
+  border: none;
+  outline: 1.5px solid #2757aa;
+  background: rgba(39, 87, 170, 0.06);
+  box-shadow: none;
+}
+.annotation.text.editing {
+  outline: 1.5px dashed #2757aa;
+  background: rgba(39, 87, 170, 0.04);
+}
+.annotation.text textarea::placeholder { color: #9ca3af; }
+
 /* Styling for text annotations */
 .annotation textarea {
   width: 100%;

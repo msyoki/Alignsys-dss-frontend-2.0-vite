@@ -106,7 +106,8 @@ function PDFViewerSigningLoader(props) {
                         id: `${annotation.id}`,
                         type: annotation.type,
                         text: {
-                            value: annotation.content,
+                            // the text as shown on screen, with its line breaks
+                            value: annotation.printText ?? annotation.content,
                             format: "plain"
                         },
                         pageIndex: annotation.pageNumber - 1,
@@ -114,7 +115,7 @@ function PDFViewerSigningLoader(props) {
                         pageHeight: annotation.pageHeight,
                         font: "Helvetica",
                         fontColor: fontColor,
-                        fontSize: 10,
+                        fontSize: annotation.fontSize || 10,
 
                         boundingBox: {
                             left: annotation.x,
@@ -123,7 +124,7 @@ function PDFViewerSigningLoader(props) {
                             height: 0,
                         },
                         opacity: 1,
-                        isBold: false,
+                        isBold: !!annotation.bold,
                         isItalic: false,
                         horizontalAlign: "left",
                         verticalAlign: "top",
