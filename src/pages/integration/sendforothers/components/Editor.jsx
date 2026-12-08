@@ -3,8 +3,8 @@ import { Box, Button, Grid } from '@mui/material';
 import { FaPaperPlane, FaArrowLeft } from 'react-icons/fa';
 import SignerBoxesPanel from '../../../../components/preview/SignerBoxesPanel';
 import { signerColor } from '../../../../components/preview/signerColors';
-import PDFViewerSetSIgningAreas from '../viewer/PDFViewerSetSIgningAreas';
-import { PILL } from '../viewer/pillButton';
+import SfoSigningAreasViewer from '../viewer/SfoSigningAreasViewer';
+import { PILL } from '../../../../components/common/pillButton';
 import ReviewDialog from './ReviewDialog';
 import logo from '../../../../images/ZFBLU.webp';
 import { buildSendPayload, phoneProblems, sendToSigners } from '../api';
@@ -97,7 +97,7 @@ export default function Editor({
       >
         {/* PDF Viewer */}
         <Grid item xs={12} md={8} lg={9} sx={{ height: { xs: 'auto', md: '100%' }, overflow: 'hidden', p: 2 }}>
-          <PDFViewerSetSIgningAreas
+          <SfoSigningAreasViewer
             title="Document"
             complete={false}
             uploadeddocument={document}

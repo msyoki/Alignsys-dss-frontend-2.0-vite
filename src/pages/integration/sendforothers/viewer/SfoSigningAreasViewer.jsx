@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
-import SmoothPage from './SmoothPage';
-import useFitWidthZoom from './useFitWidthZoom';
-import usePanelWidth from './usePanelWidth';
+import SmoothPage from '../../../../components/preview/SmoothPage';
+import useFitWidthZoom from '../../../../components/preview/useFitWidthZoom';
+import usePanelWidth from '../../../../components/preview/usePanelWidth';
 import ThumbnailOverlay from '../../../../components/preview/ThumbnailOverlay';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import Draggable from 'react-draggable';
@@ -21,7 +21,7 @@ import ViewerToolbar from '../../../../components/preview/ViewerToolbar';
 // Same worker source as the app's other PDF viewers (PDFViewerSigning, PDFViewerPreview).
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
-const PDFViewerSetSIgningAreas = ({
+const SfoSigningAreasViewer = ({
     title, complete, uploadeddocument, height, signer,
     signatureBoxes, setSignatureBoxes,
     selectedAnnotationId, setSelectedAnnotationId,
@@ -589,4 +589,4 @@ const PDFViewerSetSIgningAreas = ({
     );
 };
 
-export default PDFViewerSetSIgningAreas;
+export default SfoSigningAreasViewer;
