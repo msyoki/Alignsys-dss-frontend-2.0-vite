@@ -1,0 +1,23 @@
+# Working on this project
+
+Alignsys DSS frontend: React 18, Vite, MUI v5. See README.md for features, setup and structure.
+
+## Where things go
+- Backend addresses: `src/config/env.js`. Public links: `src/config/links.js`. Each one comes from `.env`; add new ones to `.env.example` too. Never type a URL into a component.
+- Always write `import.meta.env.VITE_X` in full. Vite only replaces that exact form; `const env = import.meta.env` builds as `{}`.
+- PDF viewers import `src/config/pdfWorker.js`. Never set `pdfjs.GlobalWorkerOptions.workerSrc` anywhere else.
+- Dialogs use `src/components/common/dialogKit.jsx` (`DialogHeader`, `DialogFooter`, `PrimaryButton`, `SecondaryButton`, `ConfirmDialog`, `SlideUpTransition`). Don't hand-style a new dialog or copy a Transition.
+- Viewer parts are shared in `src/components/preview/` (`SmoothPage`, `ViewerToolbar`, `useFitWidthZoom`, `usePanelWidth`); reuse them before writing another copy.
+- API calls go in `src/api/`, one module per area. One file per route in `src/pages/`.
+
+## Rules
+- Icons: react-icons, Lucide (`react-icons/lu`) first. Never Font Awesome (`fa`, `fa6`) in new code.
+- File names: components PascalCase `.jsx`, hooks `useSomething.js`, other code camelCase `.js`. No version suffixes (`2`, `Merged`, `New`): change or replace the existing file.
+- Don't leave unused files, copies or debug scripts in `src/`.
+- User-facing text in British English (organisation, customise, licence).
+- When restyling, keep the existing logic and props.
+
+## Before a commit
+- `npm run build` must pass, and `npm run smoke` must pass. Add a smoke test in `tests/smoke/` for new flows.
+- Never commit `.env`.
+- Commits are authored by msyoki only: no `Co-Authored-By` lines.
