@@ -258,6 +258,46 @@ const PDFViewerSetSIgningAreas = ({
         );
     };
 
+    // Resize a box by dragging its bottom-right corner (mouse, touch or pen), as with
+    // placed signatures on the signing page. Sizes are kept in page units, so the
+    // signer's signature is placed at the size the sender chose.
+    const MIN_BOX_W = 40;
+    const MIN_BOX_H = 18;
+    const handleResizeStart = (e, annotation) => {
+        e.preventDefault();
+        e.stopPropagation();
+        selectAnnotation(annotation.id);
+        const pageDim = pageDimensions.find(p => p.pageNumber === annotation.pageNumber);
+        if (!pageDim) return;
+        const pageScale = getScaleForPage(annotation.pageNumber) * zoom;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startW = annotation.width;
+        const startH = annotation.height;
+        // Never past the page's right or bottom edge.
+        const maxW = Math.max(MIN_BOX_W, pageDim.width - annotation.x);
+        const maxH = Math.max(MIN_BOX_H, pageDim.height - annotation.y);
+        const target = e.currentTarget;
+        target.setPointerCapture?.(e.pointerId);
+
+        const onMove = (ev) => {
+            const width = Math.min(maxW, Math.max(MIN_BOX_W, startW + (ev.clientX - startX) / pageScale));
+            const height = Math.min(maxH, Math.max(MIN_BOX_H, startH + (ev.clientY - startY) / pageScale));
+            setSignatureBoxes(prev => prev.map(box => ({
+                ...box,
+                annotations: box.annotations.map(a => (a.id === annotation.id ? { ...a, width, height } : a)),
+            })));
+        };
+        const onUp = () => {
+            target.removeEventListener('pointermove', onMove);
+            target.removeEventListener('pointerup', onUp);
+            target.removeEventListener('pointercancel', onUp);
+        };
+        target.addEventListener('pointermove', onMove);
+        target.addEventListener('pointerup', onUp);
+        target.addEventListener('pointercancel', onUp);
+    };
+
     const deleteAnnotation = (annotationId) => {
         setSignatureBoxes(prev =>
             prev.map(box => ({
@@ -346,6 +386,24 @@ const PDFViewerSetSIgningAreas = ({
                                     scale={pageScale}
                                     onRemove={() => deleteAnnotation(annotation.id)}
                                 />
+                                {/* Bottom-right corner: drag to resize */}
+                                <div
+                                    className="sa-no-drag"
+                                    role="presentation"
+                                    title="Drag to resize"
+                                    onPointerDown={(e) => handleResizeStart(e, annotation)}
+                                    onClick={(e) => e.stopPropagation()}
+                                    style={{
+                                        position: 'absolute', right: -6, bottom: -6, width: 16, height: 16, zIndex: 4,
+                                        cursor: 'se-resize', touchAction: 'none',
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                    }}
+                                >
+                                    <span aria-hidden style={{
+                                        width: isSelected ? 10 : 8, height: isSelected ? 10 : 8, boxSizing: 'border-box',
+                                        background: '#fff', border: `2px solid ${annotation.color || '#6b7280'}`, borderRadius: 2,
+                                    }} />
+                                </div>
                             </div>
                         </Draggable>
                     );

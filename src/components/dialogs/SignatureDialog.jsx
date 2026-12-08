@@ -5,12 +5,12 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import {
-    Box, Button, ButtonBase, CircularProgress, Fade, FormControlLabel, Radio, Skeleton, Switch, Tab, Tabs, TextField, Tooltip, Typography,
+    Box, Button, ButtonBase, CircularProgress, Fade, FormControlLabel, IconButton, Skeleton, Switch, Tab, Tabs, TextField, Tooltip, Typography,
 } from '@mui/material';
 import { SignatureComponent } from '@syncfusion/ej2-react-inputs';
 import { getComponent } from '@syncfusion/ej2-base';
 import {
-    FaCheck, FaEraser, FaExchangeAlt, FaEye, FaFileUpload, FaMapMarkerAlt, FaPenAlt, FaStamp, FaTrashAlt,
+    FaCheck, FaEraser, FaFileUpload, FaMapMarkerAlt, FaPenAlt, FaPlus, FaRegStar, FaStamp, FaTrashAlt,
 } from 'react-icons/fa';
 import axios from 'axios';
 import imageCompression from 'browser-image-compression';
@@ -19,21 +19,26 @@ import Alerts from '../Alert.jsx';
 import * as constants from '../constants/constants.js';
 import SignatureUploadMsgDialog from './SignatureUploadMsgDialog.jsx';
 import { ConfirmDialog, DialogHeader, PrimaryButton, SecondaryButton, StatusChip } from '../common/dialogKit';
-import { PILL, PILL_OUTLINE } from '../common/pillButton';
+import { PILL_OUTLINE } from '../common/pillButton';
 import { BRAND } from '../layout/shellTheme';
 import { AdminSwitch } from '../admin/AdminTableKit';
+import { TopProgress } from '../loaders/LoaderKit';
 
 /*
- * Choosing what to place (signature or stamp).
+ * Choosing what to place (signature or stamp), on one screen.
  *
- * When it opens it loads the signer's saved items. If one is the default
- * (isDefault: true; the API spells it "isDefaut"), it first offers "Use default"
- * with a preview; "Change" opens the tabs. The tabs start on Saved: a list where
- * a click previews an item and the round dot on the right marks the default
- * (choosing another one sets it via PUT .../SaveSignature/UpdateSignature/{id},
- * or .../SaveStamp/UpdateStamp/{id} for stamps). Draw (signatures only)
- * and Upload work as before, including "Save for later". A new item can't be made
- * the default while saving; that is done afterwards on the Saved tab.
+ * When it opens it loads the signer's saved items, then shows: "Use default"
+ * with a preview (when there is a default), the other saved items as a list
+ * (a tap places one; the star makes it the default via PUT
+ * .../SaveSignature/UpdateSignature/{id}, or .../SaveStamp/UpdateStamp/{id};
+ * the bin deletes it), and "Create new signature", which opens Draw / Upload
+ * with "Save" on. Email and Date & time apply to whatever is placed.
+ *
+ * One-click signing (props.autoPlace, signatures only; the Sign button):
+ *   - exactly one saved signature: placed straight away, and made the default
+ *     if it isn't already;
+ *   - two or more with a default: the default is placed straight away;
+ *   - two or more without a default: the dialog opens as above.
  */
 
 /** True for the signer's default saved item. */
@@ -87,7 +92,6 @@ const SignaturePad = () => (
     />
 );
 
-const sectionLabelSx = { fontSize: 12, fontWeight: 600, color: '#4b5563', textTransform: 'uppercase', letterSpacing: '0.4px' };
 
 const SignatureDialog = (props) => {
     const kind = props.isStamp ? 'stamp' : 'signature';
@@ -96,8 +100,9 @@ const SignatureDialog = (props) => {
     const rawItems = props.isStamp ? props.signersavedstamps : props.signersavedsignatures;
     const savedItems = Array.isArray(rawItems) ? rawItems : [];
 
-    const [view, setView] = useState('loading'); // loading | default | tabs
-    const [tab, setTab] = useState('saved'); // saved | draw | upload
+    const [view, setView] = useState('loading'); // loading | placing | choose | create
+    const [tab, setTab] = useState('draw'); // draw | upload (on the create screen)
+    const [placingId, setPlacingId] = useState(null); // a saved item being placed from the list
     const [selectedId, setSelectedId] = useState(null);
     const [localDefaultId, setLocalDefaultId] = useState(null); // shown until the reloaded list confirms it
     const [settingDefaultId, setSettingDefaultId] = useState(null);
@@ -113,7 +118,7 @@ const SignatureDialog = (props) => {
     const [alertseverity, setAlertSeverity] = useState('info');
     const [alertmsg, setAlertMsg] = useState('');
 
-    const [checked, setChecked] = useState(false); // "Save for later"
+    const [checked, setChecked] = useState(false); // "Save"
     const [signaturetitle, setSignatureTitle] = useState('');
     const [badsignature, setBadSignature] = useState(false);
     const [signatureforsaving, setSignatureForSaving] = useState('');
@@ -126,9 +131,6 @@ const SignatureDialog = (props) => {
 
     const defaultId = localDefaultId ?? savedItems.find(isDefaultItem)?.id ?? null;
     const defaultItem = savedItems.find((s) => s.id === defaultId) || null;
-    // The default always comes first on the Saved tab; the rest keep the API's order.
-    const sortedItems = defaultItem ? [defaultItem, ...savedItems.filter((s) => s.id !== defaultId)] : savedItems;
-    const selectedItem = savedItems.find((s) => s.id === selectedId) || null;
 
     const showAlert = (msg, severity = 'info', ms = 3000) => {
         setAlertMsg(msg);
@@ -152,25 +154,43 @@ const SignatureDialog = (props) => {
         setSignatureForSaving('');
     };
 
-    // Every time it opens: start on "Use default" when there is a default,
-    // otherwise on the Saved tab. The first time, wait for the saved items
+    // Every time it opens: start on the choose screen. The first time, wait for the saved items
     // (placeholders show meanwhile); after that, open straight away from the list
     // we already have and refresh it in the background.
     useEffect(() => {
-        if (!props.opendialogsignature) return undefined;
+        // Closed: back to "loading", so the next one-click open never flashes the old view.
+        if (!props.opendialogsignature) { setView('loading'); return undefined; }
         let cancelled = false;
-        setTab('saved');
+        setTab(props.isStamp ? 'upload' : 'draw');
+        setPlacingId(null);
         setLocalDefaultId(null);
         resetEntry();
         props.setSigningPadDisabled?.(true);
 
         const startFrom = (list) => {
             const def = list.find(isDefaultItem);
+            // One-click signing: one saved signature, or a default among several.
+            if (props.autoPlace && !props.isStamp) {
+                const pick = list.length === 1 ? list[0] : def;
+                if (pick) {
+                    autoPlace(pick);
+                    return;
+                }
+            }
+            // Nothing saved yet: go straight to creating one.
+            if (list.length === 0) {
+                setSelectedId(null);
+                openCreate(0);
+                return;
+            }
             setSelectedId(def?.id ?? list[0]?.id ?? null);
-            setView(def ? 'default' : 'tabs');
+            setView('choose');
         };
 
-        if (loadedKinds.current[kind]) {
+        // The signing page loads the saved signatures up front, so one-click signing
+        // can start from that list straight away (it is refreshed in the background).
+        const prefetched = props.autoPlace && !props.isStamp && Array.isArray(rawItems) && rawItems.length > 0;
+        if (loadedKinds.current[kind] || prefetched) {
             startFrom(savedItems);
             loadSaved();
         } else {
@@ -188,17 +208,33 @@ const SignatureDialog = (props) => {
         props.setOpenDialogSignature(false);
     };
 
-    const goToTab = (next) => {
+    // Suggested name when saving a new one ("Signature 2"), so "Save" can stay on.
+    const suggestedTitle = `${Kind} ${savedItems.length + 1}`;
+
+    const goToTab = (next, { keepSave = false } = {}) => {
+        const keep = keepSave && checked;
+        const title = signaturetitle;
         setTab(next);
         resetEntry();
+        if (keep) { setChecked(true); setSignatureTitle(title || suggestedTitle); }
         props.setTempSignature('');
         props.setSigningPadDisabled?.(next !== 'draw');
     };
 
-    const openTabs = () => {
-        setSelectedId(defaultId ?? savedItems[0]?.id ?? null);
-        setView('tabs');
-        goToTab('saved');
+    // "Create new signature": Draw (or Upload for stamps), with "Save" on.
+    // `count` = how many are saved (to suggest "Signature 1", "Signature 2", ...).
+    const openCreate = (count = savedItems.length) => {
+        setView('create');
+        goToTab(props.isStamp ? 'upload' : 'draw');
+        setChecked(true);
+        setSignatureTitle(`${Kind} ${count + 1}`);
+    };
+
+    const backToChoose = () => {
+        resetEntry();
+        props.setTempSignature('');
+        props.setSigningPadDisabled?.(true);
+        setView('choose');
     };
 
     // Placed size of an image (same 250px-wide rule as before), for saved items.
@@ -250,27 +286,76 @@ const SignatureDialog = (props) => {
             props.setAddSignature(true);
 
             if (save) {
-                axios.post(`${apiBase}/Create`, { email: props.signeremail, signature: dataUri, titile: signaturetitle.trim() },
-                    { headers: { 'Content-Type': 'application/json' } }).catch(console.log);
+                // The first one saved becomes the default straight away. Saving can't set the
+                // default itself, so reload the list to get its id, then set it.
+                const isFirst = savedItems.length === 0;
+                const title = signaturetitle.trim();
+                axios.post(`${apiBase}/Create`, { email: props.signeremail, signature: dataUri, titile: title },
+                    { headers: { 'Content-Type': 'application/json' } })
+                    .then(() => (isFirst ? loadSaved() : null))
+                    .then((list) => {
+                        if (!list || list.some(isDefaultItem)) return null;
+                        const created = list.length === 1 ? list[0] : list.find((s) => s.title === title);
+                        return created ? putDefault(created.id).then(() => loadSaved()) : null;
+                    })
+                    .catch(console.log);
             }
 
             resetEntry();
             props.setOpenDialogSignature(false);
             if (props.clickedSignatureBox && !props.isStamp) props.setOpenDialogSignBoxes(true);
+            return true;
         } catch (err) {
             console.error(`Placing the ${kind} failed:`, err);
             showAlert(`Could not place the ${kind}. Please try again.`, 'error');
+            return false;
         } finally {
             setLoading(false);
         }
     };
 
     const placeSaved = async (item) => {
-        if (!item) return;
+        if (!item) return false;
         const uri = toDataUri(item.signature);
         props.setTempSignature(uri);
         await prepareSize(uri);
-        await placeImage(uri, 'upload');
+        return placeImage(uri, 'upload');
+    };
+
+    // PUT .../SaveSignature/UpdateSignature/{id} or .../SaveStamp/UpdateStamp/{id}
+    const putDefault = (id) => {
+        const action = props.isStamp ? 'UpdateStamp' : 'UpdateSignature';
+        return axios.put(`${apiBase}/${action}/${encodeURIComponent(id)}`, null, { headers: { accept: '*/*' } });
+    };
+
+    // One-click signing: place this saved item without asking. If it isn't the
+    // default yet (the signer's only saved signature), quietly make it the default.
+    // If placing fails, fall back to the normal dialog so the signer can retry.
+    const autoPlace = async (item) => {
+        setSelectedId(item.id);
+        setView('placing');
+        if (!isDefaultItem(item)) {
+            setLocalDefaultId(item.id);
+            putDefault(item.id)
+                .then(() => loadSaved())
+                .catch((err) => {
+                    console.error('Setting the default failed:', err);
+                    setLocalDefaultId(null);
+                });
+        }
+        const ok = await placeSaved(item);
+        if (!ok) setView('choose');
+    };
+
+    // A tap on a saved item in the list places it.
+    const placeFromList = async (item) => {
+        if (!item || loading || placingId) return;
+        setPlacingId(item.id);
+        try {
+            await placeSaved(item);
+        } finally {
+            setPlacingId(null);
+        }
     };
 
     const placeDrawn = () => {
@@ -284,17 +369,12 @@ const SignatureDialog = (props) => {
 
     const placeUploaded = () => placeImage(signatureforsaving, 'upload', { save: checked });
 
-    // Tick on the Saved tab: make this item the default (it can't be unticked;
-    // ticking another one moves the default).
+    // Star in the list: make this item the default (moves the default).
     const makeDefault = async (item) => {
         if (!item || item.id === defaultId || settingDefaultId) return;
-        // Select it too, so the highlight and preview follow it to the top of the list.
-        setSelectedId(item.id);
         setSettingDefaultId(item.id);
         try {
-            // PUT .../SaveSignature/UpdateSignature/{id} or .../SaveStamp/UpdateStamp/{id}
-            const action = props.isStamp ? 'UpdateStamp' : 'UpdateSignature';
-            await axios.put(`${apiBase}/${action}/${encodeURIComponent(item.id)}`, null, { headers: { accept: '*/*' } });
+            await putDefault(item.id);
             setLocalDefaultId(item.id);
             showAlert(`"${item.title || Kind}" is now your default ${kind}`, 'success');
             const data = await loadSaved();
@@ -316,6 +396,8 @@ const SignatureDialog = (props) => {
             showAlert(`${Kind} deleted`, 'success');
             if (localDefaultId === toDelete.id) setLocalDefaultId(null);
             const data = await loadSaved();
+            // That was the last one: go straight to creating a new one.
+            if (data && data.length === 0) openCreate(0);
             if (selectedId === toDelete.id) {
                 const list = data || [];
                 setSelectedId(list.find(isDefaultItem)?.id ?? list[0]?.id ?? null);
@@ -408,7 +490,7 @@ const SignatureDialog = (props) => {
     // Email and date/time stamps added to signatures (not stamps).
     const stampOptions = props.isStamp ? null : (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 2 }}>
-            <Typography component="span" sx={{ fontSize: 12.5, color: '#4b5563', mr: 0.5 }}>Add to the signature:</Typography>
+            <Typography component="span" sx={{ fontSize: 12.5, color: '#4b5563', mr: 0.5 }}>Add:</Typography>
             <FormControlLabel
                 sx={{ mr: 0, ml: 0, gap: 1, minHeight: 36 }}
                 control={<AdminSwitch checked={addEmail} onChange={(e) => setAddEmail(e.target.checked)} />}
@@ -459,166 +541,161 @@ const SignatureDialog = (props) => {
         </DialogContent>
     );
 
-    const renderDefault = () => (
-        <DialogContent sx={{ px: { xs: 2, sm: 3 }, pt: '20px !important', pb: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+    // One screen to choose: the default (if any), the other saved items, or create a new one.
+    const busy = loading || Boolean(placingId);
+    const others = defaultItem ? savedItems.filter((s) => s.id !== defaultId) : savedItems;
+
+    const topRow = (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 2, rowGap: 0.5 }}>
             <Typography component="div" sx={{ fontSize: 13, color: '#4b5563', display: 'flex', alignItems: 'center', gap: 1 }}>
                 Placing on <StatusChip tone="info">{placingOn}</StatusChip>
             </Typography>
+            {stampOptions && <Box sx={{ ml: { sm: 'auto' } }}>{stampOptions}</Box>}
+        </Box>
+    );
 
-            <Box sx={{
-                display: 'flex', flexDirection: { xs: 'column-reverse', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, gap: 2,
-                p: 2, border: '1px solid #cddcf3', borderRadius: '12px', bgcolor: '#f7faff',
-            }}>
-                <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-                    <Typography component="span" sx={sectionLabelSx}>Your default {kind}</Typography>
-                    <PrimaryButton onClick={() => placeSaved(defaultItem)} loading={loading} startIcon={<FaCheck />} sx={{ minHeight: 44 }}>
-                        Use default {kind}
-                    </PrimaryButton>
-                    <Typography noWrap title={defaultItem?.title} sx={{ fontSize: 12, color: '#5b6170' }}>{defaultItem?.title}</Typography>
+    const orLine = (text) => (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: '#6D7386', fontSize: 12.5 }}>
+            <Box component="span" sx={{ flex: 1, borderTop: '1px solid #e5e7eb' }} />{text}
+            <Box component="span" sx={{ flex: 1, borderTop: '1px solid #e5e7eb' }} />
+        </Box>
+    );
+
+    const previewBox = (item, sx = {}) => (
+        <Box sx={{
+            width: 150, height: 62, flexShrink: 0, boxSizing: 'border-box', p: 0.75,
+            bgcolor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', ...sx,
+        }}>
+            {savedImage(item, item.title || kind)}
+        </Box>
+    );
+
+    const renderChoose = () => (
+        <DialogContent sx={{ px: { xs: 2, sm: 3 }, pt: '18px !important', pb: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {topRow}
+
+            {savedItems.length === 0 ? (
+                <Box sx={{ py: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, textAlign: 'center' }}>
+                    <Box aria-hidden sx={{ width: 52, height: 52, borderRadius: '14px', bgcolor: BRAND.surfaceLight, color: BRAND.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
+                        {headerIcon}
+                    </Box>
+                    <Typography sx={{ fontSize: 16, fontWeight: 600, color: '#111827' }}>No saved {kind}s yet</Typography>
+                    <Typography sx={{ fontSize: 13, lineHeight: 1.5, color: '#4b5563', maxWidth: 340 }}>
+                        {props.isStamp
+                            ? 'Upload an image of your stamp. Keep "Save stamp" on and next time it\'s one tap.'
+                            : 'Draw or upload one. Keep "Save signature" on and next time it\'s one tap.'}
+                    </Typography>
                 </Box>
-                <Box sx={{
-                    width: { xs: '100%', sm: 200 }, height: 112, flexShrink: 0, boxSizing: 'border-box', p: 1,
-                    bgcolor: '#fff', border: '1px solid #e5e7eb', borderRadius: '10px',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                    {defaultItem && savedImage(defaultItem, `Your default ${kind}`)}
-                </Box>
-            </Box>
+            ) : (
+                <>
+                    {defaultItem && (
+                        <Box sx={{
+                            display: 'flex', flexDirection: { xs: 'column-reverse', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, gap: 1.5,
+                            p: 1.5, border: `1.5px solid ${BRAND.primary}`, borderRadius: '12px', bgcolor: '#f4f8ff',
+                        }}>
+                            <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                                <PrimaryButton onClick={() => placeSaved(defaultItem)} loading={loading && !placingId} disabled={busy} startIcon={<FaCheck />} sx={{ minHeight: 44 }}>
+                                    Use default {kind}
+                                </PrimaryButton>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0, justifyContent: { xs: 'center', sm: 'flex-start' } }}>
+                                    <Typography noWrap title={defaultItem.title} sx={{ fontSize: 12, color: '#5b6170', minWidth: 0 }}>
+                                        {defaultItem.title || `Untitled ${kind}`}
+                                    </Typography>
+                                    <Tooltip title="Delete">
+                                        <span>
+                                            <IconButton
+                                                onClick={() => setToDelete(defaultItem)}
+                                                disabled={busy}
+                                                aria-label={`Delete ${defaultItem.title || `default ${kind}`}`}
+                                                size="small"
+                                                sx={{ color: '#9aa3b2', p: 0.5, '&:hover': { color: '#b42318', bgcolor: '#fdeeec' } }}
+                                            >
+                                                <FaTrashAlt size={12} />
+                                            </IconButton>
+                                        </span>
+                                    </Tooltip>
+                                </Box>
+                            </Box>
+                            {previewBox(defaultItem, { width: { xs: '100%', sm: 170 }, height: { xs: 84, sm: 72 } })}
+                        </Box>
+                    )}
 
-            {stampOptions}
+                    {others.length > 0 && (
+                        <>
+                            {orLine(defaultItem ? `or pick another ${kind}` : `Pick a ${kind}`)}
+                            <Box component="ul" aria-label={`Saved ${kind}s`} sx={{
+                                listStyle: 'none', m: 0, p: 0, border: '1px solid #e5e7eb', borderRadius: '12px',
+                                maxHeight: 206, overflowY: 'auto', scrollbarGutter: 'stable',
+                            }}>
+                                {others.map((item, i) => {
+                                    const name = item.title || `Untitled ${kind}`;
+                                    return (
+                                        <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'center', gap: 0.5, pr: 0.75, borderTop: i ? '1px solid #f1f3f6' : 'none', '&:hover': { bgcolor: '#f7faff' } }}>
+                                            {/* The row places this item */}
+                                            <ButtonBase
+                                                onClick={() => placeFromList(item)}
+                                                disabled={busy}
+                                                aria-label={`Place ${name}`}
+                                                sx={{ flex: 1, minWidth: 0, minHeight: 62, justifyContent: 'flex-start', gap: 1.5, py: 0.75, pl: 1.5, pr: 0.5, textAlign: 'left', borderRadius: '10px' }}
+                                            >
+                                                <Typography noWrap sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 500, color: '#111827' }}>{name}</Typography>
+                                                {placingId === item.id
+                                                    ? <Box sx={{ width: { xs: 96, sm: 124 }, display: 'flex', justifyContent: 'center' }}><CircularProgress size={18} aria-label="Placing" /></Box>
+                                                    : previewBox(item, { width: { xs: 96, sm: 124 }, height: 46 })}
+                                            </ButtonBase>
+                                            <Tooltip title="Make default">
+                                                <span>
+                                                    <IconButton
+                                                        onClick={() => makeDefault(item)}
+                                                        disabled={busy || Boolean(settingDefaultId)}
+                                                        aria-label={`Make ${name} your default ${kind}`}
+                                                        size="small"
+                                                        sx={{ color: '#9aa3b2', '&:hover': { color: '#c58a00', bgcolor: '#fff8e6' } }}
+                                                    >
+                                                        {settingDefaultId === item.id ? <CircularProgress size={16} /> : <FaRegStar size={15} />}
+                                                    </IconButton>
+                                                </span>
+                                            </Tooltip>
+                                            <Tooltip title="Delete">
+                                                <span>
+                                                    <IconButton
+                                                        onClick={() => setToDelete(item)}
+                                                        disabled={busy}
+                                                        aria-label={`Delete ${name}`}
+                                                        size="small"
+                                                        sx={{ color: '#9aa3b2', '&:hover': { color: '#b42318', bgcolor: '#fdeeec' } }}
+                                                    >
+                                                        <FaTrashAlt size={13} />
+                                                    </IconButton>
+                                                </span>
+                                            </Tooltip>
+                                        </Box>
+                                    );
+                                })}
+                            </Box>
+                            <Typography sx={{ mt: -1.25, fontSize: 12, color: '#6b7280' }}>
+                                Tap one to place it. The star makes it your default.
+                            </Typography>
+                        </>
+                    )}
 
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: '#6D7386', fontSize: 12 }}>
-                <Box component="span" sx={{ flex: 1, borderTop: '1px solid #e5e7eb' }} />or
-                <Box component="span" sx={{ flex: 1, borderTop: '1px solid #e5e7eb' }} />
-            </Box>
+                    {orLine('or')}
+                </>
+            )}
 
-            <Button onClick={openTabs} disabled={loading} startIcon={<FaExchangeAlt />} sx={{ ...PILL_OUTLINE, minHeight: 44 }}>
-                Change {kind}
+            <Button
+                onClick={() => openCreate()}
+                disabled={busy}
+                startIcon={<FaPlus size={12} />}
+                sx={{ ...PILL_OUTLINE, minHeight: 44, alignSelf: 'center', minWidth: { xs: '100%', sm: 260 } }}
+            >
+                {props.isStamp ? 'Upload a new stamp' : 'Create new signature'}
             </Button>
-            <Typography sx={{ mt: -1, textAlign: 'center', fontSize: 12, color: '#5b6170' }}>
-                Pick another saved {kind}{props.isStamp ? ' or upload an image.' : ', draw a new one or upload an image.'}
-            </Typography>
 
             <Alerts alertseverity={alertseverity} alertmsg={alertmsg} openalert={openalert} setOpenAlert={setOpenAlert} />
         </DialogContent>
     );
-
-    const renderEmptySaved = () => (
-        <Box sx={{ py: 5, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.25, textAlign: 'center' }}>
-            <Box aria-hidden sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: BRAND.surfaceLight, color: BRAND.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26 }}>
-                {headerIcon}
-            </Box>
-            <Typography sx={{ fontSize: 16, fontWeight: 600, color: '#111827' }}>You do not have any saved {kind}s</Typography>
-            <Typography sx={{ fontSize: 13, lineHeight: 1.5, color: '#4b5563', maxWidth: 380 }}>
-                {props.isStamp
-                    ? 'Upload an image of your stamp. Switch on "Save stamp for later" and it will be listed here next time.'
-                    : 'Draw or upload your signature. Switch on "Save signature for later" and it will be listed here next time.'}
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap', justifyContent: 'center', mt: 0.75 }}>
-                {!props.isStamp && <PrimaryButton onClick={() => goToTab('draw')} startIcon={<FaPenAlt />}>Draw a signature</PrimaryButton>}
-                {props.isStamp
-                    ? <PrimaryButton onClick={() => goToTab('upload')} startIcon={<FaFileUpload />}>Upload a stamp</PrimaryButton>
-                    : <Button onClick={() => goToTab('upload')} startIcon={<FaFileUpload />} sx={PILL_OUTLINE}>Upload a signature</Button>}
-            </Box>
-        </Box>
-    );
-
-    const renderSaved = () => {
-        if (savedItems.length === 0) return renderEmptySaved();
-        return (
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 280px' }, gap: 2.5 }}>
-                <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 1.5, pl: 0.25 }}>
-                        <Box sx={{ minWidth: 0 }}>
-                            <Typography component="h3" sx={{ m: 0, fontSize: 13, fontWeight: 600, color: '#111827' }}>
-                                Saved {kind}s ({savedItems.length})
-                            </Typography>
-                            <Typography component="span" sx={{ fontSize: 12, color: '#5b6170' }}>
-                                Click one to preview it. Choose the circle on the right to make it your default.
-                            </Typography>
-                        </Box>
-                        <Typography component="span" aria-hidden sx={{ width: 64, flexShrink: 0, textAlign: 'center', ...sectionLabelSx, fontSize: 11.5 }}>
-                            Default
-                        </Typography>
-                    </Box>
-                    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', flexDirection: 'column', gap: 1, maxHeight: 300, overflowY: 'auto' }}>
-                        {sortedItems.map((item) => {
-                            const sel = item.id === selectedId;
-                            const def = item.id === defaultId;
-                            const name = item.title || `Untitled ${kind}`;
-                            return (
-                                <Box
-                                    component="li"
-                                    key={item.id}
-                                    sx={{
-                                        display: 'flex', alignItems: 'stretch', borderRadius: '10px', overflow: 'hidden',
-                                        border: sel ? `1.5px solid ${BRAND.primary}` : '1px solid #e5e7eb',
-                                        bgcolor: sel ? BRAND.surfaceLight : '#fff',
-                                    }}
-                                >
-                                    {/* Row: click to preview */}
-                                    <ButtonBase
-                                        onClick={() => setSelectedId(item.id)}
-                                        aria-pressed={sel}
-                                        sx={{ flex: 1, minWidth: 0, minHeight: 50, justifyContent: 'flex-start', gap: 1.25, py: 1, pl: 1.75, pr: 1, textAlign: 'left' }}
-                                    >
-                                        <FaEye size={13} color="#6d7386" aria-hidden style={{ flexShrink: 0 }} />
-                                        <Typography noWrap sx={{ flex: 1, minWidth: 0, fontSize: 13, color: '#111827' }}>{name}</Typography>
-                                    </ButtonBase>
-
-                                    {/* Default: one round dot per row (a radio group), choosing one moves the default */}
-                                    <Box sx={{ width: 64, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderLeft: '1px solid #eef0f4' }}>
-                                        {settingDefaultId === item.id ? (
-                                            <CircularProgress size={18} aria-label="Setting the default" />
-                                        ) : (
-                                            <Tooltip title={def ? `Your default ${kind}` : 'Make default'}>
-                                                <span>
-                                                    <Radio
-                                                        name={`default-${kind}`}
-                                                        value={String(item.id)}
-                                                        checked={def}
-                                                        disabled={Boolean(settingDefaultId)}
-                                                        onChange={() => makeDefault(item)}
-                                                        inputProps={{ 'aria-label': `Default ${kind}: ${name}` }}
-                                                        sx={{ color: '#9aa3b2', '&.Mui-checked': { color: BRAND.primary } }}
-                                                    />
-                                                </span>
-                                            </Tooltip>
-                                        )}
-                                    </Box>
-                                </Box>
-                            );
-                        })}
-                    </Box>
-                </Box>
-
-                <Box component="aside" aria-label="Preview" sx={{ p: 2, bgcolor: '#f7faff', border: '1px solid #dbe5f4', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: 1.5, alignSelf: 'start' }}>
-                    <Typography component="span" sx={sectionLabelSx}>Preview</Typography>
-                    <Box sx={{ height: 150, boxSizing: 'border-box', p: 1, bgcolor: '#fff', border: '1px solid #e5e7eb', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        {selectedItem
-                            ? savedImage(selectedItem, `Preview of ${selectedItem.title || kind}`)
-                            : <Typography sx={{ fontSize: 12, color: '#5b6170' }}>Click a {kind} to preview it</Typography>}
-                    </Box>
-                    {selectedItem && (
-                        <>
-                            <Typography sx={{ fontSize: 14, fontWeight: 600, color: '#111827', wordBreak: 'break-word' }}>
-                                {selectedItem.title || `Untitled ${kind}`}
-                            </Typography>
-                            {selectedItem.id === defaultId ? (
-                                <Typography sx={{ fontSize: 12, color: '#1e6b30', display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                                    <FaCheck size={11} aria-hidden /> Your default {kind}
-                                </Typography>
-                            ) : (
-                                <Typography sx={{ fontSize: 12, color: '#5b6170' }}>
-                                    Choose its circle in the list to make it your default.
-                                </Typography>
-                            )}
-                        </>
-                    )}
-                </Box>
-            </Box>
-        );
-    };
 
     const renderPadTab = () => (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -643,17 +720,16 @@ const SignatureDialog = (props) => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                 <FormControlLabel
                     sx={{ mr: 0 }}
-                    control={<Switch checked={checked} onChange={(e) => { setChecked(e.target.checked); if (!e.target.checked) setSignatureTitle(''); }} />}
-                    label={<span style={{ fontSize: 13 }}>Save {kind} for later</span>}
+                    control={<Switch checked={checked} onChange={(e) => { setChecked(e.target.checked); if (!e.target.checked) setSignatureTitle(''); else if (!signaturetitle) setSignatureTitle(suggestedTitle); }} />}
+                    label={<span style={{ fontSize: 13 }}>Save {kind}</span>}
                 />
                 {checked && (
                     <TextField
                         size="small"
                         value={signaturetitle}
                         onChange={(e) => setSignatureTitle(e.target.value)}
-                        placeholder={`Enter ${kind} title here`}
-                        autoFocus
-                        inputProps={{ 'aria-label': `${Kind} title` }}
+                        placeholder={`Name this ${kind}`}
+                        inputProps={{ 'aria-label': `${Kind} name` }}
                         sx={{ flex: '1 1 220px', '& .MuiInputBase-input': { fontSize: 13 } }}
                     />
                 )}
@@ -661,33 +737,11 @@ const SignatureDialog = (props) => {
         </Box>
     );
 
-    const renderFooter = () => {
-        if (tab === 'saved') {
-            return (
-                <>
-                    {selectedItem && (
-                        <Button
-                            onClick={() => setToDelete(selectedItem)}
-                            disabled={loading}
-                            startIcon={<FaTrashAlt size={12} />}
-                            sx={{ ...PILL, mr: 'auto !important', color: '#b42318', border: '1px solid #f5c2c0', '&:hover': { bgcolor: '#fdecea', borderColor: '#b42318', boxShadow: 'none' } }}
-                        >
-                            Delete
-                        </Button>
-                    )}
-                    <SecondaryButton onClick={handleClose}>Cancel</SecondaryButton>
-                    {savedItems.length > 0 && (
-                        <PrimaryButton onClick={() => placeSaved(selectedItem)} disabled={!selectedItem} loading={loading} startIcon={<FaMapMarkerAlt />}>
-                            Place selected {kind}
-                        </PrimaryButton>
-                    )}
-                </>
-            );
-        }
+    const renderCreateFooter = () => {
         if (tab === 'draw') {
             return (
                 <>
-                    <SecondaryButton onClick={handleClose}>Cancel</SecondaryButton>
+                    {savedItems.length > 0 && <SecondaryButton onClick={backToChoose} disabled={loading}>Back</SecondaryButton>}
                     <Button onClick={clearPad} disabled={loading} startIcon={<FaEraser size={12} />} sx={PILL_OUTLINE}>Clear</Button>
                     <PrimaryButton onClick={placeDrawn} loading={loading} startIcon={<FaMapMarkerAlt />}>Place signature</PrimaryButton>
                 </>
@@ -695,7 +749,7 @@ const SignatureDialog = (props) => {
         }
         return (
             <>
-                <SecondaryButton onClick={handleClose}>Cancel</SecondaryButton>
+                {savedItems.length > 0 && <SecondaryButton onClick={backToChoose} disabled={loading}>Back</SecondaryButton>}
                 {signatureLoaded && (
                     <>
                         <Button onClick={clearPad} disabled={loading} startIcon={<FaEraser size={12} />} sx={PILL_OUTLINE}>Clear</Button>
@@ -706,54 +760,64 @@ const SignatureDialog = (props) => {
         );
     };
 
-    const renderTabs = () => (
+    const renderCreate = () => (
         <>
-            <Tabs
-                value={tab}
-                onChange={(e, v) => goToTab(v)}
-                aria-label={`${Kind} options`}
-                sx={{ px: { xs: 1, sm: 2 }, minHeight: 44, borderBottom: '1px solid #e5e7eb', '& .MuiTab-root': { textTransform: 'none', fontSize: 13, minHeight: 44 } }}
-            >
-                <Tab value="saved" label="Saved" />
-                {!props.isStamp && <Tab value="draw" label="Draw" />}
-                <Tab value="upload" label="Upload" />
-            </Tabs>
+            {!props.isStamp && (
+                <Tabs
+                    value={tab}
+                    onChange={(e, v) => goToTab(v, { keepSave: true })}
+                    aria-label={`New ${kind}`}
+                    sx={{ px: { xs: 1, sm: 2 }, minHeight: 44, borderBottom: '1px solid #e5e7eb', '& .MuiTab-root': { textTransform: 'none', fontSize: 13, minHeight: 44 } }}
+                >
+                    <Tab value="draw" label="Draw" />
+                    <Tab value="upload" label="Upload" />
+                </Tabs>
+            )}
 
             <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {tab === 'saved' ? renderSaved() : renderPadTab()}
-                {stampOptions && (tab !== 'saved' || savedItems.length > 0) && (
-                    <Box sx={{ pt: 1.5, borderTop: '1px solid #eef0f4' }}>{stampOptions}</Box>
-                )}
+                {topRow}
+                {renderPadTab()}
                 <Alerts alertseverity={alertseverity} alertmsg={alertmsg} openalert={openalert} setOpenAlert={setOpenAlert} />
             </DialogContent>
 
             <DialogActions sx={{ px: 3, py: 1.5, gap: 1, borderTop: '1px solid #e5e7eb', flexWrap: 'wrap', '& > :not(:first-of-type)': { ml: 0 } }}>
-                {renderFooter()}
+                {renderCreateFooter()}
             </DialogActions>
         </>
     );
 
+    // One-click signing: no dialog while deciding or placing; it only appears if the
+    // signer has to choose (or placing fails). A thin bar at the top shows progress.
+    const silent = !!props.autoPlace && (view === 'loading' || view === 'placing');
+
     return (
         <>
+            {props.opendialogsignature && silent && (
+                <Box role="status" aria-label={`Placing your ${kind}`} sx={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: (t) => t.zIndex.modal + 1 }}>
+                    <TopProgress />
+                </Box>
+            )}
             <Dialog
-                open={!!props.opendialogsignature}
+                open={!!props.opendialogsignature && !silent}
                 onClose={loading ? undefined : handleClose}
                 fullWidth
-                maxWidth={view === 'tabs' ? 'md' : 'sm'}
+                maxWidth="sm"
                 aria-labelledby="signature-dialog-title"
             >
                 <DialogHeader
                     id="signature-dialog-title"
                     icon={headerIcon}
-                    title={view === 'default' ? `Place ${kind}` : `Choose your ${kind}`}
+                    title={view === 'create' ? `New ${kind}` : (props.isStamp ? 'Choose stamp' : 'Choose & customise signature')}
+                    onBack={view === 'create' && !loading && savedItems.length > 0 ? backToChoose : undefined}
+                    backLabel={`Back to saved ${kind}s`}
                     onClose={loading ? undefined : handleClose}
                 />
                 {/* Each view fades in, so loading → content doesn't jump. */}
                 <Fade in key={view} timeout={220}>
                     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
                         {view === 'loading' && renderLoading()}
-                        {view === 'default' && (defaultItem ? renderDefault() : renderLoading())}
-                        {view === 'tabs' && renderTabs()}
+                        {view === 'choose' && renderChoose()}
+                        {view === 'create' && renderCreate()}
                     </Box>
                 </Fade>
             </Dialog>
