@@ -10,7 +10,7 @@ import axios from 'axios'
 import RegistrationCompleteDialog from '../../components/dialogs/RegistrationCompleteDialog';
 import { registerLicense } from '@syncfusion/ej2-base';
 
-import * as constants from '../../components/constants/constants'
+import * as constants from '../../config/env'
 import { isValidEmail } from '../../utils/email'
 import { Box, CircularProgress } from '@mui/material';
 import { Button } from '@mui/material';
@@ -28,6 +28,7 @@ import { AddCard as AddCardIcon } from '@mui/icons-material';
 import NativeSelect from '@mui/material/NativeSelect';
 import { useNavigate } from 'react-router-dom';
 import { PILL_LARGE } from '../../components/common/pillButton';
+import { EDMS_WEBSITE } from '../../config/links';
 
 const NewIndividual = () => {
   registerLicense('Mgo+DSMBPh8sVXJ0S0J+XE9HflRDX3xKf0x/TGpQb19xflBPallYVBYiSV9jS31TckVnWHlbcXFWT2NbVA==');
@@ -338,7 +339,7 @@ const NewIndividual = () => {
 
                   <div className="mt-4">
                     <a
-                      href="https://edms.alignsys.tech"
+                      href={EDMS_WEBSITE}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{ fontSize: '13px', color: '#2757aa', textDecoration: 'none' }}

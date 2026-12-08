@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Grid } from '@mui/material';
 import { FaPaperPlane, FaFilePdf, FaPencilAlt, FaExclamationTriangle, FaCheckCircle } from 'react-icons/fa';
-import PDFViewerSetSIgningAreas from '../viewer/PDFViewerSetSIgningAreas';
+import SfoSigningAreasViewer from '../viewer/SfoSigningAreasViewer';
 import { Spinner } from './StatusScreens';
 import logo from '../../../../images/ZFBLU.webp';
 import { buildSendPayload, otpUnavailableText, phoneProblems, sendToSigners } from '../api';
 import SignerOtp from './SignerOtp';
+import { ALIGNSYS_WEBSITE } from '../../../../config/links';
 
 const noop = () => {};
 const NO_BOXES = [];
@@ -60,7 +61,7 @@ export default function Overview({
     >
       {/* Read-only preview: same viewer as the editor, with placing switched off */}
       <Grid item xs={12} md={8} lg={9} order={{ xs: 2, md: 1 }} sx={{ height: { xs: 'auto', md: '100%' }, overflow: 'hidden', p: 2 }}>
-        <PDFViewerSetSIgningAreas
+        <SfoSigningAreasViewer
           title="Document"
           complete={false}
           uploadeddocument={document}
@@ -166,7 +167,7 @@ export default function Overview({
           )}
         </div>
 
-        <a className="overview-logo" href="https://alignsys.tech" target="_blank" rel="noreferrer">
+        <a className="overview-logo" href={ALIGNSYS_WEBSITE} target="_blank" rel="noreferrer">
           <img src={logo} alt="Alignsys" />
         </a>
       </Grid>

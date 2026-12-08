@@ -2,7 +2,7 @@ import * as React from 'react';
 import { FaEnvelope, FaPen, FaPhone, FaUser } from 'react-icons/fa';
 import { Alert, Box, Dialog, DialogContent, Switch, TextField, Typography } from '@mui/material';
 import axios from 'axios';
-import * as constants from '../constants/constants';
+import * as constants from '../../config/env';
 import AuthContext from '../../context/Authcontext.jsx';
 import { isValidEmail } from '../../utils/email';
 import { accountError, changeUserEmail } from '../../api/accounts';

@@ -18,9 +18,9 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import PrivateRoute from './utils/PrivateRoute.jsx';
 import {AuthProvider} from './context/Authcontext.jsx';
 import Login from './pages/auth/Login.jsx';
-import Signing_Page_Self from "./pages/Signing_Page_Self.jsx";
+import SigningSelfPage from "./pages/SigningSelfPage.jsx";
 import Dashboard from "./pages/dashboards/Dashboard.jsx";
-import Signing_Page_Redirect from "./pages/Signing_Page_Redirect.jsx";
+import SigningRedirectPage from "./pages/SigningRedirectPage.jsx";
 import NewCompany from "./pages/auth/NewCompany.jsx";
 import Complete from "./pages/Complete.jsx";
 import Voided from "./pages/Voided.jsx";
@@ -59,8 +59,8 @@ function App() {
           <Route element={<PrivateRoute><SelfSignOtherAction/></PrivateRoute>} path="selfsign/otheractions"/>
           <Route element={<PrivateRoute><AdminDashboard/></PrivateRoute>} path="/admin/dashboard"/>
           <Route element={<PrivateRoute><SuperAdminDashboard/></PrivateRoute>} path="/super/admin/dashboard"/>
-          <Route element={<PrivateRoute><Signing_Page_Self/></PrivateRoute>} path="/sign"/>
-          <Route element={<Signing_Page_Redirect/>} path="/mail/sign/:fileurl/:signerguid"/>
+          <Route element={<PrivateRoute><SigningSelfPage/></PrivateRoute>} path="/sign"/>
+          <Route element={<SigningRedirectPage/>} path="/mail/sign/:fileurl/:signerguid"/>
           <Route element={<QRPreview/>} path="/qr/preview/:guid"/>
           <Route element={<Suspense fallback={null}><SendForOthersPage/></Suspense>} path="/integration/sendforothers/:guid"/>
           <Route element={<NotFound/>} path="/404" />

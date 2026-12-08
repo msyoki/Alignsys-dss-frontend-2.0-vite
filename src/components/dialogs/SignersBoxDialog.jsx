@@ -1,19 +1,15 @@
 import * as React from 'react';
 import { useState } from 'react';
 import Dialog from '@mui/material/Dialog';
-import Slide from '@mui/material/Slide';
 import Box from '@mui/material/Box';
 import { Button, Typography } from '@mui/material';
 import { FaPen } from 'react-icons/fa';
 
-import PDFViewerPreviewLoader2 from '../preview/PDFViewerPreviewLoader2';
+import PDFViewerSigningAreasLoader from '../preview/PDFViewerSigningAreasLoader';
 import SignerBoxesPanel from '../preview/SignerBoxesPanel';
 import { signerColor } from '../preview/signerColors';
 import { PILL } from '../common/pillButton';
-
-const Transition = React.forwardRef(function Transition(props, ref) {
-    return <Slide direction="up" ref={ref} {...props} />;
-});
+import { SlideUpTransition } from '../common/dialogKit';
 
 // Full-screen "Place signature boxes": the document on the left (thumbnails, page
 // navigation, zoom, boxes) and "Who signs where?" on the right.
@@ -68,7 +64,7 @@ function SignersBoxDialog(props) {
     };
 
     return (
-        <Dialog fullScreen open={props.open} onClose={handleClose} TransitionComponent={Transition} aria-labelledby="sbd-title">
+        <Dialog fullScreen open={props.open} onClose={handleClose} TransitionComponent={SlideUpTransition} aria-labelledby="sbd-title">
             <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
 
                 {/* Top bar */}
@@ -93,7 +89,7 @@ function SignersBoxDialog(props) {
                 <Box sx={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, overflow: { xs: 'auto', md: 'hidden' } }}>
                     {/* Document */}
                     <Box sx={{ flex: '1 1 auto', minWidth: 0, minHeight: 0, overflow: 'hidden', bgcolor: '#bfc0be' }}>
-                        <PDFViewerPreviewLoader2
+                        <PDFViewerSigningAreasLoader
                             selectedAnnotationId={props.selectedAnnotationId}
                             setSelectedAnnotationId={props.setSelectedAnnotationId}
                             signer={props.selectedUser}

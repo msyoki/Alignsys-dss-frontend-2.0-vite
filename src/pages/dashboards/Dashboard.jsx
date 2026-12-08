@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef, useCallback, useContext } from 'react';
 import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom';
-import * as constants from "../../components/constants/constants"
+import * as constants from "../../config/env"
 import { FaSave, FaTrashAlt, FaUserShield, FaKey } from 'react-icons/fa';
 import StatusDot, { DOT_COLORS } from '../../components/common/StatusDot';
 import AppShell from '../../components/layout/AppShell';
@@ -14,7 +14,7 @@ import Box from '@mui/material/Box'
 import Trashed from '../../components/dashboard/Trashed.jsx';
 import LicenseStatus from '../../components/dialogs/LicenseStatusDialog.jsx';
 import TimedAlert from '../../components/TimedAlert.jsx';
-import AddSignersDialogMerged from '../../components/dialogs/AddSignersDialogMerged';
+import AddSignersDialog from '../../components/dialogs/AddSignersDialog';
 import { readDraft } from '../../utils/addSignersDraft';
 import CommentsDialog from '../../components/dialogs/CommentsDialog.jsx';
 import ProfileDialog from '../../components/dialogs/ProfileDialog.jsx';
@@ -32,6 +32,7 @@ import { companyLogoUrl } from '../../utils/companyLogo'
 
 
 import AuthContext from '../../context/Authcontext.jsx';
+import { PUBLIC_IP_URL } from '../../config/links';
 
 function CustomTabPanel({ children, value, index, ...other }) {
     return (
@@ -357,7 +358,7 @@ function Dashboard() {
         try {
             let userip = "hidden"
             try {
-                const ipResponse = await axios.get('https://api.ipify.org?format=json');
+                const ipResponse = await axios.get(PUBLIC_IP_URL);
                 userip = ipResponse.data.ip
             } catch { }
             await axios.post(`${constants.devApiBaseUrl}/api/new/log/`, {
@@ -380,7 +381,7 @@ function Dashboard() {
         try {
             let userIp = "hidden"
             try {
-                const { data } = await axios.get('https://api.ipify.org?format=json');
+                const { data } = await axios.get(PUBLIC_IP_URL);
                 userIp = data.ip
             } catch { }
             await axios.post(`${constants.devApiBaseUrl}/api/new/log/`, {
@@ -699,7 +700,7 @@ function Dashboard() {
                     />
                     <LicenseStatus logoutUser={logoutUser} open={openlicensedialog} setOpen={setOpenLicenseDialog} />
 
-                    <AddSignersDialogMerged
+                    <AddSignersDialog
                         setAlertSeverity={setAlertSeverity}
                         setAlertMsg={setAlertMsg}
                         setOpenAlert={setOpenAlert}

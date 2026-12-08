@@ -1,6 +1,6 @@
-/* Styles for the send-for-others page's copy of PDFViewerSetSIgningAreas.
+/* Styles for the send-for-others page's signing-areas viewer (SfoSigningAreasViewer).
    Prefixed with `sfov-` (not `sa-`) so they never mix with the app's own signing-areas viewer
-   (src/components/preview/PDFViewerSetSIgningAreas.jsx + src/styles/Pdfviewersigningareas.css). */
+   (src/components/preview/PDFViewerSigningAreas.jsx + src/styles/Pdfviewersigningareas.css). */
 
 /* Toolbar on top, pages below filling the remaining height. */
 .sfov-viewer-root {

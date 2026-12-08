@@ -11,7 +11,7 @@
 // secure endpoint doesn't recognise), the public endpoint is used instead so no page
 // breaks. A console warning shows when that happens.
 import axios from 'axios';
-import * as constants from '../components/constants/constants.js';
+import * as constants from '../config/env';
 
 const AUTH_URL = constants.devApiBaseUrl;
 const CORP_URL = constants.devApi2BaseUrl;

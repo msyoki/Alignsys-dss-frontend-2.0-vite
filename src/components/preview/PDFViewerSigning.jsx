@@ -12,7 +12,8 @@ import {
   FaRotateRight
 } from 'react-icons/fa6';
 import { FaThList } from "react-icons/fa";
-import { Document, Page, pdfjs } from 'react-pdf';
+import { Document, Page } from 'react-pdf';
+import '../../config/pdfWorker';
 import SmoothPage from './SmoothPage';
 import useFitWidthZoom from './useFitWidthZoom';
 import usePanelWidth from './usePanelWidth';
@@ -38,8 +39,6 @@ import { TfiLayoutSidebarNone } from "react-icons/tfi";
 import ThumbnailOverlay from "./ThumbnailOverlay";
 import ViewerToolbar from './ViewerToolbar';
 import { localDateISO } from '../../utils/datetime';
-// Configure PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const PDFViewerSigning = (props) => {
   // State
@@ -56,6 +55,9 @@ const PDFViewerSigning = (props) => {
   const [cleanedPdf, setCleanedPdf] = useState(null);
   const [error, setError] = useState(null);
   const [deleteAnnotationDialog, setDeleteAnnotationDialog] = useState(false);
+  // The annotation the delete dialog is about (kept even if the selection changes while it is open).
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const askToDelete = (id) => { setDeleteTargetId(id); setDeleteAnnotationDialog(true); };
   const [isRotated, setIsRotated] = useState(false);
   const [initialPageForMultipage, setInitialPageForMultipage] = useState(null);
   const [multipageAnnotation, setMultipageAnnotation] = useState({});
@@ -644,7 +646,7 @@ const PDFViewerSigning = (props) => {
                   className="delete-icon"
                   onClick={(e) => {
                     e.stopPropagation();
-                    deleteAnnotation(annotation.id);
+                    askToDelete(annotation.id);
                   }}
                   style={{
                     position: 'absolute',
@@ -935,7 +937,7 @@ const PDFViewerSigning = (props) => {
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === 'Delete' && selectedAnnotationId) {
-        setDeleteAnnotationDialog(true);
+        askToDelete(selectedAnnotationId);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -1151,8 +1153,8 @@ const PDFViewerSigning = (props) => {
           in case we go back to asking first.
       <SignSignatureBoxesDialog handleAnnotation={addPredefinedAnnotationsWithPageDims} open={props.openDialogSignBoxes} setOpen={props.setOpenDialogSignBoxes} areas={props.signerAnnotations} />
       */}
-      <MultipageInfoDialog open={openMultipageInfoDialog} setOpen={setOpenMultipageInfoDialog} stamp={props.isStamp} addMultipageAnnotation={addMultipageAnnotation} />
-      <DeleteAnnotationDialog findAnnotationById={id => props.annotations.find(a => a.id === id)} deleteAnnotation={deleteAnnotation} selectedAnnotationId={selectedAnnotationId} setDeleteAnnotationDialog={setDeleteAnnotationDialog} deleteAnnotationDialog={deleteAnnotationDialog} />
+      <MultipageInfoDialog open={openMultipageInfoDialog} setOpen={setOpenMultipageInfoDialog} stamp={props.isStamp} addMultipageAnnotation={addMultipageAnnotation} onAbort={() => deleteAnnotation(multipageAnnotation.id)} />
+      <DeleteAnnotationDialog findAnnotationById={id => props.annotations.find(a => a.id === id)} deleteAnnotation={deleteAnnotation} selectedAnnotationId={deleteTargetId} numPages={numPages} setDeleteAnnotationDialog={setDeleteAnnotationDialog} deleteAnnotationDialog={deleteAnnotationDialog} />
 
       {/* Controls Section: shared toolbar (same actions as before, restyled) */}
       <ViewerToolbar

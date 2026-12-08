@@ -4,10 +4,11 @@ import autoSizeColumns from '../common/autoSizeColumns';
 const ICON_COLOR = '#2757aa';
 import { FaEye, FaInfoCircle, FaPenNib, FaSave, FaUserPlus } from 'react-icons/fa';
 import Box from '@mui/material/Box';
-import DocDetailsDialog2 from '../dialogs/DocDetailsDialog2';
+import DocDetailsDialog from '../dialogs/DocDetailsDialog';
 import logo from '../../images/ZFBLU.webp';
 import { DataGrid, GridToolbarFilterButton, GridToolbarExport, GridToolbarQuickFilter, GridToolbarContainer } from '@mui/x-data-grid';
 import HumanizedDate from '../HumanizeDate';
+import { ALIGNSYS_WEBSITE } from '../../config/links';
 
 function MyUploads(props) {
     const [opendialogdocdetails, setOpenDialogDocDetails] = useState(false);
@@ -132,7 +133,7 @@ function MyUploads(props) {
 
     return (
         <div className="tab-fill">
-            <DocDetailsDialog2
+            <DocDetailsDialog
                 setOpenDialogDocDetails={setOpenDialogDocDetails}
                 opendialogdocdetails={opendialogdocdetails}
                 document={document}
@@ -180,7 +181,7 @@ function MyUploads(props) {
                     getRowId={getRowId}
                 />
                 <div className="d-flex justify-content-end card-footer  mx-3 mt-2 bg-white mb-0">
-                    <a href="https://alignsys.tech" target="_blank" rel="noopener noreferrer">
+                    <a href={ALIGNSYS_WEBSITE} target="_blank" rel="noopener noreferrer">
                         <img src={logo} alt="Alignsys" style={{ height: 32, width: 'auto', maxWidth: 140, objectFit: 'contain', display: 'inline-block' }} />
                     </a>
                 </div>

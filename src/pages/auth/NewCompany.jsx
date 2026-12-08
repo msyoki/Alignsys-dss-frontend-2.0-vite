@@ -11,7 +11,7 @@ import axios from 'axios'
 import RegistrationCompleteDialog from '../../components/dialogs/RegistrationCompleteDialog';
 import { registerLicense } from '@syncfusion/ej2-base';
 import { Button } from '@mui/material';
-import * as constants from '../../components/constants/constants'
+import * as constants from '../../config/env'
 import { isValidEmail } from '../../utils/email'
 import LoginBanner from '../../components/auth/LoginBanner.jsx'
 
@@ -26,6 +26,7 @@ import { CorporateFare as CorporateFareIcon } from '@mui/icons-material';
 import { FaRegCreditCard } from 'react-icons/fa';
 import NativeSelect from '@mui/material/NativeSelect';
 import { PILL_LARGE } from '../../components/common/pillButton';
+import { EDMS_WEBSITE } from '../../config/links';
 
 const NewCompany = () => {
   registerLicense('Mgo+DSMBPh8sVXJ0S0J+XE9HflRDX3xKf0x/TGpQb19xflBPallYVBYiSV9jS31TckVnWHlbcXFWT2NbVA==');
@@ -265,7 +266,7 @@ const NewCompany = () => {
 
                 <div className="mt-4">
                   <a
-                    href="https://edms.alignsys.tech"
+                    href={EDMS_WEBSITE}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ fontSize: '13px', color: '#2757aa', textDecoration: 'none' }}

@@ -13,11 +13,11 @@ import { companyLogoUrl } from '../../utils/companyLogo'
 import AppShell from '../../components/layout/AppShell'
 import BrandLogo from '../../components/common/BrandLogo';
 import '../../styles/AdminDashboard.css';
-import * as constants from '../../components/constants/constants';
+import * as constants from '../../config/env';
 import IndividualAccounts from '../../components/IndividualAccounts';
 import SuperAdminUsers from '../../components/admin/SuperAdminUsers';
-import Companies2 from '../../components/Companies2';
-import NewCompanies2 from '../../components/NewCompanies2';
+import Companies from '../../components/Companies';
+import NewCompanies from '../../components/NewCompanies';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Typography from '@mui/material/Typography';
@@ -367,7 +367,7 @@ function SuperAdminDashboard() {
               <CustomTabPanel value={tab} index={0} className='admin-tabpanel' fill>
                 <PanelHeader title="Company accounts" subtitle="Approved organisations using Alignsys DSS." />
                 <div id='Company Accounts' className='admin-grid'>
-                  <Companies2
+                  <Companies
                     getCompanies={getCompanies}
                     getNewCompanies={getNewCompanies}
                     setOpenAlert={setOpenAlert}
@@ -411,7 +411,7 @@ function SuperAdminDashboard() {
               <CustomTabPanel value={tab} index={3} className='admin-tabpanel' fill>
                 <PanelHeader title="Pending approval" subtitle="Organisations that registered and are waiting to be approved." />
                 <div id='Accounts Pending Approval' className='admin-grid'>
-                  <NewCompanies2
+                  <NewCompanies
                     newcompanies={newcompanies}
                     company4approval={company4approval}
                     company4approvalemail={company4approvalemail}

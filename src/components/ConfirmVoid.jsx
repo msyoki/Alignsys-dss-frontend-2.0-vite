@@ -7,7 +7,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import IconButton from '@mui/material/IconButton';
 import axios from 'axios';
-import * as constants from './constants/constants.js';
+import * as constants from '../config/env';
 import { FaBan, FaTimes } from 'react-icons/fa';
 import Alerts from './Alert.jsx';
 import { PILL } from './common/pillButton';

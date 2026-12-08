@@ -21,6 +21,7 @@ import LoginBanner from '../../components/auth/LoginBanner.jsx';
 
 import '../../styles/App.css';
 import '../../styles/Login.css';
+import { EDMS_WEBSITE } from '../../config/links';
 
 const Login = () => {
   const [opentandcdialog, setOpenTAndCDialog] = useState(false);
@@ -252,7 +253,7 @@ const Login = () => {
 
             <div className="mt-4">
               <a
-                href="https://edms.alignsys.tech"
+                href={EDMS_WEBSITE}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ fontSize: '13px', color: '#2757aa', textDecoration: 'none' }}

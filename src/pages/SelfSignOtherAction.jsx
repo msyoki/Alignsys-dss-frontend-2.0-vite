@@ -5,16 +5,17 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import AuthContext from '../context/Authcontext';
 
-import AddSignersDialogMerged from '../components/dialogs/AddSignersDialogMerged';
+import AddSignersDialog from '../components/dialogs/AddSignersDialog';
 import { readDraftFor } from '../utils/addSignersDraft';
-import PreviewerDialog2 from '../components/dialogs/PreviewerDialog2';
+import DocumentPreviewDialog from '../components/dialogs/DocumentPreviewDialog';
 import Loading from '../components/loaders/Loading';
 import PDFViewerPreviewLoader from '../components/preview/PDFViewerPreviewLoader';
 
 import logo from '../images/ZFBLU.webp';
-import * as constants from '../components/constants/constants';
+import * as constants from '../config/env';
 import { downloadDocument } from '../api/documentFiles';
 import { PILL } from '../components/common/pillButton';
+import { ALIGNSYS_WEBSITE } from '../config/links';
 
 /* ---------------- PILL BUTTON STYLE ---------------- */
 const pillBtn = {
@@ -117,7 +118,7 @@ function SelfSignOtherAction() {
 
   return (
     <>
-      <AddSignersDialogMerged
+      <AddSignersDialog
         getWorkflows={getWorkflows}
         workflows={workflows}
         setOrganizationWorkflows={setOrganizationWorkflows}
@@ -131,7 +132,7 @@ function SelfSignOtherAction() {
         onSuccess={handleSendSuccess}
       />
 
-      <PreviewerDialog2
+      <DocumentPreviewDialog
         openpreviewerdialog={openpreviewerdialog}
         setOpenPreviewerDialog={setOpenPreviewerDialog}
         filepreviewurl={pdfPath}
@@ -188,7 +189,7 @@ function SelfSignOtherAction() {
             >
               {/* Logo */}
               <Box sx={{ mb: 2 }}>
-                <a href="https://alignsys.tech" target="_blank" rel="noopener noreferrer">
+                <a href={ALIGNSYS_WEBSITE} target="_blank" rel="noopener noreferrer">
                   <Box
                     component="img"
                     src={logo}

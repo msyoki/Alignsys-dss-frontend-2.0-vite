@@ -7,7 +7,7 @@ const ICON_COLOR = '#2757aa';
 import { FaCircle, FaEye, FaInfoCircle } from 'react-icons/fa';
 import { FaPenNib, FaTrash, FaFilter } from 'react-icons/fa';
 import Box from '@mui/material/Box';
-import DocDetailsDialog2 from '../dialogs/DocDetailsDialog2';
+import DocDetailsDialog from '../dialogs/DocDetailsDialog';
 import logo from '../../images/ZFBLU.webp';
 import {
   DataGrid,
@@ -21,6 +21,7 @@ import HumanizedDate from '../HumanizeDate';
 import CircularProgress from '@mui/material/CircularProgress';
 import TimedAlert from '../TimedAlert';
 import { Button } from '@mui/material';
+import { ALIGNSYS_WEBSITE } from '../../config/links';
 
 
 function Outbox(props) {
@@ -132,7 +133,7 @@ function Outbox(props) {
         setSeverity={props.setAlertSeverity}
         setMessage={props.setAlertMsg}
       />
-      <DocDetailsDialog2
+      <DocDetailsDialog
         setOpenDialogDocDetails={setOpenDialogDocDetails}
         opendialogdocdetails={opendialogdocdetails}
         document={document}
@@ -316,7 +317,7 @@ function Outbox(props) {
         )}
 
         <div className="d-flex justify-content-end card-footer  mx-3 mt-2 bg-white mb-0">
-          <a href="https://alignsys.tech" target="_blank" rel="noopener noreferrer">
+          <a href={ALIGNSYS_WEBSITE} target="_blank" rel="noopener noreferrer">
             <img src={logo} alt="Alignsys" style={{ height: 32, width: 'auto', maxWidth: 140, objectFit: 'contain', display: 'inline-block' }} />
           </a>
         </div>

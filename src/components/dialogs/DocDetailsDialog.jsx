@@ -1,16 +1,23 @@
 import React from 'react';
 import DocumentDetailsDialog from './DocumentDetailsDialog.jsx';
 
-// Admin document log. Same dialog as the dashboard; type "admin" lets the organisation
-// admin manage signers (the server checks the admin belongs to the document's organisation).
-const DocDetailsDialog = ({ opendialogdocdetails, setOpenDialogDocDetails, document = {}, onChanged }) => (
+// Dashboard tabs (Inbox, Outbox, Completed, Voided, Trashed, My uploads).
+// Kept under this name so the pages that open it don't change.
+const DocDetailsDialog = ({
+  opendialogdocdetails,
+  setOpenDialogDocDetails,
+  document = {},
+  documentsigners = [],
+  refreshdata = () => { },
+  type = '',
+}) => (
   <DocumentDetailsDialog
     open={opendialogdocdetails}
     onClose={() => setOpenDialogDocDetails(false)}
     document={document}
-    signers={document.signers || []}
-    type="admin"
-    onChanged={onChanged}
+    signers={documentsigners}
+    type={type}
+    onChanged={refreshdata}
   />
 );
 

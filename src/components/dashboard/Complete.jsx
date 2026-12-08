@@ -8,9 +8,9 @@ import { PILL_COMPACT } from '../common/pillButton';
 const ICON_COLOR = '#2757aa';
 import { FaCircle, FaDownload, FaEye, FaInfoCircle } from 'react-icons/fa';
 import Box from '@mui/material/Box';
-import DocDetailsDialog2 from '../dialogs/DocDetailsDialog2';
+import DocDetailsDialog from '../dialogs/DocDetailsDialog';
 import logo from '../../images/ZFBLU.webp';
-import * as constants from '../constants/constants';
+import * as constants from '../../config/env';
 import axios from 'axios';
 import {
   DataGrid,
@@ -23,6 +23,7 @@ import HumanizedDate from '../HumanizeDate';
 import CircularProgress from '@mui/material/CircularProgress';
 import { FaFilter } from 'react-icons/fa';
 import { Button } from '@mui/material';
+import { ALIGNSYS_WEBSITE } from '../../config/links';
 
 function Complete(props) {
   const { authTokens } = useContext(AuthContext) || {};
@@ -153,7 +154,7 @@ function Complete(props) {
 
   return (
     <div className="tab-fill">
-      <DocDetailsDialog2
+      <DocDetailsDialog
         setOpenDialogDocDetails={setOpenDialogDocDetails}
         opendialogdocdetails={opendialogdocdetails}
         document={document}
@@ -333,7 +334,7 @@ function Complete(props) {
         )}
 
         <div className="d-flex justify-content-end card-footer  mx-3 mt-2 bg-white mb-0">
-          <a href="https://alignsys.tech" target="_blank" rel="noopener noreferrer">
+          <a href={ALIGNSYS_WEBSITE} target="_blank" rel="noopener noreferrer">
             <img src={logo} alt="Alignsys" style={{ height: 32, width: 'auto', maxWidth: 140, objectFit: 'contain', display: 'inline-block' }} />
           </a>
         </div>

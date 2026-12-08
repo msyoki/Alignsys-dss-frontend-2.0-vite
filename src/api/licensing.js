@@ -1,7 +1,7 @@
 // Licences. All calls go through this backend (which checks permissions and
 // passes them on to dsscall); the browser never calls dsscall directly.
 import axios from 'axios';
-import * as constants from '../components/constants/constants';
+import * as constants from '../config/env';
 
 const url = (path) => `${constants.devApiBaseUrl}/api/licensing/${path}`;
 const auth = (token) => ({ headers: { Authorization: `Bearer ${token}` } });

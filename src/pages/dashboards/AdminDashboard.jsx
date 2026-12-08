@@ -21,7 +21,7 @@ import BrandLogo from '../../components/common/BrandLogo'
 import Users from '../../components/Users'
 import DocumentLogs from '../../components/DocumentLogs'
 import CompanyEdits from '../../components/CompanyEdits'
-import * as constants from "../../components/constants/constants"
+import * as constants from "../../config/env"
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Tabs from '@mui/material/Tabs';

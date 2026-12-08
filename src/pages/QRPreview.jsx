@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 
 import logo from '../images/ZFBLU.webp'
 import axios from 'axios'
-import * as constants from '../components/constants/constants'
+import * as constants from '../config/env'
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';

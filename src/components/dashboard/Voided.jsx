@@ -5,7 +5,7 @@ const ICON_COLOR = '#2757aa';
 import { FaCircle, FaEye, FaInfoCircle } from 'react-icons/fa';
 import StatusDot, { DOT_COLORS } from '../common/StatusDot';
 import Box from '@mui/material/Box';
-import DocDetailsDialog2 from '../dialogs/DocDetailsDialog2';
+import DocDetailsDialog from '../dialogs/DocDetailsDialog';
 import logo from '../../images/ZFBLU.webp'
 
 import {
@@ -16,6 +16,7 @@ import {
   GridToolbarContainer,
 } from '@mui/x-data-grid';
 import HumanizedDate from '../HumanizeDate';
+import { ALIGNSYS_WEBSITE } from '../../config/links';
 
 
 function Voided(props) {
@@ -144,7 +145,7 @@ function Voided(props) {
 
   return (
     <div className="tab-fill">
-      <DocDetailsDialog2
+      <DocDetailsDialog
         setOpenDialogDocDetails={setOpenDialogDocDetails}
         opendialogdocdetails={opendialogdocdetails}
         document={document}
@@ -198,7 +199,7 @@ function Voided(props) {
 
         />
         <div className="d-flex justify-content-end card-footer  mx-3 mt-2 bg-white mb-0">
-          <a href="https://alignsys.tech" target="_blank" rel="noopener noreferrer">
+          <a href={ALIGNSYS_WEBSITE} target="_blank" rel="noopener noreferrer">
             <img src={logo} alt="Alignsys" style={{ height: 32, width: 'auto', maxWidth: 140, objectFit: 'contain', display: 'inline-block' }} />
           </a>
         </div>

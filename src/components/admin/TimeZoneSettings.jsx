@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Button, CircularProgress } from '@mui/material';
 import { FaCheckCircle, FaClock, FaInfoCircle, FaSave } from 'react-icons/fa';
 import AuthContext from '../../context/Authcontext';
-import * as constants from '../constants/constants';
+import * as constants from '../../config/env';
 import TimeZoneSelect from '../common/TimeZoneSelect';
 import { browserTimeZone, formatDateTime, formatPattern, utcOffsetLabel } from '../../utils/datetime';
 

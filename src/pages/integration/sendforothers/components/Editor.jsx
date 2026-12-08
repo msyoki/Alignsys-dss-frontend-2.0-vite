@@ -3,11 +3,12 @@ import { Box, Button, Grid } from '@mui/material';
 import { FaPaperPlane, FaArrowLeft } from 'react-icons/fa';
 import SignerBoxesPanel from '../../../../components/preview/SignerBoxesPanel';
 import { signerColor } from '../../../../components/preview/signerColors';
-import PDFViewerSetSIgningAreas from '../viewer/PDFViewerSetSIgningAreas';
-import { PILL } from '../viewer/pillButton';
+import SfoSigningAreasViewer from '../viewer/SfoSigningAreasViewer';
+import { PILL } from '../../../../components/common/pillButton';
 import ReviewDialog from './ReviewDialog';
 import logo from '../../../../images/ZFBLU.webp';
 import { buildSendPayload, phoneProblems, sendToSigners } from '../api';
+import { ALIGNSYS_WEBSITE } from '../../../../config/links';
 
 // Full-page version of the DSS app's "place signature boxes" screen (SignersBoxDialog).
 export default function Editor({
@@ -97,7 +98,7 @@ export default function Editor({
       >
         {/* PDF Viewer */}
         <Grid item xs={12} md={8} lg={9} sx={{ height: { xs: 'auto', md: '100%' }, overflow: 'hidden', p: 2 }}>
-          <PDFViewerSetSIgningAreas
+          <SfoSigningAreasViewer
             title="Document"
             complete={false}
             uploadeddocument={document}
@@ -154,7 +155,7 @@ export default function Editor({
                   Back to document details
                 </Button>
 
-                <a href="https://alignsys.tech" target="_blank" rel="noreferrer" style={{ marginTop: 4 }}>
+                <a href={ALIGNSYS_WEBSITE} target="_blank" rel="noreferrer" style={{ marginTop: 4 }}>
                   <img src={logo} alt="Alignsys" style={{ height: 32, width: 'auto', maxWidth: 140, objectFit: 'contain' }} />
                 </a>
               </Box>

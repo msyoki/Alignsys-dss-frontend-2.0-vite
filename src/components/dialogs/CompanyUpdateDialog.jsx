@@ -5,7 +5,7 @@ import { Box, Dialog, DialogContent, Switch, Typography } from '@mui/material';
 import axios from 'axios';
 import Alerts from '../Alert.jsx';
 import AuthContext from '../../context/Authcontext.jsx';
-import * as constants from '../constants/constants.js';
+import * as constants from '../../config/env';
 import { DialogFooter, DialogHeader, PrimaryButton, PropertyRow, PropertyValue, SecondaryButton, StatusChip } from '../common/dialogKit';
 
 const isTrue = (v) => v === 'True' || v === true || v === 'true';

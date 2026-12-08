@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import * as constants from '../../components/constants/constants';
+import * as constants from '../../config/env';
 import { isValidEmail } from '../../utils/email';
 import { AuthLayout, Badge, Field, Heading, Icons } from '../../components/auth/AuthUi';
 
@@ -77,13 +77,12 @@ const PasswordResetRequest = () => {
   return (
     <AuthLayout below="No longer have access to this email? Ask your organisation's administrator.">
       <form className="auth-card" onSubmit={send} noValidate>
-        <Badge>{Icons.key()}</Badge>
-        <Heading title="Forgot your password?">
+        <Heading title="Reset password">
           Enter the email you sign in with. We&apos;ll send you a link to choose a new password.
         </Heading>
         {error && <div className="auth-alert error" role="alert">{error}</div>}
         <Field
-          label="Email" type="email" autoComplete="email" autoFocus value={email}
+          label="Email*" type="email" icon={Icons.user(16)} autoComplete="email" autoFocus value={email}
           onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} error={emailError} disabled={busy}
         />
         <button type="submit" className="auth-btn" disabled={busy || !trimmed}>

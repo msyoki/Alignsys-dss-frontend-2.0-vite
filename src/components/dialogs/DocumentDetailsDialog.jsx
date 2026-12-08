@@ -6,7 +6,7 @@ import {
 } from 'react-icons/fa';
 import { FaDownload } from 'react-icons/fa6';
 import AuthContext from '../../context/Authcontext.jsx';
-import * as constants from '../constants/constants.js';
+import * as constants from '../../config/env';
 import { downloadDocument } from '../../api/documentFiles';
 import { isValidEmail } from '../../utils/email';
 import useOtpAvailability from '../../hooks/useOtpAvailability';

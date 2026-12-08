@@ -539,15 +539,6 @@ body{
 }
 
 
-.PSPDFKit-Toolbar-Button-Variant-CloudyPolygon,
-.PSPDFKit-Toolbox.PSPDFKit-Toolbox-TextColor,
-.PSPDFKit-Toolbox.PSPDFKit-Toolbox-FillColor,
-.PSPDFKit-Toolbox.PSPDFKit-Toolbox-Opacity
-{
-  display: none;
-}
-
-
 .custom-label {
   position: relative; /* Position relative for pseudo-element */
   display: inline-block;

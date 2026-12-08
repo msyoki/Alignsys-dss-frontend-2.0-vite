@@ -1,4 +1,4 @@
-import * as constants from '../components/constants/constants';
+import * as constants from '../config/env';
 
 // Turn the /api/logo/ response into a URL, or '' when the organisation hasn't
 // uploaded a logo (callers then show the Alignsys logo).

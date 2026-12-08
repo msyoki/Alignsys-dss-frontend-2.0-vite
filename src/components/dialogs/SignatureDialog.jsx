@@ -16,7 +16,7 @@ import axios from 'axios';
 import imageCompression from 'browser-image-compression';
 
 import Alerts from '../Alert.jsx';
-import * as constants from '../constants/constants.js';
+import * as constants from '../../config/env';
 import SignatureUploadMsgDialog from './SignatureUploadMsgDialog.jsx';
 import { ConfirmDialog, DialogHeader, PrimaryButton, SecondaryButton, StatusChip } from '../common/dialogKit';
 import { PILL_OUTLINE } from '../common/pillButton';

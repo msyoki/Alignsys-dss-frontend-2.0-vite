@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Document, Page, pdfjs } from 'react-pdf';
+import { Document, Page } from 'react-pdf';
+import '../../config/pdfWorker';
 import SmoothPage from './SmoothPage';
 import useFitWidthZoom from './useFitWidthZoom';
 import usePanelWidth from './usePanelWidth';
@@ -17,8 +18,6 @@ import { TfiLayoutSidebarNone } from "react-icons/tfi";
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import ViewerToolbar from './ViewerToolbar';
 
-// Configure PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 /**
  * `fill` (opt-in): fit exactly inside the parent element (toolbar + document area

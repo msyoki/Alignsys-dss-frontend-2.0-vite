@@ -61,7 +61,7 @@ const errorMessage = async (res, fallback) => {
 // --- Send for signing: POST {VITE_AUTH_URL}/api/othersigners/ with the token from the link ---
 // dssauth saves the signature boxes and message, then calls dsscall /api/signers itself.
 // The document is already in DSS under the guid from the link, so there is no upload step.
-// Body, exactly as AddSignersDialogMerged builds it:
+// Body, exactly as AddSignersDialog builds it:
 //   { documentid, signers: [{ email }], assignmentd?, annotations? }
 //   annotations = [{ signer: { id, email, color }, annotations: [{ id, pageNumber, x, y, width, height, text, color }] }]
 // phones: { email: '+254712345678' } for signers who must confirm an SMS code (OTP)
