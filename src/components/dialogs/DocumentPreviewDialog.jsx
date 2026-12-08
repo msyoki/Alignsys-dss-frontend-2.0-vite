@@ -14,7 +14,7 @@ const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
-function PreviewerDialog2(props) {
+function DocumentPreviewDialog(props) {
   const handleClose = () => {
     props.setOpenPreviewerDialog(false);
   };
@@ -85,4 +85,4 @@ function PreviewerDialog2(props) {
   );
 }
 
-export default PreviewerDialog2;
+export default DocumentPreviewDialog;

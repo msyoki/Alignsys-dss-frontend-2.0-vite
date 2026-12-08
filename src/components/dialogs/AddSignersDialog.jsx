@@ -105,7 +105,7 @@ const maskPhone = (phone) => {
 // ---------------------------------------------------------------------------
 // Main component
 // ---------------------------------------------------------------------------
-const AddSignersDialogMerged = (props) => {
+const AddSignersDialog = (props) => {
   // ── Resolve which mode we're in based on which file prop was passed ──────
   // v1 passes `fileurl`; v2 passes `file`. Support both without breaking either.
   const isV1 = props.fileurl !== undefined;
@@ -887,4 +887,4 @@ const AddSignersDialogMerged = (props) => {
   );
 };
 
-export default AddSignersDialogMerged;
+export default AddSignersDialog;

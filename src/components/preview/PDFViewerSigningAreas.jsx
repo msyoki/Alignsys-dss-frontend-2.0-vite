@@ -20,7 +20,7 @@ import ViewerToolbar from './ViewerToolbar';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
-const PDFViewerSetSIgningAreas = ({
+const PDFViewerSigningAreas = ({
     title, complete, uploadeddocument, height, signer,
     signatureBoxes, setSignatureBoxes,
     selectedAnnotationId, setSelectedAnnotationId,
@@ -632,4 +632,4 @@ const PDFViewerSetSIgningAreas = ({
     );
 };
 
-export default PDFViewerSetSIgningAreas;
+export default PDFViewerSigningAreas;

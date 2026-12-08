@@ -17,13 +17,13 @@ import LoadingDialog from '../components/loaders/LoadingDialog';
 import CommentsDialog from '../components/dialogs/CommentsDialog';
 import * as constants from '../components/constants/constants';
 import { getDocumentBase64 } from '../api/documentFiles';
-import LoadingMini from '../components/loaders/LoadingMini2';
+import DocumentLoading from '../components/loaders/DocumentLoading';
 import AuthGuestDialog from '../components/AuthenticateGuest';
 import PDFViewerSigningLoader from '../components/preview/PDFViewerSigningLoader';
 import HumanizedDate from '../components/HumanizeDate';
 import { PILL } from '../components/common/pillButton';
 
-function Signing_Page_Self() {
+function SigningSelfPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -346,7 +346,7 @@ function Signing_Page_Self() {
                   />
                 ) : (
                   <div className="bg-white" style={{ height: "100vh" }}>
-                    <LoadingMini filename={docname} percent={loadingPercentage} logo={logo} companylogo={companylogo} logostyle={logostyle} />
+                    <DocumentLoading filename={docname} percent={loadingPercentage} logo={logo} companylogo={companylogo} logostyle={logostyle} />
                   </div>
                 )}
               </div>
@@ -379,4 +379,4 @@ function Signing_Page_Self() {
   );
 }
 
-export default Signing_Page_Self;
+export default SigningSelfPage;

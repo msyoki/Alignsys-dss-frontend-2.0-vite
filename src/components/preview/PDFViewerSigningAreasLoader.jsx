@@ -2,12 +2,12 @@ import React, { useContext, useEffect, useRef ,useState} from "react";
 import PropTypes from "prop-types";
 import AuthContext from '../../context/Authcontext.jsx';
 import { getDocumentBase64 } from '../../api/documentFiles';
-import LoadingMini from "../loaders/LoadingMini2";
+import DocumentLoading from "../loaders/DocumentLoading";
 import CustomViewer from "./PDFViewerPreview";
-import PDFViewerSetSIgningAreas from "./PDFViewerSetSIgningAreas";
+import PDFViewerSigningAreas from "./PDFViewerSigningAreas";
 
 
-function PDFViewerPreviewLoader2(props) {
+function PDFViewerSigningAreasLoader(props) {
 
   const [document,setDocument]=useState('')
   const [loadingPercentage, setLoadingPercentage] = useState(0);
@@ -60,11 +60,11 @@ function displayPercentageWaitingTime(percentage) {
       {document?
       
       // <div ref={containerRef} style={{ width: "100%", height: `${props.height}` }} />
-      <PDFViewerSetSIgningAreas  title={props.title}  complete={props.complete} uploadeddocument={document}  height={props.height} signer={props.signer} signatureBoxes={props.signatureBoxes} setSignatureBoxes={props.setSignatureBoxes} selectedAnnotationId={props.selectedAnnotationId} setSelectedAnnotationId={props.setSelectedAnnotationId}    addSignatureBox={props.addSignatureBox} 
+      <PDFViewerSigningAreas  title={props.title}  complete={props.complete} uploadeddocument={document}  height={props.height} signer={props.signer} signatureBoxes={props.signatureBoxes} setSignatureBoxes={props.setSignatureBoxes} selectedAnnotationId={props.selectedAnnotationId} setSelectedAnnotationId={props.setSelectedAnnotationId}    addSignatureBox={props.addSignatureBox} 
       setAddSignatureBox={props.setAddSignatureBox}  handleSelectUser={props.handleSelectUser}
       signers={props.signers}/>
       :
-        <LoadingMini percent={loadingPercentage}  />
+        <DocumentLoading percent={loadingPercentage}  />
 
       }
  
@@ -72,8 +72,8 @@ function displayPercentageWaitingTime(percentage) {
   );
 }
 
-PDFViewerPreviewLoader2.propTypes = {
+PDFViewerSigningAreasLoader.propTypes = {
   document: PropTypes.string.isRequired,
 };
 
-export default PDFViewerPreviewLoader2;
+export default PDFViewerSigningAreasLoader;

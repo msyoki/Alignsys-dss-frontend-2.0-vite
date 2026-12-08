@@ -14,7 +14,7 @@ import Box from '@mui/material/Box'
 import Trashed from '../../components/dashboard/Trashed.jsx';
 import LicenseStatus from '../../components/dialogs/LicenseStatusDialog.jsx';
 import TimedAlert from '../../components/TimedAlert.jsx';
-import AddSignersDialogMerged from '../../components/dialogs/AddSignersDialogMerged';
+import AddSignersDialog from '../../components/dialogs/AddSignersDialog';
 import { readDraft } from '../../utils/addSignersDraft';
 import CommentsDialog from '../../components/dialogs/CommentsDialog.jsx';
 import ProfileDialog from '../../components/dialogs/ProfileDialog.jsx';
@@ -699,7 +699,7 @@ function Dashboard() {
                     />
                     <LicenseStatus logoutUser={logoutUser} open={openlicensedialog} setOpen={setOpenLicenseDialog} />
 
-                    <AddSignersDialogMerged
+                    <AddSignersDialog
                         setAlertSeverity={setAlertSeverity}
                         setAlertMsg={setAlertMsg}
                         setOpenAlert={setOpenAlert}

@@ -7,7 +7,7 @@ const ICON_COLOR = '#2757aa';
 import { FaCircle, FaEye, FaInfoCircle } from 'react-icons/fa';
 import { FaPenNib, FaTrash, FaFilter } from 'react-icons/fa';
 import Box from '@mui/material/Box';
-import DocDetailsDialog2 from '../dialogs/DocDetailsDialog2';
+import DocDetailsDialog from '../dialogs/DocDetailsDialog';
 import logo from '../../images/ZFBLU.webp';
 import {
   DataGrid,
@@ -132,7 +132,7 @@ function Outbox(props) {
         setSeverity={props.setAlertSeverity}
         setMessage={props.setAlertMsg}
       />
-      <DocDetailsDialog2
+      <DocDetailsDialog
         setOpenDialogDocDetails={setOpenDialogDocDetails}
         opendialogdocdetails={opendialogdocdetails}
         document={document}

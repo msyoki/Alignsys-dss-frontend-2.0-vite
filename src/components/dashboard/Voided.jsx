@@ -5,7 +5,7 @@ const ICON_COLOR = '#2757aa';
 import { FaCircle, FaEye, FaInfoCircle } from 'react-icons/fa';
 import StatusDot, { DOT_COLORS } from '../common/StatusDot';
 import Box from '@mui/material/Box';
-import DocDetailsDialog2 from '../dialogs/DocDetailsDialog2';
+import DocDetailsDialog from '../dialogs/DocDetailsDialog';
 import logo from '../../images/ZFBLU.webp'
 
 import {
@@ -144,7 +144,7 @@ function Voided(props) {
 
   return (
     <div className="tab-fill">
-      <DocDetailsDialog2
+      <DocDetailsDialog
         setOpenDialogDocDetails={setOpenDialogDocDetails}
         opendialogdocdetails={opendialogdocdetails}
         document={document}

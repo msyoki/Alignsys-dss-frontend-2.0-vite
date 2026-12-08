@@ -5,7 +5,7 @@ import CollapsibleFilters from '../common/CollapsibleFilters';
 import { FaPenNib, FaEye, FaInfoCircle, FaTrash, FaCircle, FaFilter } from 'react-icons/fa';
 import StatusDot, { DOT_COLORS } from '../common/StatusDot';
 import Box from '@mui/material/Box';
-import DocDetailsDialog2 from '../dialogs/DocDetailsDialog2.jsx';
+import DocDetailsDialog from '../dialogs/DocDetailsDialog.jsx';
 
 import logo from '../../images/ZFBLU.webp';
 import * as constants from '../constants/constants.js';
@@ -219,7 +219,7 @@ function Inbox(props) {
         setSeverity={props.setAlertSeverity}
         setMessage={props.setAlertMsg}
       />
-      <DocDetailsDialog2
+      <DocDetailsDialog
         setOpenDialogDocDetails={setOpenDialogDocDetails}
         opendialogdocdetails={opendialogdocdetails}
         document={document}

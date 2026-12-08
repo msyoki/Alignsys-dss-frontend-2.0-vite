@@ -6,7 +6,7 @@ import { PreviewLoading } from './LoaderKit';
  * card with the file name and real download progress (`percent`, 0-100).
  * Fills the window height, as the previous full-screen loader did.
  */
-export default function LoadingMini({ filename, percent }) {
+export default function DocumentLoading({ filename, percent }) {
   const pct = typeof percent === 'number' ? percent : Number(percent);
   return (
     <div style={{ height: '100vh', width: '100%' }}>

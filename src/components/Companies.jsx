@@ -23,7 +23,7 @@ import * as constants from './constants/constants.js';
 
 
 import { ConfirmDialog, PropertyRow, PropertyValue } from './common/dialogKit';
-function Companies2(props) {
+function Companies(props) {
   let { authTokens } = useContext(AuthContext);
   const isTrue = (v) => v === 'True' || v === true || v === 'true';
 
@@ -222,4 +222,4 @@ function Companies2(props) {
   );
 }
 
-export default Companies2;
+export default Companies;

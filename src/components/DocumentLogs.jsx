@@ -11,7 +11,7 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import DocDetailsDialog from './dialogs/DocDetailsDialog';
+import AdminDocDetailsDialog from './dialogs/AdminDocDetailsDialog';
 
 
 
@@ -146,7 +146,7 @@ function DocumentLogs(props) {
   return (
     // Fills the tab so only the rows scroll; the filters and the table footer stay put.
     <div style={{ flex: 1, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <DocDetailsDialog
+      <AdminDocDetailsDialog
         setOpenDialogDocDetails={setOpenDialogDocDetails}
         opendialogdocdetails={opendialogdocdetails}
         document={document}

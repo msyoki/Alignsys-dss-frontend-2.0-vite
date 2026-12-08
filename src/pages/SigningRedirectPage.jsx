@@ -14,7 +14,7 @@ import '../styles/SigningLayout.css';
 import LoadingDialog from '../components/loaders/LoadingDialog';
 import CommentsDialog from '../components/dialogs/CommentsDialog';
 import * as constants from '../components/constants/constants';
-import LoadingMini from '../components/loaders/LoadingMini2';
+import DocumentLoading from '../components/loaders/DocumentLoading';
 import AuthGuestDialog from '../components/AuthenticateGuest';
 import HumanizedDate from '../components/HumanizeDate';
 import PDFViewerSigningLoader from '../components/preview/PDFViewerSigningLoader';
@@ -23,7 +23,7 @@ import { Comment as CommentIcon } from '@mui/icons-material';
 import Button from '@mui/material/Button';
 import { PILL } from '../components/common/pillButton';
 
-function Signing_Page_Redirect() {
+function SigningRedirectPage() {
   const { user, authTokens } = useContext(Authcontext);
   const navigate = useNavigate();
   const { fileurl, signerguid } = useParams();
@@ -489,7 +489,7 @@ function Signing_Page_Redirect() {
                 />
               ) : (
                 <div className="bg-white" style={{ height: '100vh' }}>
-                  <LoadingMini
+                  <DocumentLoading
                     filename={docname}
                     percent={loadingPercentage}
                     logo={logo}
@@ -527,4 +527,4 @@ function Signing_Page_Redirect() {
   );
 }
 
-export default Signing_Page_Redirect;
+export default SigningRedirectPage;

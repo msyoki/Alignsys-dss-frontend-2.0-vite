@@ -12,7 +12,7 @@ import HumanizedDate from './HumanizeDate.jsx';
 import { ADMIN_GRID_PROPS, Pill, RowButton } from './admin/AdminTableKit';
 
 /** Super admin: organisations waiting for approval. */
-function NewCompanies2(props) {
+function NewCompanies(props) {
   const approveAccount = (id, email) => {
     props.setOpenDialogApproveCompany(true);
     props.setCompany4Approval(id);
@@ -78,4 +78,4 @@ function NewCompanies2(props) {
   );
 }
 
-export default NewCompanies2;
+export default NewCompanies;

@@ -5,9 +5,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import AuthContext from '../context/Authcontext';
 
-import AddSignersDialogMerged from '../components/dialogs/AddSignersDialogMerged';
+import AddSignersDialog from '../components/dialogs/AddSignersDialog';
 import { readDraftFor } from '../utils/addSignersDraft';
-import PreviewerDialog2 from '../components/dialogs/PreviewerDialog2';
+import DocumentPreviewDialog from '../components/dialogs/DocumentPreviewDialog';
 import Loading from '../components/loaders/Loading';
 import PDFViewerPreviewLoader from '../components/preview/PDFViewerPreviewLoader';
 
@@ -117,7 +117,7 @@ function SelfSignOtherAction() {
 
   return (
     <>
-      <AddSignersDialogMerged
+      <AddSignersDialog
         getWorkflows={getWorkflows}
         workflows={workflows}
         setOrganizationWorkflows={setOrganizationWorkflows}
@@ -131,7 +131,7 @@ function SelfSignOtherAction() {
         onSuccess={handleSendSuccess}
       />
 
-      <PreviewerDialog2
+      <DocumentPreviewDialog
         openpreviewerdialog={openpreviewerdialog}
         setOpenPreviewerDialog={setOpenPreviewerDialog}
         filepreviewurl={pdfPath}

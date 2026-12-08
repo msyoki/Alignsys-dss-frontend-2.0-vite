@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import AuthContext from '../../context/Authcontext.jsx';
 import { getDocumentBase64 } from '../../api/documentFiles';
 
-import LoadingMini from "../loaders/LoadingMini2";
+import DocumentLoading from "../loaders/DocumentLoading";
 import PDFViewerPreview from "./PDFViewerPreview";
 
 // publicOnly: the QR verify page, which anyone may open, always uses the public endpoint.
@@ -49,7 +49,7 @@ function PDFViewerPreviewLoader({ document: docId, title, complete, height ,hand
           fill={fill}
         />
       ) : (
-        <LoadingMini percent={loadingPercentage} />
+        <DocumentLoading percent={loadingPercentage} />
       )}
     </>
   );
