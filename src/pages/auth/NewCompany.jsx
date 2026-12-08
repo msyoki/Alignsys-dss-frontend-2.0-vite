@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import { Link, useLocation } from "react-router-dom";
-import Authcontext from '../../context/Authcontext'
+import Authcontext from '../../context/AuthContext'
 
 import { useContext, useEffect } from 'react'
 import "../../styles/App.css";
 import "../../styles/Login.css";
-import Alerts from '../../components/Alert';
+import Alerts from '../../components/common/Alert';
 import { Box, CircularProgress } from '@mui/material';
 import axios from 'axios'
 import RegistrationCompleteDialog from '../../components/dialogs/RegistrationCompleteDialog';

@@ -5,13 +5,13 @@ import {
   FaBan, FaCheck, FaClock, FaEnvelopeOpenText, FaExclamationCircle, FaFileAlt, FaMobileAlt, FaPaperPlane, FaSearch, FaShieldAlt,
 } from 'react-icons/fa';
 import { FaDownload } from 'react-icons/fa6';
-import AuthContext from '../../context/Authcontext.jsx';
+import AuthContext from '../../context/AuthContext.jsx';
 import * as constants from '../../config/env';
 import { downloadDocument } from '../../api/documentFiles';
 import { isValidEmail } from '../../utils/email';
 import useOtpAvailability from '../../hooks/useOtpAvailability';
-import { jsonPhoneCodesData } from '../../data/country-phone-codes';
-import SimpleAlert from '../SimpleAlert.jsx';
+import { jsonPhoneCodesData } from '../../data/countryPhoneCodes';
+import SimpleAlert from '../common/SimpleAlert.jsx';
 import { PILL_COMPACT, PILL_OUTLINE } from '../common/pillButton';
 import {
   ConfirmDialog, DialogFooter, DialogHeader, PrimaryButton, PropertyRow, PropertyValue, SecondaryButton, StatusChip, fieldSx,

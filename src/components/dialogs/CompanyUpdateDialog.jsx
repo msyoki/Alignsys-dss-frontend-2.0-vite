@@ -3,8 +3,8 @@ import { useContext } from 'react';
 import { FaBuilding } from 'react-icons/fa';
 import { Box, Dialog, DialogContent, Switch, Typography } from '@mui/material';
 import axios from 'axios';
-import Alerts from '../Alert.jsx';
-import AuthContext from '../../context/Authcontext.jsx';
+import Alerts from '../common/Alert.jsx';
+import AuthContext from '../../context/AuthContext.jsx';
 import * as constants from '../../config/env';
 import { DialogFooter, DialogHeader, PrimaryButton, PropertyRow, PropertyValue, SecondaryButton, StatusChip } from '../common/dialogKit';
 

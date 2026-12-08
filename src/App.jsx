@@ -1,7 +1,7 @@
 import "./styles/App.css";
 import "./styles/index.css";
 import "./styles/ButtonClasses.css";
-import "./styles/Dragdrop.css";
+import "./styles/DragDrop.css";
 import "./styles/Loading.css";
 import "./styles/Login.css";
 import "./styles/Otp.css";
@@ -15,16 +15,16 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 
 
-import PrivateRoute from './utils/PrivateRoute.jsx';
-import {AuthProvider} from './context/Authcontext.jsx';
+import PrivateRoute from './components/auth/PrivateRoute.jsx';
+import {AuthProvider} from './context/AuthContext.jsx';
 import Login from './pages/auth/Login.jsx';
 import SigningSelfPage from "./pages/SigningSelfPage.jsx";
 import Dashboard from "./pages/dashboards/Dashboard.jsx";
 import SigningRedirectPage from "./pages/SigningRedirectPage.jsx";
 import NewCompany from "./pages/auth/NewCompany.jsx";
-import Complete from "./pages/Complete.jsx";
-import Voided from "./pages/Voided.jsx";
-import Blocked from "./pages/Blocked.jsx";
+import Complete from "./pages/SigningComplete.jsx";
+import Voided from "./pages/SigningDeclined.jsx";
+import Blocked from "./pages/SigningBlocked.jsx";
 import AdminDashboard from "./pages/dashboards/AdminDashboard.jsx";
 import SuperAdminDashboard from "./pages/dashboards/SuperAdminDashboard.jsx";
 import { registerLicense } from '@syncfusion/ej2-base';

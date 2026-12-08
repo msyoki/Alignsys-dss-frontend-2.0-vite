@@ -3,7 +3,7 @@ import { Box, Button, Typography } from '@mui/material';
 import {
   FaBan, FaCheckCircle, FaComments, FaEnvelope, FaEnvelopeOpenText, FaMobileAlt, FaShieldAlt,
 } from 'react-icons/fa';
-import HumanizedDate from '../HumanizeDate';
+import HumanizedDate from './HumanizedDate';
 import { StatusChip } from './dialogKit';
 import { PILL } from './pillButton';
 import alignsysLogo from '../../images/ZFBLU.webp';

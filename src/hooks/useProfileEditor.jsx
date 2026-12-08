@@ -3,7 +3,7 @@ import axios from 'axios';
 import { FaKey } from 'react-icons/fa';
 import ProfileDialog from '../components/dialogs/ProfileDialog.jsx';
 import * as constants from '../config/env';
-import AuthContext from '../context/Authcontext.jsx';
+import AuthContext from '../context/AuthContext.jsx';
 import { effectiveTimeZone } from '../utils/datetime';
 
 /**

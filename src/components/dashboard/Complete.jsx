@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import AuthContext from '../../context/Authcontext.jsx';
+import AuthContext from '../../context/AuthContext.jsx';
 import { getDocumentBase64 } from '../../api/documentFiles';
 import mergeActionColumns from '../common/mergeActionColumns';
 import autoSizeColumns from '../common/autoSizeColumns';
@@ -8,7 +8,7 @@ import { PILL_COMPACT } from '../common/pillButton';
 const ICON_COLOR = '#2757aa';
 import { FaCircle, FaDownload, FaEye, FaInfoCircle } from 'react-icons/fa';
 import Box from '@mui/material/Box';
-import DocDetailsDialog from '../dialogs/DocDetailsDialog';
+import DocDetailsDialog from '../dialogs/DashboardDocDetailsDialog';
 import logo from '../../images/ZFBLU.webp';
 import * as constants from '../../config/env';
 import axios from 'axios';
@@ -19,7 +19,7 @@ import {
   GridToolbarQuickFilter,
   GridToolbarContainer,
 } from '@mui/x-data-grid';
-import HumanizedDate from '../HumanizeDate';
+import HumanizedDate from '../common/HumanizedDate';
 import CircularProgress from '@mui/material/CircularProgress';
 import { FaFilter } from 'react-icons/fa';
 import { Button } from '@mui/material';

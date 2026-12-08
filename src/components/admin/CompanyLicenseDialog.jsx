@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { Alert, Box, CircularProgress, Dialog, DialogContent, LinearProgress, Typography } from '@mui/material';
 import { FaIdCard, FaSave } from 'react-icons/fa';
-import AuthContext from '../../context/Authcontext';
+import AuthContext from '../../context/AuthContext';
 import {
   DialogFooter, DialogHeader, PrimaryButton, PropertyRow, PropertyValue, SecondaryButton, StatusChip,
 } from '../common/dialogKit';

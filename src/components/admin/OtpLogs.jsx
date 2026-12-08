@@ -2,7 +2,7 @@ import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { Box, Button, CircularProgress, MenuItem, TextField, Tooltip, Typography, useMediaQuery } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { FaDownload, FaFilter, FaInfoCircle } from 'react-icons/fa';
-import AuthContext from '../../context/Authcontext';
+import AuthContext from '../../context/AuthContext';
 import { PILL_COMPACT } from '../common/pillButton';
 import { downloadCsv, getOtpLogs, reportError } from '../../api/reports';
 import { formatDateTime, localDateISO } from '../../utils/datetime';

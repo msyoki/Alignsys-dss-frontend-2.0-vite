@@ -1,16 +1,16 @@
 import React, { useRef, useContext, useState, useEffect } from 'react';
 import Dialog from '@mui/material/Dialog';
 import axios from 'axios';
-import AuthContext from '../../context/Authcontext';
+import AuthContext from '../../context/AuthContext';
 import Switch from '@mui/material/Switch';
-import { jsonPhoneCodesData } from '../../data/country-phone-codes';
+import { jsonPhoneCodesData } from '../../data/countryPhoneCodes';
 import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import * as constants from '../../config/env';
 import SignersBoxDialog from './SignersBoxDialog';
-import { signerColor } from '../preview/signerColors';
+import { signerColor } from '../viewer/signerColors';
 import { isValidEmail } from '../../utils/email';
 import { readDraftFor, writeDraft, clearDraft } from '../../utils/addSignersDraft';
 import { ListSubheader, CircularProgress, Button, IconButton, InputAdornment, TextField, Typography } from '@mui/material';
@@ -27,7 +27,7 @@ import {
   FaProjectDiagram,
   FaExclamationCircle,
 } from 'react-icons/fa';
-import TimedAlert from '../TimedAlert';
+import TimedAlert from '../common/TimedAlert';
 import useOtpAvailability from '../../hooks/useOtpAvailability';
 import { otpError } from '../../api/otp';
 import { PILL_COMPACT, PILL_OUTLINE } from '../common/pillButton';

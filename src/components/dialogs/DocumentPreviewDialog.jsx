@@ -7,7 +7,7 @@ import IconButton from '@mui/material/IconButton';
 
 import { FaTimes } from 'react-icons/fa';
 
-import PDFViewerPreviewLoader from '../preview/PDFViewerPreviewLoader';
+import PDFViewerPreviewLoader from '../viewer/PDFViewerPreviewLoader';
 import { SlideUpTransition } from '../common/dialogKit';
 
 function DocumentPreviewDialog(props) {

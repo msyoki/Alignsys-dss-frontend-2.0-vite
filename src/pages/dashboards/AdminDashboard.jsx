@@ -2,13 +2,13 @@ import React, { useRef, useContext, useState, useEffect, useCallback } from 'rea
 import '../../styles/Dashboard.css'
 import '../../styles/AdminDashboard.css'
 import { FaUserPlus, FaPlusCircle, FaUserCircle, FaMobile, FaUserShield, FaTrashAlt, FaArrowRight, FaHome, FaUser, FaFolderOpen, FaList, FaProjectDiagram, FaCheckCircle, FaPen, FaImages, FaCog } from 'react-icons/fa';
-import AuthContext from '../../context/Authcontext'
+import AuthContext from '../../context/AuthContext'
 import axios from 'axios'
 import { useNavigate, useLocation } from 'react-router-dom'
 
-import NewUserDialog from '../../components/NewUserDialog'
+import NewUserDialog from '../../components/dialogs/NewUserDialog'
 import UserUpdateDialog from '../../components/dialogs/UserUpdateDialog'
-import ActivityLogs from '../../components/ActivityLogs'
+import ActivityLogs from '../../components/admin/ActivityLogs'
 import OtpLogs from '../../components/admin/OtpLogs'
 import ReportsOverview from '../../components/admin/ReportsOverview'
 import useProfileEditor from '../../hooks/useProfileEditor'
@@ -18,9 +18,9 @@ import { companyLogoUrl } from '../../utils/companyLogo'
 import { isValidEmail } from '../../utils/email'
 import AppShell from '../../components/layout/AppShell'
 import BrandLogo from '../../components/common/BrandLogo'
-import Users from '../../components/Users'
-import DocumentLogs from '../../components/DocumentLogs'
-import CompanyEdits from '../../components/CompanyEdits'
+import Users from '../../components/admin/Users'
+import DocumentLogs from '../../components/admin/DocumentLogs'
+import CompanyEdits from '../../components/admin/CompanyEdits'
 import * as constants from "../../config/env"
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -35,8 +35,8 @@ import InputAdornment from '@mui/material/InputAdornment';
 import { FaEye, FaEyeSlash, FaExclamationTriangle } from 'react-icons/fa';
 import { List, ListItem, ListItemButton, Switch, Tooltip, InputLabel, Select, MenuItem, CircularProgress } from '@mui/material';
 import LoadingMini from '../../components/loaders/LoadingMini';
-import TimedAlert from '../../components/TimedAlert';
-import { jsonPhoneCodesData } from '../../data/country-phone-codes';
+import TimedAlert from '../../components/common/TimedAlert';
+import { jsonPhoneCodesData } from '../../data/countryPhoneCodes';
 import SmsProviderSettings from '../../components/admin/SmsProviderSettings';
 import TimeZoneSettings from '../../components/admin/TimeZoneSettings';
 import useOtpAvailability from '../../hooks/useOtpAvailability';

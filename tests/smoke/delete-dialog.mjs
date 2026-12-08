@@ -15,7 +15,7 @@ for (const [name, ann] of [['signature', { id: 1, type: 'image', isSignature: tr
     const src = await (await fetch('/src/main.jsx')).text();
     const React = (await import(src.match(/from\s+["'](\/node_modules\/\.vite\/deps\/react\.js[^"']*)["']/)[1])).default;
     const RDC = await import(src.match(/["'](\/node_modules\/\.vite\/deps\/react-dom_client\.js[^"']*)["']/)[1]);
-    const D = (await import('/src/components/DeleteAnnotation.jsx')).default;
+    const D = (await import('/src/components/dialogs/DeleteAnnotationDialog.jsx')).default;
     window.__log = [];
     function Host() { const [open, setOpen] = React.useState(true);
       return React.createElement(D, { deleteAnnotationDialog: open, setDeleteAnnotationDialog: (v) => { window.__log.push('open:' + v); setOpen(v); },

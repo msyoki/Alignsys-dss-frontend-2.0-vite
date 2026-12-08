@@ -4,10 +4,10 @@ import autoSizeColumns from '../common/autoSizeColumns';
 const ICON_COLOR = '#2757aa';
 import { FaEye, FaInfoCircle, FaPenNib, FaSave, FaUserPlus } from 'react-icons/fa';
 import Box from '@mui/material/Box';
-import DocDetailsDialog from '../dialogs/DocDetailsDialog';
+import DocDetailsDialog from '../dialogs/DashboardDocDetailsDialog';
 import logo from '../../images/ZFBLU.webp';
 import { DataGrid, GridToolbarFilterButton, GridToolbarExport, GridToolbarQuickFilter, GridToolbarContainer } from '@mui/x-data-grid';
-import HumanizedDate from '../HumanizeDate';
+import HumanizedDate from '../common/HumanizedDate';
 import { ALIGNSYS_WEBSITE } from '../../config/links';
 
 function MyUploads(props) {

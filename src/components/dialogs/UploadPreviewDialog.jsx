@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { FaEye, FaFileAlt, FaFileWord, FaFileExcel, FaFilePowerpoint, FaTimes } from 'react-icons/fa';
-import PDFViewerPreview from '../preview/PDFViewerPreview';
+import PDFViewerPreview from '../viewer/PDFViewerPreview';
 import { PILL } from '../common/pillButton';
 import { BRAND, NEUTRAL_COLORS } from '../layout/shellTheme';
 import * as constants from '../../config/env';

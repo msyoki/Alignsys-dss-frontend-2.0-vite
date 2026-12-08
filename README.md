@@ -4,6 +4,8 @@ The web app for **Alignsys Digital Signing Service (DSS)**. People use it to sig
 
 Built with **React 18**, **Vite** and **MUI v5**. It talks to the DSS backend (Django) over a REST API.
 
+**Documentation:** [features](docs/features.md) · [architecture](docs/architecture.md) · [user manual (Word)](docs/user-manual.docx)
+
 ---
 
 ## Features
@@ -76,6 +78,7 @@ The backend addresses are read in [`src/config/env.js`](src/config/env.js), and 
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run smoke` | Browser smoke tests (below) |
+| `npm run docs:manual` | Rebuild `docs/user-manual.docx` from `docs/user-manual.md` |
 
 ---
 
@@ -109,18 +112,22 @@ Screenshots are saved to `tests/smoke/shots/`, which git ignores. Run the smoke 
 src/
   api/           Calls to the backend, one module per area (accounts, documentFiles, licensing, otp, reports)
   config/        env.js (backend addresses), links.js (public links), pdfWorker.js, muiTheme.js
-  context/       Authcontext: sign-in, tokens, token refresh, the current user
+  context/       AuthContext: sign-in, tokens, token refresh, the current user
   components/
-    common/      Shared building blocks: dialogKit (dialogs), buttons, filters
-    dialogs/     Dialogs (signature, signers, document details, confirmations, ...)
-    preview/     PDF viewers: signing, signing areas, preview, shared toolbar and hooks
-    dashboard/   Dashboard tabs (Inbox, Outbox, Completed, ...)
+    auth/        Sign-in building blocks, PrivateRoute, password check before signing
+    common/      Shared building blocks: dialogKit (dialogs), buttons, filters, alerts, dates
+    dialogs/     Dialogs (signature, signers, document details, confirmations, OTP, ...)
+    viewer/      PDF viewers: signing, signing areas, preview, shared toolbar and hooks
+    dashboard/   Dashboard tabs (Inbox, Outbox, Completed, ...) and file upload
     admin/       Organisation admin and super admin panels
+    assistant/   AI assistant and help bubble
     loaders/     Loading screens and spinners
     layout/      App shell and theme colours
   pages/         One file per route (dashboards, auth, signing pages, integration)
   hooks/  utils/  styles/  data/  images/
 tests/smoke/     Browser smoke tests and their sample PDF
+docs/            Features, architecture, user manual
+.claude/skills/  Working guides for Claude Code (update-docs, efficient-changes)
 ```
 
 ---

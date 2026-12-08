@@ -13,9 +13,9 @@ import {
 import { FaEye, FaEyeSlash, FaKey, FaUser, FaEnvelope } from 'react-icons/fa';
 import { Button } from '@mui/material';
 
-import Authcontext from '../../context/Authcontext.jsx';
+import Authcontext from '../../context/AuthContext.jsx';
 import TermsAndConditionsDialog from '../../components/dialogs/TermsAndConditionsDialog.jsx';
-import TimedAlert from '../../components/TimedAlert.jsx';
+import TimedAlert from '../../components/common/TimedAlert.jsx';
 import { Visibility, VisibilityOff, Key, Person } from '@mui/icons-material';
 import LoginBanner from '../../components/auth/LoginBanner.jsx';
 

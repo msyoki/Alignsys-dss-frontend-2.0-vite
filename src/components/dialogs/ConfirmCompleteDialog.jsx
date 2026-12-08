@@ -5,7 +5,7 @@ import { FaCheck, FaSignature, FaExclamationTriangle, FaRedoAlt } from 'react-ic
 import { Box, Typography } from '@mui/material';
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import Authcontext from '../../context/Authcontext';
+import Authcontext from '../../context/AuthContext';
 import * as constants from "../../config/env";
 import { signingTimestamp } from '../../utils/datetime';
 import { ConfirmDialog, DialogFooter, DialogHeader, PrimaryButton, SecondaryButton } from '../common/dialogKit';

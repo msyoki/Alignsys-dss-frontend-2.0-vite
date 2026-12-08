@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import AuthContext from '../context/Authcontext';
+import AuthContext from '../context/AuthContext';
 import { getOtpAvailability } from '../api/otp';
 
 // Whether the logged-in user's organisation can protect signers with SMS OTP.
