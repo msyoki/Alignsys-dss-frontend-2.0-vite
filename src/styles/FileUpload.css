@@ -1,0 +1,178 @@
+/* Upload panel on the dashboard (components/dashboard/FileUpload.jsx). */
+.fu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #1f2937;
+}
+
+.fu-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  color: #2757aa;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.fu-title {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 400;
+  color: #101828;
+  line-height: 1.25;
+}
+/* Empty state heading: a time-of-day greeting with the first name, then the question. */
+.fu-intro { display: flex; flex-direction: column; gap: 2px; }
+.fu-greeting { font-size: 12.5px; color: #667085; }
+.fu-intro .fu-title { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.fu-head { display: flex; align-items: flex-end; gap: 10px; }
+
+/* Drop area: the light blue the upload box has always had. */
+.fu-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: calc(100dvh - 180px);
+  padding: 30px 24px;
+  box-sizing: border-box;
+  border: 1.5px dashed #9db7e0;
+  border-radius: 20px;
+  background: #ecf4fc;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.fu-drop:hover { border-color: #2757aa; }
+.fu-drop:focus-visible { outline: 3px solid rgba(39, 87, 170, 0.35); outline-offset: 2px; }
+.fu-drop.is-compact { min-height: 0; padding: 18px 14px; border-radius: 16px; }
+.fu-drop-title { font-size: 16px; font-weight: 700; color: #101828; }
+.fu-drop-or { font-size: 13px; color: #667085; margin-top: 6px; }
+.fu-drop-note { font-size: 12px; color: #6b7a90; margin-top: 18px; line-height: 1.6; }
+.fu-drop.is-compact .fu-drop-note { margin-top: 12px; }
+/* Phones: the same illustration at 70%, less space under it. */
+.fu-drop.is-compact .fu-art { zoom: 0.7; margin-bottom: 16px; }
+
+/* Fanned pages illustration */
+.fu-art { position: relative; width: 150px; height: 120px; margin-bottom: 22px; animation: fu-float 4s ease-in-out infinite; }
+.fu-art-page {
+  position: absolute; width: 74px; height: 96px; background: #fff; border: 1px solid #dfe5ee; border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(16, 24, 40, 0.08); padding: 12px 10px; box-sizing: border-box; display: flex; flex-direction: column;
+}
+.fu-art-back1 { left: 18px; top: 14px; transform: rotate(-11deg); }
+.fu-art-back2 { left: 58px; top: 10px; transform: rotate(9deg); }
+.fu-art-front { left: 38px; top: 2px; width: 78px; height: 102px; border-color: #cfd9ea; box-shadow: 0 10px 24px rgba(39, 87, 170, 0.16); }
+.fu-art-head { height: 6px; width: 60%; border-radius: 3px; background: #c7d7f2; }
+.fu-art-head.is-brand { width: 70%; background: #2757aa; opacity: 0.8; }
+.fu-art-grid {
+  height: 19px; border-radius: 2px;
+  background:
+    linear-gradient(90deg, #d5eedf 0 30%, transparent 30% 35%, #e4e8ef 35% 65%, transparent 65% 70%, #e4e8ef 70%) top / 100% 8px no-repeat,
+    linear-gradient(90deg, #e4e8ef 0 30%, transparent 30% 35%, #d5eedf 35% 65%, transparent 65% 70%, #e4e8ef 70%) bottom / 100% 8px no-repeat;
+}
+.fu-art-sig { position: absolute; left: 12px; bottom: 12px; }
+.fu-ln { display: block; height: 3px; border-radius: 2px; background: #e4e8ef; margin-top: 4px; }
+@keyframes fu-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* Whole-page drop target */
+.fu-overlay {
+  position: fixed; inset: 0; z-index: 1400; padding: 24px; box-sizing: border-box;
+  background: rgba(23, 52, 107, 0.72); backdrop-filter: blur(3px); pointer-events: none;
+  display: flex;
+}
+.fu-overlay-frame {
+  flex: 1; border: 2px dashed rgba(255, 255, 255, 0.7); border-radius: 24px; color: #fff; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+}
+.fu-overlay-icon {
+  width: 84px; height: 84px; border-radius: 24px; background: #fff; color: #2757aa; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); animation: fu-float 1.4s ease-in-out infinite;
+}
+.fu-overlay-title { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+.fu-overlay-sub { font-size: 14px; opacity: 0.85; }
+
+/* Files attached. On wider screens the panel stops at the bottom of the screen (col1 padding
+   is 24px top and bottom); the open file list shrinks and scrolls so the name and buttons
+   always stay in view. On phones the page scrolls instead and the list caps at half the screen. */
+@media (min-width: 768px) {
+  .fu.is-files { max-height: calc(100dvh - 64px - 48px); min-height: 0; }
+}
+.fu.is-files > * { flex: none; }
+.fu.is-files > .fu-card { flex: 0 1 auto; min-height: 0; }
+
+.fu-card {
+  display: flex; flex-direction: column; min-height: 0;
+  background: #fff; border: 1px solid #e3e8ef; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+}
+.fu-sum {
+  flex: none; display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+  border: none; background: transparent; font: inherit; text-align: left; cursor: pointer;
+}
+.fu-sum:focus-visible { outline: 3px solid rgba(39, 87, 170, 0.35); outline-offset: -3px; border-radius: 14px; }
+.fu-sum-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fu-sum-text b { font-size: 13px; font-weight: 600; color: #101828; }
+.fu-sum-text b span { color: #667085; font-weight: 500; }
+.fu-sum-text small { font-size: 11.5px; color: #667085; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-sum-toggle { font-size: 12px; font-weight: 600; color: #2757aa; }
+.fu-sum-chev { color: #667085; flex: none; transition: transform 0.2s ease; }
+.fu-card.is-open .fu-sum-chev { transform: rotate(180deg); }
+.fu-num {
+  width: 18px; height: 18px; flex: none; border-radius: 50%; background: #2757aa; color: #fff;
+  font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.fu-hint { flex: none; padding: 7px 12px; border-top: 1px solid #f2f4f7; font-size: 11.5px; color: #98a2b3; }
+
+.fu-rows { flex: 1 1 auto; min-height: 37px; overflow-y: auto; display: flex; flex-direction: column; }
+@media (max-width: 767.98px) { .fu-rows { max-height: 50dvh; } }
+.fu-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 10px; border-top: 1px solid #f2f4f7; background: #fff; }
+.fu-row.is-dragging { position: relative; z-index: 2; box-shadow: 0 8px 20px rgba(16, 24, 40, 0.12); border-radius: 10px; }
+.fu-row.is-bad { background: #fffbfa; }
+.fu-row.is-bad .fu-row-meta { color: #b42318; }
+.fu-handle { color: #c0c7d2; cursor: grab; display: inline-flex; padding: 4px 0; touch-action: none; }
+.fu-row-text { flex: 1; min-width: 0; }
+.fu-row-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; color: #101828; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-row-meta { font-size: 11.5px; color: #98a2b3; white-space: nowrap; }
+
+.fu-alert {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
+  background: #fef3f2; color: #912018; font-size: 12.5px;
+}
+.fu-alert > span { flex: 1; }
+.fu-alert button {
+  height: 30px; padding: 0 12px; border: 1px solid #fda29b; border-radius: 999px; background: #fff; color: #b42318;
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+
+.fu-name {
+  display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 12px; height: 40px;
+  border: 1px solid #d0d5dd; border-radius: 12px; background: #fff;
+}
+.fu-name:focus-within { border-color: #2757aa; box-shadow: 0 0 0 3px rgba(39, 87, 170, 0.12); }
+.fu-name-label { font-size: 12px; color: #667085; white-space: nowrap; }
+.fu-name input { flex: 1; min-width: 0; border: none; outline: none; font: inherit; font-size: 13.5px; font-weight: 600; color: #101828; background: transparent; }
+.fu-name-ext { font-size: 12px; color: #98a2b3; }
+
+/* The four buttons */
+.fu-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* Preparing: real upload progress, then the server's step */
+.fu-steps { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #fff; border: 1px solid #e3e8ef; }
+.fu-step { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #475467; }
+.fu-step-dot { width: 20px; height: 20px; flex: none; border-radius: 50%; box-sizing: border-box; border: 1.5px solid #d0d5dd; display: flex; align-items: center; justify-content: center; }
+.fu-step.is-done .fu-step-dot { border: none; background: #e7f6ee; color: #146c43; }
+.fu-step.is-now { color: #101828; font-weight: 600; }
+.fu-step.is-now .fu-step-dot { border: none; background: #2757aa; animation: fu-pulse 1s ease-in-out infinite; }
+.fu-step.is-next { color: #98a2b3; }
+.fu-bar { height: 6px; border-radius: 3px; background: #eef1f6; overflow: hidden; }
+.fu-bar > span { display: block; height: 100%; border-radius: 3px; background: #2757aa; transition: width 0.3s ease; }
+.fu-bar > span.is-indeterminate {
+  background: repeating-linear-gradient(45deg, #2757aa 0 7px, #3b6bc4 7px 14px);
+  background-size: 28px 100%; animation: fu-stripes 0.8s linear infinite;
+}
+.fu-steps-note { font-size: 12px; color: #98a2b3; }
+@keyframes fu-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes fu-stripes { from { background-position: 0 0; } to { background-position: 28px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fu-art, .fu-overlay-icon, .fu-step.is-now .fu-step-dot, .fu-bar > span.is-indeterminate { animation: none; }
+}

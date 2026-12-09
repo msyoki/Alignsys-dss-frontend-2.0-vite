@@ -39,21 +39,19 @@ The left menu has your document folders:
 | **Saved for later** | Documents you uploaded and haven't sent or signed yet |
 | **Trashed** | Documents you deleted |
 
-Select a document to see its details, or use the search and date filters above the list. Admins also see **Administration** in the menu.
+Select a document to see its details, or use the search and date filters above the list. Lists show 100 documents a page; change this with **Rows per page** under the list. On a phone, scroll down past the upload box to reach the lists. Admins also see **Administration** in the menu.
 
 ## Uploading a document
 
-1. Select **Upload a document**, then drag files in or choose **Select files from device**.
-2. Preview a file with the eye icon, remove one with the bin, or drag to change the order. Several files are merged into one PDF; give it a name.
-3. Choose what to do next:
-   - **I want to sign myself now**
-   - **I want to send to others to sign**
-   - **I want to save for later**
-   - **I want to cancel & upload again**
+1. Drop files anywhere on the dashboard, or select **Select File/s from Device**. Files up to 20 MB each: PDF, Word, Excel, PowerPoint, CSV, images and RTF.
+2. Your files are listed under **Uploaded files** as one line. Select **Show** to open the list: the files are numbered in the order they'll be merged into one PDF. Drag a file by its handle to change the order, preview it with the eye, or remove it with the cross. **Add files** adds more. With several files, type a **Name** for the merged PDF.
+3. A file that can't be used (an unsupported type, or over 20 MB) opens the list and is shown in red with the reason. Remove it to carry on.
+4. Select what happens next: **I want to sign myself now**, **I want to send to others to sign** or **I want to save for later**. **I want to cancel & upload again** clears the files.
+5. While the document is prepared you'll see the upload progress, then the conversion and merging step.
 
 ## Signing a document yourself
 
-1. The document opens in the signing viewer.
+1. After uploading, select **I want to sign myself now**. The document opens in the signing viewer.
 2. Choose where your signature goes:
    - **Sign with default signature** (if you've set a default) or **Sign** to choose one. While the page checks your saved signatures you'll briefly see "Checking your saved signatures…" in their place.
    - In the signature window, pick a saved signature or stamp, or create one by drawing or uploading an image. You can add your email and the date and time to it, make it your default, or delete ones you no longer need.
@@ -65,6 +63,8 @@ Select a document to see its details, or use the search and date filters above t
 
 From the toolbar you can also add text or void the document (**Void the document**, with a reason).
 
+On a phone the same buttons are shown, a little narrower, over a few rows.
+
 To add text:
 1. Select **Add Text**, then click the page where the text should start (a faint box follows the pointer), and type. The box grows as you type and, at the edge of the page, carries on onto a new line. Press **Enter** for a new line and **Esc** to finish. A box you leave empty disappears.
 2. To insert something ready-made, select the arrow next to **Add Text** and choose **Today's date**, **My name**, **My initials** or **Cross mark (for a box)**, then click the page.
@@ -72,7 +72,7 @@ To add text:
 
 ## Sending a document to others
 
-1. After uploading, choose **I want to send to others to sign**.
+1. After uploading, select **I want to send to others to sign**.
 2. Add each signer: email, and optionally a phone number for an SMS code. Turn on **Must log in** if they need a DSS account to sign.
 3. Set the signing order with the up and down arrows, and add a message if you like. To change a signer's SMS code or phone number, select the pencil on their row, turn **SMS OTP verification** on or off, and select **Save**. To reuse this list later, select **Save this signing order as a workflow**; next time choose **Use a saved workflow**. After choosing one of your own workflows you can add, remove, reorder or edit its signers and select **Update workflow** to save the changes, or **Delete workflow**.
 4. Select **Place signature boxes** and draw each signer's boxes on the document. Each signer has their own colour.
@@ -104,13 +104,13 @@ If you sent the document and it's still in progress, you can:
 
 ## Your profile and password
 
-Open the account menu (your name, top right) for **Edit my profile** and **Change password**.
+Open the account menu (your name, top right) for **My profile** and **Change password**. The profile window stays open until you select **Save changes**, **Cancel** or the ✕ at the top right; clicking outside it does nothing, so your edits aren't lost.
 
 ---
 
 ## For organisation admins
 
-Open **Administration** from the menu.
+Open **Administration** from the menu. On a phone, swipe the row of tabs sideways to see them all, and swipe a table sideways to see its other columns.
 
 | Section | What you can do |
 |---|---|

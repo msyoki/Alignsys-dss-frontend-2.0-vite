@@ -1,6 +1,7 @@
 import React, { useRef, useContext, useState, useEffect, useCallback } from 'react'
 import '../../styles/Dashboard.css'
 import '../../styles/AdminDashboard.css'
+import useSelectedTabInView from '../../hooks/useSelectedTabInView'
 import { FaUserPlus, FaMobile, FaUserShield, FaTrashAlt, FaUser, FaFolderOpen, FaList, FaProjectDiagram, FaImages, FaCog } from 'react-icons/fa';
 import { LuCheck, LuEye, LuEyeOff, LuPencil, LuPlus, LuServer, LuShieldCheck, LuTrash2, LuUserCheck, LuUserPlus, LuUsers, LuX, LuChevronUp, LuChevronDown } from 'react-icons/lu';
 import AuthContext from '../../context/AuthContext'
@@ -217,6 +218,7 @@ const SignersList = ({ signers, removeSigner, moveSigner, updateSigner, otpAvail
 function AdminDashboard() {
     // --- State ---
     const [value, setValue] = useState(0)
+    useSelectedTabInView(value)
     const [value2, setValue2] = useState(0)
     const [showPassword, setShowPassword] = useState(false)
     const [opendialognewuser, setOpenDialogNewUser] = useState(false)

@@ -75,6 +75,19 @@
   border-bottom-color: currentColor;
 }
 
+/* Phones: one row of tabs you swipe sideways instead of three wrapped rows
+   (the selected tab is scrolled into view by useSelectedTabInView). */
+@media (max-width: 767.98px) {
+  .admin-tabs-bar .admin-tabs-wrap .MuiTabs-scroller {
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-tabs-bar .admin-tabs-wrap .MuiTabs-scroller::-webkit-scrollbar { display: none; }
+  .admin-tabs-bar .admin-tabs-wrap .MuiTabs-flexContainer { flex-wrap: nowrap; }
+  .admin-tabs-bar .admin-tabs-wrap .MuiTab-root { flex: none; padding: 6px 12px; }
+}
+
 /* First tab of each group (Reports & logs, Settings): a thin divider before it,
    matching the group headings in the sidebar. */
 .admin-tabs-bar .admin-tabs-wrap .MuiTab-root.tab-group-start {

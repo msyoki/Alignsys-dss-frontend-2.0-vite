@@ -13,6 +13,7 @@ import { companyLogoUrl } from '../../utils/companyLogo'
 import AppShell from '../../components/layout/AppShell'
 import BrandLogo from '../../components/common/BrandLogo';
 import '../../styles/AdminDashboard.css';
+import useSelectedTabInView from '../../hooks/useSelectedTabInView';
 import * as constants from '../../config/env';
 import IndividualAccounts from '../../components/admin/IndividualAccounts';
 import SuperAdminUsers from '../../components/admin/SuperAdminUsers';
@@ -67,6 +68,7 @@ function a11yProps(index) {
 
 function SuperAdminDashboard() {
   const [tab, setTab] = useState(0);
+  useSelectedTabInView(tab);
   const [users, setUsers] = useState([]);
   const [individualusers, setIndividualUsers] = useState([]);
   const [companies, setCompanies] = useState([]);

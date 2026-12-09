@@ -19,14 +19,31 @@
     display: none !important;
   }
 
-  /* Phones: give the full-width toolbar buttons room to breathe. */
+  /* Phones: a compact action bar (Sign, Stamp, More) that fits the screen. The row's
+     Bootstrap negative margins made the page scroll sideways. */
   .signing-toolbar {
-    padding: 14px 10px !important;
+    padding: 10px 8px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
   }
 
   .signing-toolbar > div {
-    gap: 12px !important;
-    margin-bottom: 14px !important;
+    gap: 8px !important;
+    margin-bottom: 10px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Page tools: one or two rows instead of three (no zoom slider or "Page" label;
+     the magnifiers and the percentage stay). */
+  .sa-toolbar {
+    gap: 6px !important;
+    padding: 6px 8px !important;
+  }
+  .sa-toolbar .sa-zoom-slider,
+  .sa-toolbar .sa-page-label,
+  .sa-toolbar .sa-divider {
+    display: none !important;
   }
 
   .signing-toolbar > div:last-child {

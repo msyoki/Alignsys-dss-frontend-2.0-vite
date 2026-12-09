@@ -414,13 +414,15 @@ function PDFViewerSigningLoader(props) {
 
             <div className="row bg-white shadow-lg p-2 align-items-center signing-toolbar">
                 {(() => {
+                    const isPhone = windowWidth < 768; // narrower pills so the actions wrap tidily
                     const pillBtn = {
                         ...PILL,
                         minHeight: { xs: 38, md: 34 },  // easier to tap on phones
                         // Phones/tablets: a comfortable fixed width, centred,
                         // rather than stretched across the whole row.
                         flex: "0 0 auto",
-                        minWidth: { xs: 128, md: 0 },
+                        minWidth: { xs: isPhone ? 0 : 128, md: 0 },
+                        ...(isPhone ? { px: 1.75 } : {}),
 
                         "&:hover": {
                             boxShadow: "0 2px 8px rgba(0,0,0,.12)",

@@ -66,13 +66,13 @@ Tokens are per browser tab (`sessionStorage`), so closing the tab signs out.
 ## Signing
 
 ```
-FileUpload ── "sign myself" ──► /sign (SigningSelfPage)
+FileUpload ── "I want to sign myself now" ──► /sign (SigningSelfPage)
                                    └─ PDFViewerSigningLoader   loads the PDF, toolbar, place / sign / void / decline
                                         └─ PDFViewerSigning    renders pages, places and moves annotations
                                              ├─ SignatureDialog       choose or create a signature / stamp
                                              ├─ MultipageInfoDialog   every page: proceed or abort
                                              └─ DeleteAnnotationDialog
-FileUpload ── "send to others" ──► AddSignersDialog ──► PDFViewerSigningAreas (draw boxes per signer) ──► send
+FileUpload ── "I want to send to others to sign" ──► AddSignersDialog ──► PDFViewerSigningAreas (draw boxes per signer) ──► send
 Email link ──► /mail/sign/... (SigningRedirectPage) ──► AuthenticateGuest / OtpDialog ──► sign in assigned boxes
 ```
 
@@ -91,6 +91,9 @@ Email link ──► /mail/sign/... (SigningRedirectPage) ──► Authenticate
 - **Theme:** `config/muiTheme.js`, `components/layout/shellTheme.js`; the dashboards share `components/layout/AppShell.jsx`.
 - **Tables:** MUI DataGrid with `components/admin/AdminTableKit.jsx` and `components/common/` helpers (`autoSizeColumns`, `mergeActionColumns`, `TableIconButton`).
 - **Icons:** react-icons, Lucide first; no Font Awesome in new code.
+- **Upload panel:** `components/dashboard/FileUpload.jsx` with `styles/FileUpload.css`. While it is shown it listens for file drags on the whole window (overlay `.fu-overlay`). Files that fail the type or 20 MB check stay in its own `rejected` list and never reach `files`, so they are never uploaded. The dashboard's three upload requests report `onUploadProgress` as `uploadProgress`; conversion and merging happen on the server, so after 100% the panel shows that step without a percentage. With files attached the panel (`.fu.is-files`) has a max height of the screen below the header on wider screens; the file card shrinks and `.fu-rows` scrolls, so the name field and the four buttons never leave the screen. A rejected file keeps the list open.
+- **Phones:** phone layouts are CSS media queries (max-width 767.98px) or a `windowWidth < 768` check, so desktop is untouched: narrower signing action buttons (`PDFViewerSigningLoader`), the page tools (`.sa-zoom-slider`, `.sa-page-label`, `.sa-divider` hidden in `SigningLayout.css`), swipeable admin tabs (`AdminDashboard.css` + `hooks/useSelectedTabInView.js`), and table header menus hidden on touch (`DataTable.css`). On phones the dashboard tables fill the screen below the header (`#col2` is `calc(100dvh - 64px)` at every size) and `DataTable.css` keeps the search row on one line and brings back **Rows per page**, which MUI X hides below 600px. `tests/smoke/mobile.mjs` checks the signing and admin layouts at 390px; `tests/smoke/mobile-tables.mjs` checks the dashboard tables at 360px and 390px.
+- **Tables** default to 100 rows per page: `ADMIN_GRID_PROPS` in `components/admin/AdminTableKit.jsx` for admin tables, and each dashboard tab, `OtpLogs` and `ReportsOverview` set it themselves.
 
 ## Folder layout
 

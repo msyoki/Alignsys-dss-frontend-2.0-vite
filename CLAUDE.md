@@ -18,6 +18,7 @@ Alignsys DSS frontend: React 18, Vite, MUI v5. See README.md for setup, and docs
 - Don't leave unused files, copies or debug scripts in `src/`.
 - User-facing text in British English (organisation, customise, licence).
 - When restyling, keep the existing logic and props.
+- Screens must work on phones (360px and up) without changing desktop: follow the `responsive` skill.
 
 ## Documentation
 - `docs/features.md`, `docs/architecture.md` and `docs/user-manual.md` must match the code. Any change to a feature, screen, label, route, backend call, `.env` variable or folder updates them in the same commit: follow the `update-docs` skill. The user manual is edited in `docs/user-manual.md` and rebuilt into `docs/user-manual.docx` with `npm run docs:manual`.

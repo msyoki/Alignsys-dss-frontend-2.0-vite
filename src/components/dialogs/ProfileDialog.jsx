@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PILL, PILL_OUTLINE, PILL_OUTLINE_NEUTRAL } from '../common/pillButton';
 import {
-  Avatar, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, InputAdornment, TextField, Typography,
+  Avatar, Box, Button, Dialog, DialogActions, DialogContent, Grid, InputAdornment, TextField, Typography,
 } from '@mui/material';
 import { FaCamera, FaPhone, FaUser, FaUserCircle } from 'react-icons/fa';
 import { BRAND, NEUTRAL_COLORS } from '../layout/shellTheme';
 import TimeZoneSelect from '../common/TimeZoneSelect';
+import { DialogHeader } from '../common/dialogKit';
 import { browserTimeZone } from '../../utils/datetime';
 
 const fieldSx = {
@@ -47,13 +48,15 @@ const ProfileDialog = ({ open, onClose, user, avatarSrc, onSubmit, onAvatarChang
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs" aria-labelledby="profile-dialog-title">
-      <DialogTitle id="profile-dialog-title" sx={{ bgcolor: BRAND.primary, color: '#fff', py: 0.75, px: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minHeight: 28 }}>
-          <FaUserCircle size={16} aria-hidden />
-          <Typography component="span" sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1 }}>My profile</Typography>
-        </Box>
-      </DialogTitle>
+    <Dialog
+      open={open}
+      // Closes with the ✕, Cancel, Save or Escape; a click outside does nothing, so edits aren't lost.
+      onClose={(_, reason) => { if (reason !== 'backdropClick') onClose?.(); }}
+      fullWidth
+      maxWidth="xs"
+      aria-labelledby="profile-dialog-title"
+    >
+      <DialogHeader id="profile-dialog-title" icon={<FaUserCircle size={16} />} title="My profile" onClose={onClose} />
 
       <form onSubmit={onSubmit}>
         <DialogContent sx={{ pt: '20px !important' }}>

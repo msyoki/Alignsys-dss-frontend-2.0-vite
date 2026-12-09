@@ -1,458 +1,368 @@
-import React, { useRef, useState } from 'react';
-
-import {
-  Box,
-  Button,
-  Typography,
-  IconButton,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  CircularProgress,
-  Backdrop,
-  TextField,
-  useMediaQuery
-} from '@mui/material';
-import { FaTrashAlt, FaChevronDown } from 'react-icons/fa';
-import LoadingMini from '../loaders/LoadingMini.jsx';
-
-import { DndContext, closestCenter } from '@dnd-kit/core';
+// Upload panel on the dashboard (left column): choose or drop files, see them in merge
+// order in a collapsible list, name the merged PDF, then one of four buttons: sign myself,
+// send to others, save for later, cancel and upload again. Props are unchanged:
+//   files / setFiles ([{ file, id }]), title / setTitle (name of the merged PDF),
+//   selfSign, mailtoSigners, saveToMyFolder (the three actions), loading, loadingMessage,
+//   uploadProgress (0–100, the request upload; conversion and merging happen on the server),
+//   firstName (optional, for the greeting above the drop area).
+// Files that can't be used (type or size) are listed with the reason but never added to
+// `files`, so they are never uploaded. While this panel is shown, files can be dropped
+// anywhere on the page. On wider screens the panel never grows past the screen: the open
+// file list scrolls inside itself so the name and the four buttons stay in view.
+import React, { useEffect, useRef, useState } from 'react';
+import { Box, Button, IconButton, Tooltip, useMediaQuery } from '@mui/material';
+import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { FaUpload, FaPlusSquare, FaPenNib, FaEnvelope, FaArchive, FaTimes, FaEye } from 'react-icons/fa';
+import {
+  LuArchive, LuCheck, LuChevronDown, LuEye, LuGripVertical, LuMail, LuPenLine, LuPlus, LuUpload, LuX,
+} from 'react-icons/lu';
 import UploadPreviewDialog from '../dialogs/UploadPreviewDialog.jsx';
 import { PILL } from '../common/pillButton';
+import { getDisplayTimeZone } from '../../utils/datetime';
+import '../../styles/FileUpload.css';
 
-function SortableFile({ fileObj, index, deleteFile, onPreview }) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: fileObj.id });
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    background: '#f8f9fa',
-    borderRadius: 4,
-    padding: '4px 8px',
-    marginBottom: 4,
-  };
+const MAX_BYTES = 20 * 1024 * 1024;
+const ALLOWED = [
+  '.pdf', '.xls', '.xlsx', '.csv', '.doc', '.docx', '.rtf',
+  '.pptx', '.pptm', '.potx', '.potm', '.tiff', '.png', '.jpeg', '.jpg',
+  '.gif', '.bmp', '.webp',
+];
+const sizeText = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+const problemOf = (file) => {
+  if (!ALLOWED.some((ext) => file.name.toLowerCase().endsWith(ext))) return "This file type isn't supported";
+  if (file.size > MAX_BYTES) return `${sizeText(file.size)} · over the 20 MB limit`;
+  return '';
+};
+// Hour of day in the user's display time zone (profile, else organisation), like every
+// other time in the app; the browser's clock only if that zone can't be read.
+const hourNow = () => {
+  try {
+    return Number(new Intl.DateTimeFormat('en-GB', { timeZone: getDisplayTimeZone(), hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+  } catch { return new Date().getHours(); }
+};
+const greeting = (h = hourNow()) => (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
+const newId = (f) => `${f.name}-${Date.now()}-${Math.random()}`;
 
-  // Fix: handleDelete should call deleteFile with the file id
-  const handleDelete = () => deleteFile(fileObj.id);
-
+/** One file row: drag handle (reorders the merge), place in the order, name, size,
+    preview, remove. */
+function SortableRow({ fileObj, number, busy, onPreview, onRemove }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: fileObj.id, disabled: busy });
+  const { file } = fileObj;
   return (
-    <div ref={setNodeRef} style={style} {...attributes}>
-      <Typography sx={{ fontSize: 11.5, color: '#495057' }} {...listeners}>
-        <span style={{ color: '#2757aa' }}>{index + 1}.</span> {fileObj.file.name}
-      </Typography>
-      {/* 8px apart so Preview and Remove are hard to mis-tap. */}
-      <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, gap: 8, marginLeft: 8 }}>
-        <IconButton size="small" onClick={onPreview} aria-label={`Preview ${fileObj.file.name}`} title="Preview" sx={{ color: '#2757aa' }}>
-          <FaEye size={15} />
-        </IconButton>
-        <IconButton size="small" color="error" onClick={handleDelete} aria-label={`Remove ${fileObj.file.name}`} title="Remove">
-          <FaTrashAlt size={15} />
-        </IconButton>
-      </div>
+    <div
+      ref={setNodeRef}
+      className={`fu-row${isDragging ? ' is-dragging' : ''}`}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+    >
+      <span className="fu-handle" {...attributes} {...listeners} aria-label={`Move ${file.name}`} style={{ visibility: busy ? 'hidden' : 'visible' }}>
+        <LuGripVertical size={16} />
+      </span>
+      <span className="fu-num">{number}</span>
+      <div className="fu-row-name" title={file.name}>{file.name}</div>
+      <span className="fu-row-meta">{sizeText(file.size)}</span>
+      {!busy && (
+        <>
+          <Tooltip title="Preview">
+            <IconButton size="small" onClick={onPreview} aria-label={`Preview ${file.name}`} sx={{ color: '#667085' }}><LuEye size={16} /></IconButton>
+          </Tooltip>
+          <Tooltip title="Remove">
+            <IconButton size="small" onClick={onRemove} aria-label={`Remove ${file.name}`} sx={{ color: '#98a2b3' }}><LuX size={16} /></IconButton>
+          </Tooltip>
+        </>
+      )}
     </div>
   );
 }
 
 function FileUpload(props) {
+  const { files = [], setFiles, title, setTitle, loading, uploadProgress = 0 } = props;
   const inputRef = useRef(null);
-  const [dragActive, setDragActive] = useState(false);
-  // Phones/small tablets: same drop box, but compact (no full-height area).
   const isSmallScreen = useMediaQuery('(max-width: 767.98px)');
-
-  const [loadingmini, setLoadingMini] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  // Preview of the picked files before choosing how to proceed (read in the browser).
+  const [rejected, setRejected] = useState([]); // [{ id, file, problem }]
+  const [listOpen, setListOpen] = useState(false);
+  const [dragCount, setDragCount] = useState(0); // files being dragged over the page (0 = none)
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewIndex, setPreviewIndex] = useState(0);
-  const openPreview = (i = 0) => { setPreviewIndex(i); setPreviewOpen(true); };
 
-  const allowedExtensions = [
-    '.pdf', '.xls', '.xlsx', '.csv', '.doc', '.docx', '.rtf',
-    '.pptx', '.pptm', '.potx', '.potm', '.tiff', '.png', '.jpeg', '.jpg',
-    '.gif', '.bmp', '.webp'
+  const addFiles = (list) => {
+    const incoming = Array.from(list || []);
+    if (!incoming.length) return;
+    const good = []; const bad = [];
+    incoming.forEach((file) => {
+      const problem = problemOf(file);
+      if (problem) bad.push({ id: newId(file), file, problem });
+      else good.push({ id: newId(file), file });
+    });
+    if (good.length) setFiles([...files, ...good]);
+    if (bad.length) setRejected((r) => [...r, ...bad]);
+  };
+
+  // Files can be dropped anywhere on the page while this panel is shown.
+  const filesRef = useRef(addFiles);
+  filesRef.current = addFiles;
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
+    const enter = (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth += 1;
+      setDragCount(e.dataTransfer.items?.length || 1);
+    };
+    const over = (e) => { if (hasFiles(e)) e.preventDefault(); };
+    const leave = (e) => {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragCount(0);
+    };
+    const drop = (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragCount(0);
+      filesRef.current(e.dataTransfer.files);
+    };
+    window.addEventListener('dragenter', enter);
+    window.addEventListener('dragover', over);
+    window.addEventListener('dragleave', leave);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('dragenter', enter);
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('dragleave', leave);
+      window.removeEventListener('drop', drop);
+    };
+  }, []);
+
+  const browse = () => inputRef.current?.click();
+  const removeFile = (id) => setFiles(files.filter((f) => f.id !== id));
+  const startAgain = () => { setFiles([]); setRejected([]); setTitle?.(''); setListOpen(false); };
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 6 } }),
+  );
+  const onSortEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
+    const from = files.findIndex((f) => f.id === active.id);
+    const to = files.findIndex((f) => f.id === over.id);
+    if (from !== -1 && to !== -1) setFiles(arrayMove(files, from, to));
+  };
+
+  const hasAny = files.length > 0 || rejected.length > 0;
+  const blocked = rejected.length > 0 || files.length === 0;
+  const merging = files.length > 1;
+  const converting = files.some((f) => !/\.pdf$/i.test(f.file.name));
+  // A file that can't be used keeps the list open so its reason shows.
+  const open = listOpen || rejected.length > 0;
+  const run = (action) => () => { if (!blocked && !loading) props[action]?.(); };
+  const names = [...files.map((f) => f.file.name), ...rejected.map((r) => r.file.name)];
+
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      multiple
+      accept={ALLOWED.join(',')}
+      style={{ display: 'none' }}
+      onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
+      data-testid="file-input"
+    />
+  );
+
+  const dropOverlay = dragCount > 0 && (
+    <div className="fu-overlay" role="presentation">
+      <div className="fu-overlay-frame">
+        <div className="fu-overlay-icon"><LuUpload size={38} /></div>
+        <div className="fu-overlay-title">Drop to {hasAny ? 'add' : 'start'}</div>
+        <div className="fu-overlay-sub">
+          {dragCount} {dragCount === 1 ? 'file' : 'files'}{dragCount + files.length > 1 ? " · they'll be merged into one PDF" : ''}
+        </div>
+      </div>
+    </div>
+  );
+
+  // ---- Nothing chosen yet -------------------------------------------------------------
+  if (!hasAny) {
+    return (
+      <Box className="fu" sx={{ textAlign: 'left' }}>
+        {fileInput}
+        {dropOverlay}
+        <div className="fu-intro">
+          <div className="fu-greeting">{greeting()}{props.firstName ? `, ${props.firstName}` : ''}</div>
+          <h2 className="fu-title">What are we signing today?</h2>
+        </div>
+        <div
+          className={`fu-drop${isSmallScreen ? ' is-compact' : ''}`}
+          role="button"
+          tabIndex={0}
+          onClick={browse}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); browse(); } }}
+          aria-label="Choose files to upload"
+        >
+          {/* Shown on every screen; smaller on phones (see .is-compact in FileUpload.css). */}
+          <div className="fu-art" aria-hidden="true">
+            <div className="fu-art-page fu-art-back1"><span className="fu-art-head" /><span className="fu-ln" /><span className="fu-ln" style={{ width: '80%' }} /><span className="fu-ln" /></div>
+            <div className="fu-art-page fu-art-back2"><span className="fu-art-grid" /></div>
+            <div className="fu-art-page fu-art-front">
+              <span className="fu-art-head is-brand" /><span className="fu-ln" /><span className="fu-ln" style={{ width: '85%' }} /><span className="fu-ln" /><span className="fu-ln" style={{ width: '60%' }} />
+              <svg width="46" height="16" viewBox="0 0 46 16" className="fu-art-sig"><path d="M2 12c5-9 8-9 9-3s3 6 7-2 6-7 7 0 5 5 9-1 6-2 10 2" fill="none" stroke="#2757aa" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </div>
+          </div>
+          <div className="fu-drop-title">{isSmallScreen ? 'Upload a document' : 'Drop files anywhere on this page'}</div>
+          {!isSmallScreen && <div className="fu-drop-or">or</div>}
+          <Button
+            variant="contained"
+            disableElevation
+            startIcon={<LuUpload size={isSmallScreen ? 14 : 16} />}
+            onClick={(e) => { e.stopPropagation(); browse(); }}
+            // Smaller on phones, like the illustration above it.
+            sx={{
+              ...PILL, minHeight: isSmallScreen ? 38 : 44, px: isSmallScreen ? 2.25 : 3.5, fontSize: isSmallScreen ? '13px' : '14px',
+              maxWidth: '100%', mt: 1.5, boxShadow: isSmallScreen ? '0 4px 10px rgba(39,87,170,.22)' : '0 6px 16px rgba(39,87,170,.28)',
+            }}
+          >
+            Select File/s from Device
+          </Button>
+          <div className="fu-drop-note">
+            PDF, Word, Excel, PowerPoint, CSV, images, RTF<br />Up to 20 MB each · several files become one PDF
+          </div>
+        </div>
+      </Box>
+    );
+  }
+
+  // ---- Files chosen: order, check, choose what next, continue -------------------------
+  const pct = Math.max(0, Math.min(100, Math.round(uploadProgress)));
+  const uploaded = loading && pct >= 100;
+  const serverStep = merging && converting ? 'Converting to PDF and merging'
+    : merging ? 'Merging into one PDF'
+      : converting ? 'Converting to PDF' : 'Preparing the document';
+  const steps = [
+    { label: `Uploading ${files.length} ${files.length === 1 ? 'file' : 'files'}${!uploaded && pct > 0 ? ` · ${pct}%` : ''}`, state: uploaded ? 'done' : 'now' },
+    { label: serverStep, state: uploaded ? 'now' : 'next' },
   ];
 
-  const buttonStyles = {
-    'e-custom-primary': {
-      variant: 'contained',
-      sx: { backgroundColor: '#2757aa', color: '#fff', '&:hover': { backgroundColor: '#1e4a93' } },
-    },
-    'e-custom-light': {
-      variant: 'outlined',
-      // Visible brand-blue outline so it reads as a button in the stacked list on a
-      // white card. Side padding is 1px less to absorb the 1px border, keeping its
-      // icon in line with the filled buttons above and below.
-      sx: { backgroundColor: '#fff', color: '#2757aa', border: '1px solid #2757aa', px: '19px', '&:hover': { backgroundColor: '#ecf4fc', borderColor: '#1a3a7a' } },
-    },
-    'e-custom-warning': {
-      variant: 'contained',
-      sx: { backgroundColor: '#ffda75', color: '#30343f', '&:hover': { backgroundColor: '#ffd24f' } },
-    },
+  // Only the first is filled; the others step down so the four don't crowd the panel.
+  const ACTIONS = [
+    { key: 'me', label: 'I want to sign myself now', Icon: LuPenLine, tone: 'primary', onClick: run('selfSign') },
+    { key: 'others', label: 'I want to send to others to sign', Icon: LuMail, tone: 'primary', onClick: run('mailtoSigners') },
+    { key: 'later', label: 'I want to save for later', Icon: LuArchive, tone: 'light', onClick: run('saveToMyFolder') },
+    { key: 'cancel', label: 'I want to cancel & upload again', Icon: LuX, tone: 'muted', onClick: startAgain },
+  ];
+  const toneSx = {
+    primary: { variant: 'contained', sx: {} },
+    light: { variant: 'outlined', sx: { bgcolor: '#fff', borderColor: '#d0d9e8', '&:hover': { bgcolor: '#f5f8fd', borderColor: '#2757aa' } } },
+    muted: { variant: 'outlined', sx: { bgcolor: '#fff', color: '#667085', borderColor: '#d0d5dd', '&:hover': { bgcolor: '#f2f4f7', borderColor: '#98a2b3' } } },
   };
-
-  const validateFiles = (fileList) => {
-    const validFiles = Array.from(fileList).filter(file =>
-      allowedExtensions.some(ext => file.name.toLowerCase().endsWith(ext))
-    );
-    if (!validFiles.length) {
-      alert(
-        'Only supported file types are allowed:\nPDF, Word, Excel, PowerPoint, CSV, RTF, and Images.'
-      );
-      return [];
-    }
-    return validFiles;
-  };
-
-  const handleFiles = (newFiles) => {
-    const validFiles = validateFiles(newFiles);
-    if (!validFiles.length) return;
-
-    const filesWithId = validFiles.map(f => ({
-      file: f,
-      id: `${f.name}-${Date.now()}-${Math.random()}` // stable unique id
-    }));
-
-    const updatedFiles = [...props.files, ...filesWithId];
-    props.setFiles(updatedFiles);
-
-  };
-
-  const handleDrag = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(e.type === 'dragenter' || e.type === 'dragover');
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    if (e.dataTransfer.files?.length) handleFiles(e.dataTransfer.files);
-  };
-
-  const handleChange = (e) => {
-    if (e.target.files?.length) handleFiles(e.target.files);
-  };
-
-  const deleteFile = (id) => {
-    const updatedFiles = props.files.filter(f => f.id !== id);
-    props.setFiles(updatedFiles);
-
-  };
-
-  const resetForm = () => {
-    props.setFiles([]);
-    if (props.setTitle) props.setTitle('');
-  };
-
-  const onButtonClick = () => inputRef.current && inputRef.current.click();
-
-  const handleDragEnd = (event) => {
-    const { active, over } = event;
-    if (!over) return;
-    if (active.id !== over.id) {
-      const oldIndex = props.files.findIndex(f => f.id === active.id);
-      const newIndex = props.files.findIndex(f => f.id === over.id);
-
-      if (oldIndex === -1 || newIndex === -1) return;
-
-      const newFiles = arrayMove(props.files, oldIndex, newIndex);
-      props.setFiles(newFiles);
-
-    }
-  };
-
-  const isMultipleFiles = props.files?.length > 1;
-  const isTitleRequired = isMultipleFiles && (!props.title || props.title.trim() === '');
 
   return (
-    <Box sx={{ position: 'relative' }}>
-      {/* Loading Backdrop */}
-      {props.loading && (
-        <Backdrop
-          open={true}
-          sx={{
-            position: 'absolute',
-            zIndex: 10,
-            backgroundColor: 'rgba(248, 250, 252, 0.72)',
-            backdropFilter: 'blur(2px)',
-            borderRadius: '12px',
-            alignItems: 'flex-start',
-            pt: { xs: 6, sm: 10 },
-          }}
-        >
-          <Box
-            role="status"
-            aria-live="polite"
-            sx={{
-              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.25,
-              bgcolor: '#fff', borderRadius: 3, px: 4, py: 3, mx: 2, maxWidth: 320, textAlign: 'center',
-              boxShadow: '0 8px 24px rgba(16, 24, 40, 0.12)', border: '1px solid #e5e7eb',
-            }}
-          >
-            <CircularProgress size={34} thickness={4.5} sx={{ color: '#2757aa', mb: 0.5 }} />
-            <Typography sx={{ color: '#111827', fontSize: '14px', fontWeight: 600, lineHeight: 1.35 }}>
-              {props.loadingMessage || 'Processing your files…'}
-            </Typography>
-            {props.files?.length > 0 && (
-              <Typography noWrap title={props.files.length === 1 ? props.files[0].file.name : undefined} sx={{ color: '#2757aa', fontSize: '12.5px', maxWidth: 260 }}>
-                {props.files.length === 1 ? props.files[0].file.name : `${props.files.length} files`}
-              </Typography>
-            )}
-            <Typography sx={{ color: '#6b7280', fontSize: '12px', lineHeight: 1.4 }}>
-              This can take a moment for large or multiple files.
-            </Typography>
-          </Box>
-        </Backdrop>
-      )}
+    <Box className="fu is-files" sx={{ textAlign: 'left' }}>
+      {fileInput}
+      {!loading && dropOverlay}
 
-      <input
-        ref={inputRef}
-        type="file"
-        multiple
-        accept={allowedExtensions.join(',')}
-        style={{ display: 'none' }}
-        onChange={handleChange}
-      />
+      <div className="fu-head">
+        <div>
+          <div className="fu-eyebrow">{loading ? 'Preparing' : blocked ? 'Check your files' : 'Ready'}</div>
+          <h2 className="fu-title">
+            {loading ? (props.loadingMessage || 'Getting your document ready…')
+              : files.length > 1 ? `${files.length} files → one PDF`
+                : files.length === 1 ? '1 file ready' : 'No files to use'}
+          </h2>
+        </div>
+        {!loading && (
+          <Button size="small" variant="outlined" startIcon={<LuPlus size={14} />} onClick={browse}
+            sx={{ ...PILL, ml: 'auto', minHeight: 32, px: 1.5, fontSize: '12.5px', bgcolor: '#fff', whiteSpace: 'nowrap' }}>
+            Add files
+          </Button>
+        )}
+      </div>
 
-      {!props.files?.length ? (
-        <form id="form-file-upload" onDragEnter={handleDrag} onSubmit={(e) => e.preventDefault()} style={isSmallScreen ? { height: "auto" } : undefined}>
-          <label
-            className={dragActive ? "drag-active" : ""}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              padding: isSmallScreen ? "16px 14px" : "24px 20px",
-              textAlign: "center",
-              border: "2px dashed #d0d0d0",
-              borderRadius: "12px",
-              cursor: "pointer",
-              backgroundColor: dragActive ? "#f8f9fa" : "#ecf4fc",
-              transition: "background-color 0.2s ease",
-              minHeight: isSmallScreen ? 0 : "calc(100vh - 200px)",
-              boxSizing: "border-box",
-              overflowY: "auto",
-              margin: "0",
-            }}
-            onClick={onButtonClick}
-          >
-            {isSmallScreen ? (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: '100%' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <FaUpload style={{ fontSize: 20, color: '#2757aa' }} />
-                  <span style={{ fontSize: 13.5, color: '#333', fontWeight: 600 }}>Upload a document</span>
-                </div>
-                <Button
-                  variant="contained"
-                  disableElevation
-                  startIcon={<FaPlusSquare size={16} />}
-                  onClick={(e) => { e.stopPropagation(); onButtonClick(); }}
-                  sx={{ ...PILL, minHeight: 44, px: 3, width: '100%', maxWidth: 320, fontSize: '13.5px' }}
-                >
-                  Select files from device
-                </Button>
-                <span style={{ fontSize: 12, color: '#666', lineHeight: 1.5 }}>
-                  or drag and drop · PDF, Word, Excel, PowerPoint, CSV, Image, RTF · up to 20MB
-                </span>
-              </div>
-            ) : (
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "2vh",           // gap scales with screen height
-                  marginTop: "auto",
-                  marginBottom: "auto",
-                  maxWidth: "100%",
-                }}
-              >
-                <FaUpload style={{ fontSize: "36px", color: "#2757aa" }} />
-
-                <p style={{ fontSize: "14px", color: "#333", fontWeight: 600, marginBottom: "30px" }}>
-                  Upload supported file types
-                </p>
-
-                <p style={{ fontSize: "13px", color: "#555", margin: 0 }}>
-                  PDF, Word, Excel, PowerPoint, CSV, Image, RTF
-                </p>
-
-                <Button
-                  variant="contained"
-                  startIcon={<FaPlusSquare size={16} />}
-                  onClick={(e) => {
-                    e.stopPropagation(); // ← prevent bubbling to the label
-                    onButtonClick();
-                  }}
-                  sx={{
-                    ...PILL,
-                  }}
-                >
-                  <span>Select files from device</span>
-                </Button>
-
-                <p style={{ fontSize: "13px", color: "#777", marginTop: "2vh" }}>
-                  or drag and drop files here
-                </p>
-                <p className="mt-3" style={{ fontSize: 13, color: '#495057' }}>Max File Size Requirement: 20MB</p>
-              </div>
-            )}
-          </label>
-
-          {dragActive && (
-            <div
-              onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}
-              style={{ position: 'absolute', width: '100%', height: '100%', top: 0, left: 0 }}
-            />
-          )}
-        </form>
-      ) : (
-        <div className="p-2 bg-white rounded" style={{ border: '1px solid #e0e0e0' }}>
-          <h6 className='my-2' style={{ color: '#495057', fontSize: '13px', margin: '4px 0' }}>How would you like to proceed?</h6>
-
-          {/* Title Input for Multiple Files */}
-          {isMultipleFiles && (
-            <Box sx={{ mb: 1.5 }}>
-              <TextField
-                fullWidth
-                size="small"
-                label="Final Merged File Name"
-                placeholder="Enter a name for the final merged document"
-
-                value={props.title || ''}
-                onChange={(e) => props.setTitle && props.setTitle(e.target.value)}
-                // // required
-                // error={isTitleRequired}
-                // helperText={isTitleRequired ? 'Title is required for multiple files' : 'Required when merging multiple files'}
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    fontSize: '13px',
-                    backgroundColor: '#fff',
-                  },
-                  '& .MuiInputLabel-root': {
-                    fontSize: '13px',
-                  },
-                  '& .MuiFormHelperText-root': {
-                    fontSize: '11px',
-                  }
-                }}
-              />
-            </Box>
-          )}
-
-          <Accordion
-            expanded={expanded}
-            onChange={() => setExpanded(!expanded)}
-            sx={{ mt: 0.5, mb: 1, backgroundColor: '#fff', borderRadius: '6px !important', border: '1px solid #e0e0e0', boxShadow: 'none' }}
-          >
-            <AccordionSummary
-              expandIcon={<FaChevronDown style={{ color: '#495057', fontSize: 13 }} />}
-              sx={{
-                minHeight: 32,
-                py: 0.5,
-                '&.Mui-expanded': { minHeight: 32 },
-                '& .MuiAccordionSummary-content': {
-                  margin: 0,
-                  minHeight: 32,
-                  '&.Mui-expanded': { margin: 0, minHeight: 32 },
-                  alignItems: 'center',
-                  gap: 4
-                },
-              }}
-            >
-              <Box
-                onClick={(e) => { e.stopPropagation(); onButtonClick(); }}
-                sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', color: '#2757aa' }}
-              >
-                <FaPlusSquare size={25} style={{ color: '#2757aa' }} />
-              </Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 500, color: '#495057', fontSize: 12 }}>
-                <span style={{ color: '#2757aa' }}>Uploaded Files</span> ({props.files?.length})
-                {props.files?.length > 1 && (
-                  <Typography component="span" sx={{ fontWeight: 400, fontSize: 10, color: '#888', ml: 1 }}>
-                    (Merged in order)
-                  </Typography>
-                )}
-              </Typography>
-            </AccordionSummary>
-
-            <AccordionDetails sx={{ p: 0.5, backgroundColor: '#fff', maxHeight: 140, overflowY: 'auto' }}>
-              <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                <SortableContext items={props.files.map(f => f.id)} strategy={verticalListSortingStrategy}>
-                  {props.files.map((file, index) => (
-                    <SortableFile key={file.id} fileObj={file} index={index} deleteFile={deleteFile} onPreview={() => openPreview(index)} />
+      {/* Collapsible file list: one line when closed; open, it takes only the room left */}
+      <div className={`fu-card${open ? ' is-open' : ''}`}>
+        <button type="button" className="fu-sum" onClick={() => setListOpen(!open)} aria-expanded={open} aria-controls="fu-list">
+          <span className="fu-sum-text">
+            <b>Uploaded files <span>({names.length})</span></b>
+            <small title={names.join(', ')}>{names.join(', ')}</small>
+          </span>
+          <span className="fu-sum-toggle">{open ? 'Hide' : 'Show'}</span>
+          <LuChevronDown size={16} className="fu-sum-chev" />
+        </button>
+        {open && (
+          <>
+            <div className="fu-rows" id="fu-list">
+              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onSortEnd}>
+                <SortableContext items={files.map((f) => f.id)} strategy={verticalListSortingStrategy}>
+                  {files.map((f, i) => (
+                    <SortableRow key={f.id} fileObj={f} number={i + 1} busy={loading}
+                      onPreview={() => { setPreviewIndex(i); setPreviewOpen(true); }}
+                      onRemove={() => removeFile(f.id)} />
                   ))}
                 </SortableContext>
               </DndContext>
-            </AccordionDetails>
-          </Accordion>
-
-
-          <UploadPreviewDialog
-            open={previewOpen}
-            onClose={() => setPreviewOpen(false)}
-            files={props.files}
-            initialIndex={previewIndex}
-          />
-
-          {/* Actions */}
-          <div className="text-center  mx-2 ">
-            <Box className="text-center bg-white py-1 px-2" sx={{ borderRadius: '6px' }}>
-              {loadingmini ? <LoadingMini /> : (
-                <div className="my-2 d-flex flex-column align-items-center" style={{ gap: 10 }}>
-                  {[
-                    { label: 'I want to sign myself now', icon: 'fa-pen-nib', css: 'e-custom-primary', onClick: props.selfSign },
-                    { label: 'I want to send to others to sign', icon: 'fa-envelope', css: 'e-custom-primary', onClick: props.mailtoSigners },
-                    { label: 'I want to save for later', icon: 'fa-archive', css: 'e-custom-light', onClick: props.saveToMyFolder },
-                    { label: 'I want to cancel & upload again', icon: 'fa-times', css: 'e-custom-warning', onClick: resetForm },
-                  ].map((btn, idx) => {
-                    const cfg = buttonStyles[btn.css] || { variant: 'outlined', sx: {} };
-                    // const isDisabled = isTitleRequired && btn.onClick !== resetForm && btn.onClick !== undefined;
-                    const isDisabled = false
-                    const Icon = { 'fa-eye': FaEye, 'fa-pen-nib': FaPenNib, 'fa-envelope': FaEnvelope, 'fa-archive': FaArchive, 'fa-times': FaTimes }[btn.icon]
-                    const iconColor = btn.css === 'e-custom-primary' ? '#fff' : btn.css === 'e-custom-warning' ? '#555' : '#2757aa'
-                    return (
-                      <Button
-                        key={idx}
-                        variant={btn.css === 'e-custom-light' ? 'contained' : cfg.variant}
-                        onClick={btn.onClick}
-                        disabled={isDisabled}
-                        startIcon={<Icon color={iconColor} />}
-                        sx={{
-                          ...PILL,
-                          // One column, same width for all; icons and labels start at the
-                          // same left edge so the four options line up.
-                          width: '100%',
-                          maxWidth: 280,
-                          minHeight: 40,
-                          px: 2.5,
-                          whiteSpace: 'normal',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'flex-start',
-                          textAlign: 'left',
-                          ...cfg.sx,
-                          opacity: isDisabled ? 0.5 : 1,
-                        }}
-                      >
-                        <span style={{ whiteSpace: 'normal', lineHeight: 1.2 }}>{btn.label}</span>
-                      </Button>
-                    );
-                  })}
+              {rejected.map((r) => (
+                <div className="fu-row is-bad" key={r.id}>
+                  <span className="fu-handle" style={{ visibility: 'hidden' }}><LuGripVertical size={16} /></span>
+                  <div className="fu-row-text">
+                    <div className="fu-row-name" title={r.file.name}>{r.file.name}</div>
+                    <div className="fu-row-meta">{r.problem}</div>
+                  </div>
+                  <Tooltip title="Remove">
+                    <IconButton size="small" onClick={() => setRejected((x) => x.filter((y) => y.id !== r.id))} aria-label={`Remove ${r.file.name}`} sx={{ color: '#98a2b3' }}><LuX size={16} /></IconButton>
+                  </Tooltip>
                 </div>
-              )}
-            </Box>
-          </div>
+              ))}
+            </div>
+            {merging && !loading && <div className="fu-hint">Drag to change the order they're merged in</div>}
+          </>
+        )}
+      </div>
+
+      {rejected.length > 0 && (
+        <div className="fu-alert" role="alert">
+          <span><b>{rejected.length === 1 ? "1 file can't be used." : `${rejected.length} files can't be used.`}</b> Remove {rejected.length === 1 ? 'it' : 'them'} to carry on.</span>
+          <button type="button" onClick={() => setRejected([])}>{rejected.length === 1 ? 'Remove it' : rejected.length === 2 ? 'Remove both' : 'Remove all'}</button>
         </div>
       )}
 
+      {merging && !loading && (
+        <label className="fu-name">
+          <span className="fu-name-label">Name</span>
+          <input
+            value={title || ''}
+            onChange={(e) => setTitle?.(e.target.value)}
+            placeholder="Name of the merged document"
+            aria-label="Name of the merged document"
+          />
+          <span className="fu-name-ext">.pdf</span>
+        </label>
+      )}
 
+      {loading ? (
+        <div className="fu-steps" role="status" aria-live="polite">
+          {steps.map((st) => (
+            <div key={st.label} className={`fu-step is-${st.state}`}>
+              <span className="fu-step-dot">{st.state === 'done' ? <LuCheck size={12} strokeWidth={3} /> : null}</span>
+              <span>{st.label}</span>
+            </div>
+          ))}
+          <div className="fu-bar" aria-hidden="true"><span style={{ width: `${uploaded ? 100 : Math.max(pct, 6)}%` }} className={uploaded ? 'is-indeterminate' : ''} /></div>
+          <div className="fu-steps-note">This can take a moment for large or several files.</div>
+        </div>
+      ) : (
+        <div className="fu-actions">
+          {ACTIONS.map(({ key, label, Icon, tone, onClick }) => (
+            <Button key={key} variant={toneSx[tone].variant} disableElevation onClick={onClick}
+              disabled={key !== 'cancel' && blocked} startIcon={<Icon size={15} />}
+              sx={{ ...PILL, width: '100%', minHeight: 36, height: 36, px: 2, justifyContent: 'flex-start', fontSize: '13px', fontWeight: 500, boxShadow: 'none', '& .MuiButton-startIcon': { mr: 1 }, ...toneSx[tone].sx }}>
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
+
+      <UploadPreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} files={files} initialIndex={previewIndex} />
     </Box>
   );
 }

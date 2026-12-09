@@ -15,16 +15,16 @@ Keep this file current: add, change or remove an entry in the same change that a
 | Forgot password | Email link, timed resend, then set a new password | `pages/auth/PasswordResetRequest.jsx`, `PasswordResetConfirm.jsx` |
 | Register an organisation | Waits for Alignsys approval | `pages/auth/NewCompany.jsx` |
 | Register an individual account | Waits for Alignsys approval | `pages/auth/NewIndividual.jsx` |
-| Edit my profile, reset password | From the account menu on every dashboard | `hooks/useProfileEditor.jsx`, `dialogs/ProfileDialog.jsx` |
+| Edit my profile, reset password | From the account menu on every dashboard. The profile dialog closes only with its ✕, Cancel, Save changes or Escape, not a click outside | `hooks/useProfileEditor.jsx`, `dialogs/ProfileDialog.jsx` |
 | Page not found | Any unknown address | `pages/NotFound.jsx` |
 
 ## Uploading a document
 
 | Feature | Notes | Where |
 |---|---|---|
-| Upload one or more files | Drag and drop or choose from the device; reorder; files are merged into one PDF with a name you choose | `components/dashboard/FileUpload.jsx` |
+| Upload one or more files | Drop files anywhere on the dashboard or **Select File/s from Device**; a collapsible **Uploaded files** list (one line when closed; open, its rows are numbered in merge order: drag to reorder, preview, remove), **Add files**; several files are merged into one PDF with a name you choose; a greeting ("Good morning/afternoon/evening, <first name>", by the hour in the user's display time zone) and "What are we signing today?" above the drop area; on phones the illustration and button are shown smaller; unsupported or over-20 MB files are listed with the reason and never uploaded; real upload progress, then the conversion and merge step | `components/dashboard/FileUpload.jsx` |
 | Preview before upload | PDF, images, CSV, text; Office files through Office Online when `VITE_PUBLIC_FILE_URL` is set | `dialogs/UploadPreviewDialog.jsx` |
-| Choose what happens next | Sign myself now, send to others to sign, save for later, or cancel | `components/dashboard/FileUpload.jsx` |
+| Choose what happens next | Four buttons: **I want to sign myself now**, **I want to send to others to sign**, **I want to save for later**, **I want to cancel & upload again**. The panel never runs past the bottom of the screen: the open file list scrolls so the buttons stay in view | `components/dashboard/FileUpload.jsx` |
 
 ## Signing your own documents
 
@@ -36,6 +36,7 @@ Keep this file current: add, change or remove an entry in the same change that a
 | Email and date on the signature | Optional, set per signature | `dialogs/SignatureDialog.jsx` |
 | Every page | Confirm to copy to every page, or Abort to remove it | `dialogs/MultipageInfoDialog.jsx` |
 | Text annotations | **Add Text** split button (arrow: Quick insert); a preview follows the pointer and the text starts where you click; type straight away (an empty box is removed); the box grows to the right as you type, wraps at the page's right edge, and Enter starts a new line; a bar on the selected text sets size (S/M/L), colour, bold, delete; Quick insert adds today's date, name, initials or an X; a second click or tap edits. Size and bold are sent to the annotation service | `components/viewer/PDFViewerSigning.jsx`, `viewer/TextTools.jsx` |
+| On a phone | Every signing action stays visible (Sign, Customize signature, Place again, Stamp, Decline, Back Home), as narrower buttons that wrap onto a few rows; the page tools drop the zoom slider. Desktop is unchanged | `viewer/PDFViewerSigningLoader.jsx`, `styles/SigningLayout.css` |
 | Delete a placed item | Bin icon or Delete key; confirmation shows what and where (page and position) | `dialogs/DeleteAnnotationDialog.jsx` |
 | Void a document | With a reason | `dialogs/ConfirmVoidDialog.jsx` |
 
@@ -56,7 +57,8 @@ Keep this file current: add, change or remove an entry in the same change that a
 
 | Feature | Notes | Where |
 |---|---|---|
-| Inbox, Outbox, Completed, Voided, Saved for later, Trashed | Search, date filters, actions per document | `components/dashboard/` |
+| Inbox, Outbox, Completed, Voided, Saved for later, Trashed | Search, date filters, actions per document; 100 rows per page by default (every table in the app, admin ones included) | `components/dashboard/` |
+| Tables on a phone | The tables fill the screen below the header (scroll past the upload box to reach them); search, **Filters** and **Export** on one row; **Rows per page** stays in the footer | `pages/dashboards/Dashboard.jsx`, `styles/DataTable.css` |
 | Document details | Signers and status, activity, comments, preview, download | `dialogs/DocumentDetailsDialog.jsx` |
 | Signed document preview | Signed document and summary report | `dialogs/SignedDocumentPreviewDialog.jsx` |
 | Expiry | Days left before a document expires | `common/DocExpiryDate.jsx` |
@@ -67,6 +69,7 @@ Keep this file current: add, change or remove an entry in the same change that a
 
 | Feature | Notes | Where |
 |---|---|---|
+| On a phone | Admin and super admin tabs are one row you swipe sideways (the selected tab scrolls into view); tables scroll sideways inside their card and hide the column ⋮ menus | `hooks/useSelectedTabInView.js`, `styles/AdminDashboard.css`, `styles/DataTable.css` |
 | Users | Add, import (CSV), edit, roles, licences | `admin/Users.jsx`, `admin/ImportUsersDialog.jsx`, `dialogs/NewUserDialog.jsx` |
 | Organisation documents and their logs | Admin can manage signers | `admin/DocumentLogs.jsx`, `dialogs/AdminDocDetailsDialog.jsx` |
 | Workflows | Organisation signing orders: list, rename, add, remove and reorder signers, edit a signer's SMS OTP and phone, create, delete | `pages/dashboards/AdminDashboard.jsx` (`AddSignerForm`, `SignersList`), `common/SignerEditor.jsx`, styles in `styles/AdminDashboard.css` |
