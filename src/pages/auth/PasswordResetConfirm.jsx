@@ -46,7 +46,7 @@ const PasswordResetConfirm = () => {
 
   if (state === 'done') {
     return (
-      <AuthLayout>
+      <AuthLayout tone="blue">
         <section className="auth-card center" aria-live="polite">
           <Badge tone="green">{Icons.check(28)}</Badge>
           {welcome
@@ -60,7 +60,7 @@ const PasswordResetConfirm = () => {
 
   if (state === 'expired') {
     return (
-      <AuthLayout>
+      <AuthLayout tone="blue">
         <section className="auth-card" aria-live="polite">
           <Badge tone="amber">{Icons.clock()}</Badge>
           <Heading title="This link has expired">
@@ -76,7 +76,7 @@ const PasswordResetConfirm = () => {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout tone="blue">
       <form className="auth-card" onSubmit={submit} noValidate>
         <Heading title={welcome ? 'Set your password' : 'Set a new password'}>
           {welcome

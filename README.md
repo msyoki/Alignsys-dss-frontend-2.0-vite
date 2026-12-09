@@ -97,6 +97,8 @@ The backend addresses are read in [`src/config/env.js`](src/config/env.js), and 
 | `slide-dialogs.mjs` | Dialogs that use the shared slide-up animation open and close |
 | `admin-settings.mjs` | Admin Workflows (pick, signers, Create tab) and Email (SMTP) panels, the SMTP confirm dialog |
 | `upload.mjs` | Upload panel: choose files, unusable file listed and not uploaded (list opens, only cancel works), whole-page drop, collapsible list and merge order, name, the four buttons, upload progress, 10 files on a short screen keep the buttons in view, cancel & upload again |
+| `not-found.mjs` | 404 page: the address, Go to sign in / Go to dashboard, Go back; a used signing link shows the document; fits a 360px phone |
+| `password-reset.mjs` | Password reset in the blue look: request, Check your email, set a new password, Password updated, expired link; fits a 360px phone; Sign in unchanged |
 | `profile-dialog.mjs` | Profile dialog: opens from the account menu, a click outside keeps it open, Cancel and the ✕ close it |
 | `mobile-tables.mjs` | Dashboard on phones (360px and 390px): upload illustration and button at phone size; tables fill the screen below the header, at least 5 rows in view, search and buttons on one row, Rows per page shown |
 | `mobile.mjs` | Phone layouts at 390px: signing page fits the screen, Sign / Stamp / More bar and its menu, zoom slider hidden; admin tabs one row, selected tab in view |

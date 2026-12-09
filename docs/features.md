@@ -12,11 +12,11 @@ Keep this file current: add, change or remove an entry in the same change that a
 |---|---|---|
 | Sign in with email and password | Tokens kept for the browser tab; refreshed before they expire | `pages/auth/Login.jsx`, `context/AuthContext.jsx` |
 | Forced password change | Accounts flagged by an admin go to Change password after sign-in | `pages/auth/ChangePassword.jsx` |
-| Forgot password | Email link, timed resend, then set a new password | `pages/auth/PasswordResetRequest.jsx`, `PasswordResetConfirm.jsx` |
+| Forgot password | Email link, timed resend, then set a new password. Shown in the blue look of Signed Successfully and Page not found (`AuthLayout tone="blue"`), with "DSS" under each title so people know which system the password is for; Sign in keeps its own look | `pages/auth/PasswordResetRequest.jsx`, `PasswordResetConfirm.jsx` |
 | Register an organisation | Waits for Alignsys approval | `pages/auth/NewCompany.jsx` |
 | Register an individual account | Waits for Alignsys approval | `pages/auth/NewIndividual.jsx` |
 | Edit my profile, reset password | From the account menu on every dashboard. The profile dialog closes only with its ✕, Cancel, Save changes or Escape, not a click outside | `hooks/useProfileEditor.jsx`, `dialogs/ProfileDialog.jsx` |
-| Page not found | Any unknown address | `pages/NotFound.jsx` |
+| Page not found | Any unknown address, and `/404`. Same look as Signed Successfully (blue page, frosted card): the address, a tip, **Go to dashboard** (signed in) or **Go to sign in**, and **Go back**. A used signing link lands here with the document's name and "Signing already complete." | `pages/NotFound.jsx` |
 
 ## Uploading a document
 

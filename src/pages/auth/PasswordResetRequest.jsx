@@ -51,7 +51,7 @@ const PasswordResetRequest = () => {
 
   if (sent) {
     return (
-      <AuthLayout>
+      <AuthLayout tone="blue">
         <section className="auth-card" aria-live="polite">
           <Badge tone="green">{Icons.mail()}</Badge>
           <Heading title="Check your email">
@@ -75,8 +75,9 @@ const PasswordResetRequest = () => {
   }
 
   return (
-    <AuthLayout below="No longer have access to this email? Ask your organisation's administrator.">
+    <AuthLayout tone="blue" below="No longer have access to this email? Ask your organisation's administrator.">
       <form className="auth-card" onSubmit={send} noValidate>
+        <Badge tone="blue">{Icons.key(28)}</Badge>
         <Heading title="Reset password">
           Enter the email you sign in with. We&apos;ll send you a link to choose a new password.
         </Heading>

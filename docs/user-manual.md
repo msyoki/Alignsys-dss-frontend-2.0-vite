@@ -20,7 +20,7 @@ How to sign documents, send them to others and track them with Alignsys Digital 
 1. Open DSS and enter your email and password, then select **Sign in**.
 2. If your administrator asked you to change your password, you'll go straight to **Change password**. Choose a new one to continue.
 
-**Forgot your password?** On the sign-in page, select **Forgot password?**, enter your email and follow the link in the email you receive. The link lets you set a new password.
+**Forgot your password?** On the sign-in page, select **Forgot password?**, enter your email and follow the link in the email you receive. The link lets you set a new password. These pages have a blue background, like the page you see after signing.
 
 **New to DSS?** On the sign-in page, register an **Organization** or an **Individual** account. Alignsys approves new accounts; you'll get an email when yours is ready.
 
@@ -86,6 +86,8 @@ You can also start this from M-Files or Alignsys EDMS with **Send for signing**,
 2. If the sender asked for it, confirm your password or enter the SMS code sent to your phone.
 3. Your signature boxes are highlighted. Place your signature in each one, then complete signing.
 4. To refuse, select **Decline** and give a reason.
+
+If you open a link that has already been used, you'll see **Page not found** with the document's name and "Signing already complete." The same page appears for any address that doesn't exist: select **Go to dashboard** (or **Go to sign in**) or **Go back**.
 
 Signed documents carry a QR code. Scanning it opens the document's verification page in DSS, so anyone can check it.
 
