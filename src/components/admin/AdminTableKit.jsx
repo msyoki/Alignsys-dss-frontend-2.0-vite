@@ -124,6 +124,6 @@ export const ADMIN_GRID_PROPS = {
   density: 'compact', // original row heights
   disableRowSelectionOnClick: true,
   pageSizeOptions: [10, 15, 25, 50, 100],
-  initialState: { pagination: { paginationModel: { pageSize: 15 } } },
+  initialState: { pagination: { paginationModel: { pageSize: 100 } } },
 };
 

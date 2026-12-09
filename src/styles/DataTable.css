@@ -197,15 +197,61 @@
   background: transparent;
 }
 
-/* Phones: let the search take the full row and keep buttons compact. */
-@media (max-width: 575.98px) {
+/* Phones and touch screens: the column-menu ⋮ shows all the time (there is no hover),
+   which cut the headings short ("FI…"). Hide it there; tapping a heading still sorts. */
+@media (max-width: 767.98px) and (hover: none) {
+  .app-table .MuiDataGrid-columnHeader .MuiDataGrid-menuIcon { display: none; }
+}
+
+/* Phones: more room for rows. Search, Filters and Export share one row, and the
+   footer keeps "Rows per page" (the grid hides it below 600px by default). */
+@media (max-width: 767.98px) {
   .app-table .MuiDataGrid-toolbarContainer {
     padding: 8px;
+    gap: 6px;
+    flex-wrap: nowrap;
   }
 
   .app-table .MuiDataGrid-toolbarContainer > .MuiTextField-root {
-    flex-basis: 100%;
+    flex: 1 1 0;
+    min-width: 0;
     max-width: none;
+  }
+
+  .app-table .MuiDataGrid-toolbarContainer > .MuiButton-root {
+    flex: none;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .app-table .MuiTablePagination-toolbar {
+    min-height: 44px;
+    padding-left: 8px;
+    padding-right: 4px;
+    gap: 2px;
+  }
+
+  .app-table .MuiTablePagination-spacer { display: none; }
+
+  .app-table .MuiTablePagination-toolbar .MuiTablePagination-selectLabel,
+  .app-table .MuiTablePagination-toolbar .MuiTablePagination-input {
+    display: inline-flex;
+  }
+
+  .app-table .MuiTablePagination-toolbar .MuiTablePagination-selectLabel { margin: 0 0 0 auto; }
+
+  .app-table .MuiTablePagination-toolbar .MuiTablePagination-input {
+    margin-left: 4px;
+    margin-right: 10px;
+  }
+
+  .app-table .MuiTablePagination-toolbar .MuiTablePagination-displayedRows { margin: 0 2px 0 0; }
+
+  .app-table .MuiTablePagination-actions { margin-left: 0 !important; }
+
+  .tab-table-fill > .card-footer {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
   }
 }
 

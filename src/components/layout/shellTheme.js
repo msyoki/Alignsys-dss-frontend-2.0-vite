@@ -31,7 +31,12 @@ export const NEUTRAL_COLORS = {
 };
 
 export const SIDEBAR_WIDTH = 210;
-/** Shared by the header and the sidebar's logo section so their bottom edges line up. */
-export const HEADER_HEIGHT = 64;
+/**
+ * Shared by the header and the sidebar's logo section so their bottom edges line up.
+ * Same as Alignsys EDMS: 58px, and 54px on phones under 600px. Page heights that subtract the
+ * header use the --header-height CSS variable (styles/index.css), which follows the same sizes.
+ */
+export const HEADER_HEIGHT = 58;
+export const HEADER_HEIGHT_PHONE = 54;
 /** Below this width the sidebar slides over the page instead of sitting beside it. */
 export const COMPACT_QUERY = '(max-width: 991.98px)';

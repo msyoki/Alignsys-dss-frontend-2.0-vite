@@ -66,7 +66,15 @@ function a11yProps(index) {
 function Dashboard() {
     // --- State ---
     const [value, setValue] = useState(0)
-    const [sidebarOpen, setSidebarOpen] = useState(false)
+    // Starts closed and is remembered for the browser tab, as in EDMS.
+    const [sidebarOpen, setSidebarOpenState] = useState(() => sessionStorage.getItem('ss_sidebarOpen') === 'true')
+    const setSidebarOpen = useCallback((value) => {
+        setSidebarOpenState((prev) => {
+            const next = typeof value === 'function' ? value(prev) : value
+            sessionStorage.setItem('ss_sidebarOpen', String(next))
+            return next
+        })
+    }, [])
     const [activeLink, setActiveLink] = useState('inbox')
     const [opendialogaddsigners, setOpenDialogAddSigners] = useState(false)
     const [signeruid, setSignerUid] = useState('')
@@ -83,6 +91,9 @@ function Dashboard() {
     const [loadingmini, setLoadingMini] = useState(false)
     // What the upload-step loader says (depends on the action the user picked).
     const [loadingMsg, setLoadingMsg] = useState('')
+    // Upload progress of the current request (0–100), shown in the upload panel.
+    const [uploadPct, setUploadPct] = useState(0)
+    const trackUpload = { onUploadProgress: (e) => { if (e.total) setUploadPct(Math.round((e.loaded * 100) / e.total)) } }
     const [openalert, setOpenAlert] = useState(false)
     const [alertseverity, setAlertSeverity] = useState('info')
     const [alertmsg, setAlertMsg] = useState('')
@@ -397,6 +408,7 @@ function Dashboard() {
 
     const selfSign = async () => {
         setLoadingMsg('Preparing your document for signing…');
+        setUploadPct(0);
         setLoadingMini(true);
 
         try {
@@ -432,6 +444,7 @@ function Dashboard() {
 
             const url = `${constants.devApiBaseUrl}/api/upload/multi-file/`;
             const uploadResponse = await axios.post(url, formData, {
+                ...trackUpload,
                 headers: {
                     Authorization: `Bearer ${authTokens.access}`,
                     "Content-Type": "multipart/form-data",
@@ -467,6 +480,7 @@ function Dashboard() {
 
     const mailtoSigners = async () => {
         setLoadingMsg('Preparing your document for signers…');
+        setUploadPct(0);
         setLoadingMini(true);
         getWorkflows();
 
@@ -519,6 +533,7 @@ function Dashboard() {
             // );
 
             const uploadResponse = await axios.post(url, formData, {
+                ...trackUpload,
                 headers: {
                     Authorization: `Bearer ${authTokens.access}`,
                     "Content-Type": "multipart/form-data",
@@ -551,6 +566,7 @@ function Dashboard() {
 
     const saveToMyFolder = async () => {
         setLoadingMsg('Saving your document…');
+        setUploadPct(0);
         setLoadingMini(true);
         const uploadTitle = "Batched Upload";
 
@@ -577,6 +593,7 @@ function Dashboard() {
 
             // Upload to backend
             const uploadResponse = await axios.post(url, formData, {
+                ...trackUpload,
                 headers: {
                     Authorization: `Bearer ${authTokens.access}`,
                     "Content-Type": "multipart/form-data",
@@ -779,18 +796,18 @@ function Dashboard() {
                                     { key: 'sadmin', label: 'Super Admin Dashboard', icon: <FaUserShield size={14} />, onClick: () => navigate('/super/admin/dashboard') },
                                 ] : []),
                             ]}
-                            headerExtra={
+                            headerExtra={companylogo ? (
                                 <BrandLogo
                                     src={companylogo}
                                     fallback={logo2}
                                     alt="Organization logo"
-                                    style={{ height: 40, maxWidth: 140, padding: 4, objectFit: 'contain' }}
+                                    style={{ maxWidth: 140, objectFit: 'contain' }}
                                 />
-                            }
+                            ) : null}
                         >
                             <div id="container" ref={containerRef} style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', backgroundColor: '#fff', minHeight: '100%' }}>
                                 {/* Object List */}
-                                <div id="col1" ref={col1Ref} style={{ width: isMobile ? '100%' : '35%', backgroundColor: '#fff', minWidth: '25%', minHeight: isMobile ? 'auto' : 'calc(100dvh - 64px)', display: 'flex', flexDirection: 'column' }}>
+                                <div id="col1" ref={col1Ref} style={{ width: isMobile ? '100%' : '35%', backgroundColor: '#fff', minWidth: '25%', minHeight: isMobile ? 'auto' : 'calc(100dvh - var(--header-height))', display: 'flex', flexDirection: 'column' }}>
                                     <div className='container p-3' style={{ flex: 1, backgroundColor: '#f8f9fa' }}>
                                         {activeForm === 'file-upload' && (
                                             <div className="text-center p-2  mx-2">
@@ -803,6 +820,8 @@ function Dashboard() {
                                                     files={files}
                                                     loading={loadingmini}
                                                     loadingMessage={loadingMsg}
+                                                    uploadProgress={uploadPct}
+                                                    firstName={user.first_name}
                                                     onFileSelected={() => setActiveForm('sign-type')}
                                                     selfSign={selfSign}
                                                     mailtoSigners={mailtoSigners}
@@ -825,7 +844,7 @@ function Dashboard() {
                                     }}></div>
                                 )}
                                 {/* Object View List */}
-                                <div id="col2" ref={col2Ref} style={{ width: isMobile ? '100%' : '65%', backgroundColor: '#fff', minWidth: '35%', display: 'flex', flexDirection: 'column', height: isMobile ? '85dvh' : 'calc(100dvh - 64px)' }}>
+                                <div id="col2" ref={col2Ref} style={{ width: isMobile ? '100%' : '65%', backgroundColor: '#fff', minWidth: '35%', display: 'flex', flexDirection: 'column', height: 'calc(100dvh - var(--header-height))' }}>
                                     {/* Tab bar keeps its height; the active tab fills the rest so its table
                                         fits the screen and the logo under it stays in view. */}
                                     <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>

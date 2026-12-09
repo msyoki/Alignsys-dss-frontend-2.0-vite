@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import SignatureDialog, { isDefaultItem } from "../dialogs/SignatureDialog";
-import { Tooltip } from '@mui/material';
+import { CircularProgress, Tooltip } from '@mui/material';
 import Button from '@mui/material/Button';
 import { FaSignature, FaStamp, FaPenNib, FaBan, FaTimes, FaSlidersH } from 'react-icons/fa';
 import { LuImages, LuMousePointerClick, LuReplace, LuX } from "react-icons/lu";
@@ -106,7 +106,8 @@ function PDFViewerSigningLoader(props) {
                         id: `${annotation.id}`,
                         type: annotation.type,
                         text: {
-                            value: annotation.content,
+                            // the text as shown on screen, with its line breaks
+                            value: annotation.printText ?? annotation.content,
                             format: "plain"
                         },
                         pageIndex: annotation.pageNumber - 1,
@@ -114,7 +115,7 @@ function PDFViewerSigningLoader(props) {
                         pageHeight: annotation.pageHeight,
                         font: "Helvetica",
                         fontColor: fontColor,
-                        fontSize: 10,
+                        fontSize: annotation.fontSize || 10,
 
                         boundingBox: {
                             left: annotation.x,
@@ -123,7 +124,7 @@ function PDFViewerSigningLoader(props) {
                             height: 0,
                         },
                         opacity: 1,
-                        isBold: false,
+                        isBold: !!annotation.bold,
                         isItalic: false,
                         horizontalAlign: "left",
                         verticalAlign: "top",
@@ -178,11 +179,21 @@ function PDFViewerSigningLoader(props) {
     };
 
     // Saved signatures are loaded up front, so the toolbar knows whether to offer
-    // "Customize signature" (the signature dialog refreshes them again when it opens).
+    // "Sign with default signature" and "Customize signature" (the signature dialog
+    // refreshes them again when it opens). The Sign buttons wait for this check, so
+    // their label doesn't change under the signer; after 8 s they show regardless.
+    const [signaturesCheckedFor, setSignaturesCheckedFor] = useState(null);
     useEffect(() => {
-        if (props.currentsignerEmail) props.getSavedSignatures?.();
+        const email = props.currentsignerEmail;
+        if (!email) return undefined;
+        let done = false;
+        const finish = () => { if (!done) { done = true; setSignaturesCheckedFor(email); } };
+        const timer = setTimeout(finish, 8000);
+        Promise.resolve(props.getSavedSignatures?.()).catch(() => null).finally(() => { clearTimeout(timer); finish(); });
+        return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.currentsignerEmail]);
+    const savedSignaturesChecked = !props.currentsignerEmail || signaturesCheckedFor === props.currentsignerEmail;
     const savedSignatureCount = Array.isArray(props.signersavedsignatures) ? props.signersavedsignatures.length : 0;
     // "Sign with default signature" only when one of the saved signatures is the default.
     const hasDefaultSignature = Array.isArray(props.signersavedsignatures) && props.signersavedsignatures.some(isDefaultItem);
@@ -403,13 +414,15 @@ function PDFViewerSigningLoader(props) {
 
             <div className="row bg-white shadow-lg p-2 align-items-center signing-toolbar">
                 {(() => {
+                    const isPhone = windowWidth < 768; // narrower pills so the actions wrap tidily
                     const pillBtn = {
                         ...PILL,
                         minHeight: { xs: 38, md: 34 },  // easier to tap on phones
                         // Phones/tablets: a comfortable fixed width, centred,
                         // rather than stretched across the whole row.
                         flex: "0 0 auto",
-                        minWidth: { xs: 128, md: 0 },
+                        minWidth: { xs: isPhone ? 0 : 128, md: 0 },
+                        ...(isPhone ? { px: 1.75 } : {}),
 
                         "&:hover": {
                             boxShadow: "0 2px 8px rgba(0,0,0,.12)",
@@ -460,6 +473,11 @@ function PDFViewerSigningLoader(props) {
                                             </Button>
                                         </Tooltip>
                                     </>
+                                ) : !savedSignaturesChecked ? (
+                                    <span role="status" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', borderRadius: 999, background: '#f2f4f7', color: '#475467', fontSize: 13, fontWeight: 500 }}>
+                                        <CircularProgress size={14} color="inherit" aria-hidden />
+                                        Checking your saved signatures…
+                                    </span>
                                 ) : props.tempUploadedsignature ? (
                                     <>
                                         <Tooltip title="Place signature on current page">

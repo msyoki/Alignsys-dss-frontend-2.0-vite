@@ -1,7 +1,9 @@
 import React, { useRef, useContext, useState, useEffect, useCallback } from 'react'
 import '../../styles/Dashboard.css'
 import '../../styles/AdminDashboard.css'
-import { FaUserPlus, FaPlusCircle, FaUserCircle, FaMobile, FaUserShield, FaTrashAlt, FaArrowRight, FaHome, FaUser, FaFolderOpen, FaList, FaProjectDiagram, FaCheckCircle, FaPen, FaImages, FaCog } from 'react-icons/fa';
+import useSelectedTabInView from '../../hooks/useSelectedTabInView'
+import { FaUserPlus, FaMobile, FaUserShield, FaTrashAlt, FaUser, FaFolderOpen, FaList, FaProjectDiagram, FaImages, FaCog } from 'react-icons/fa';
+import { LuCheck, LuEye, LuEyeOff, LuPencil, LuPlus, LuServer, LuShieldCheck, LuTrash2, LuUserCheck, LuUserPlus, LuUsers, LuX, LuChevronUp, LuChevronDown, LuArrowLeft } from 'react-icons/lu';
 import AuthContext from '../../context/AuthContext'
 import axios from 'axios'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -12,7 +14,6 @@ import ActivityLogs from '../../components/admin/ActivityLogs'
 import OtpLogs from '../../components/admin/OtpLogs'
 import ReportsOverview from '../../components/admin/ReportsOverview'
 import useProfileEditor from '../../hooks/useProfileEditor'
-import { TiArrowBack } from 'react-icons/ti'
 import { FaShieldAlt, FaChartLine, FaGlobeAfrica } from 'react-icons/fa'
 import { companyLogoUrl } from '../../utils/companyLogo'
 import { isValidEmail } from '../../utils/email'
@@ -27,13 +28,8 @@ import Typography from '@mui/material/Typography';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl';
-import Input from '@mui/material/Input';
-import TextField from '@mui/material/TextField';
-import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
-import { FaEye, FaEyeSlash, FaExclamationTriangle } from 'react-icons/fa';
-import { List, ListItem, ListItemButton, Switch, Tooltip, InputLabel, Select, MenuItem, CircularProgress } from '@mui/material';
+import { FaExclamationTriangle } from 'react-icons/fa';
+import { Switch, Tooltip, CircularProgress } from '@mui/material';
 import LoadingMini from '../../components/loaders/LoadingMini';
 import TimedAlert from '../../components/common/TimedAlert';
 import { jsonPhoneCodesData } from '../../data/countryPhoneCodes';
@@ -42,6 +38,7 @@ import TimeZoneSettings from '../../components/admin/TimeZoneSettings';
 import useOtpAvailability from '../../hooks/useOtpAvailability';
 import { otpError } from '../../api/otp';
 import { PILL } from '../../components/common/pillButton';
+import SignerEditor from '../../components/common/SignerEditor';
 import { ConfirmDialog, PropertyRow, PropertyValue } from '../../components/common/dialogKit';
 
 function CustomTabPanel({ children, value, index, fill = false, className = '', ...other }) {
@@ -77,63 +74,31 @@ function a11yProps(index) {
     }
 }
 
-function a11yProps2(index) {
-    return {
-        id: `simple-tab-${index}`,
-        'aria-controls': `simple-tabpanel-${index}`,
-    }
-}
-
 // --- Extracted Components ---
+const signerCount = (n) => `${n} ${n === 1 ? 'signer' : 'signers'}`
+
 const AddSignerForm = ({
     onSubmit, checked, setChecked, emailInputRef, phoneNumberRef, phoneCodeRef,
     otpAvailable = true, otpLoading = false, otpMessage = ''
 }) => (
-    <form onSubmit={onSubmit}>
-        <div className="rounded mb-2">
-            <h5 className="mb-2" style={{ fontSize: 13, color: '#2757aa' }}>
-                <FaUserPlus className="me-2" />Add new signer
-            </h5>
-            <div className="d-flex align-items-center gap-2 mb-2 flex-wrap" style={{ fontSize: 13 }}>
-                <input
-                    ref={emailInputRef}
-                    className="form-control form-control-sm"
-                    type="email"
-                    name="to"
-                    placeholder="Enter email e.g. example@gmail.com"
-                    required
-                    aria-label="Signer email"
-                    style={{ flex: '1 1 220px', minWidth: 0, maxWidth: 360 }}
-                />
-                <label htmlFor="otpSwitch" className="text-dark mb-0" style={{ userSelect: 'none', whiteSpace: 'nowrap', fontSize: 13 }}>
-                    Enable SMS OTP verification
-                </label>
-                <Tooltip title={!otpLoading && !otpAvailable ? otpMessage : ''} placement="top">
-                    <span>
-                        <Switch
-                            id="otpSwitch"
-                            checked={checked && otpAvailable}
-                            disabled={otpLoading || !otpAvailable}
-                            onChange={e => setChecked(e.target.checked)}
-                            inputProps={{ 'aria-label': 'Enable SMS OTP verification' }}
-                            className="ms-1"
-                            size="small"
-                        />
-                    </span>
-                </Tooltip>
-            </div>
-            {!otpLoading && !otpAvailable && (
-                <div className="alert alert-warning py-1 px-2 mb-2" role="status" style={{ fontSize: 12 }}>
-                    {otpMessage}
-                </div>
-            )}
+    <form onSubmit={onSubmit} className="wf-add">
+        <h4 className="wf-add-title"><LuUserPlus aria-hidden="true" />Add new signer</h4>
+        <div className="wf-add-row">
+            <input
+                ref={emailInputRef}
+                className="admin-input wf-add-email"
+                type="email"
+                name="to"
+                placeholder="Enter email e.g. example@gmail.com"
+                required
+                aria-label="Signer email"
+            />
             {checked && otpAvailable && (
-                <div className="d-flex gap-1 mb-2" style={{ maxWidth: 300 }}>
+                <>
                     <select
                         ref={phoneCodeRef}
-                        className="form-control form-control-sm"
+                        className="admin-input wf-add-code"
                         name="phoneCode"
-                        style={{ maxWidth: 100, padding: '0.25rem 0.5rem' }}
                         aria-label="Select country code"
                     >
                         <option value="+254">Kenya (+254)</option>
@@ -146,82 +111,113 @@ const AddSignerForm = ({
                     <input
                         ref={phoneNumberRef}
                         type="tel"
-                        className="form-control form-control-sm"
+                        className="admin-input wf-add-phone"
                         maxLength={15}
                         name="phoneNumber"
                         placeholder="e.g. 722XXXXXX"
                         pattern="[1-9][0-9]{6,14}"
                         title="Enter a valid phone number without the country code"
                         aria-label="Phone number"
-                        style={{ minWidth: 160, padding: '0.25rem 0.5rem' }}
                     />
-                </div>
+                </>
             )}
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <Button
-                    type="submit"
-                    variant="contained"
-                    color="primary"
-                    sx={PILL}
-                
-                    startIcon={<FaPlusCircle />}>
-                    Add Signer
-                </Button>
-            </div>
-
-
-
+            <Button type="submit" variant="contained" color="primary" sx={PILL} startIcon={<LuPlus />}>
+                Add Signer
+            </Button>
         </div>
+        <div className="wf-add-option">
+            <Tooltip title={!otpLoading && !otpAvailable ? otpMessage : ''} placement="top">
+                <span>
+                    <Switch
+                        id="otpSwitch"
+                        checked={checked && otpAvailable}
+                        disabled={otpLoading || !otpAvailable}
+                        onChange={e => setChecked(e.target.checked)}
+                        inputProps={{ 'aria-label': 'Enable SMS OTP verification' }}
+                        size="small"
+                    />
+                </span>
+            </Tooltip>
+            <label htmlFor="otpSwitch">Enable SMS OTP verification</label>
+        </div>
+        {!otpLoading && !otpAvailable && otpMessage && (
+            <div className="alert alert-warning py-1 px-2 mb-0" role="status" style={{ fontSize: 12 }}>
+                {otpMessage}
+            </div>
+        )}
     </form>
 )
 
-const SignersList = ({ signers, removeSigner }) => (
-    <div className="d-flex flex-wrap align-items-center mt-2 my-2 shadow-lg p-3" style={{ maxHeight: '25vh', overflowY: 'auto' }}>
-        {signers.map((item, index) => (
-            <React.Fragment key={index}>
-                <div
-                    className="d-flex align-items-center shadow-sm px-3 py-2 me-2 mb-2"
-                    style={{
-                        borderRadius: 25,
-                        backgroundColor: 'white',
-                        fontSize: 13,
-                        maxWidth: '100%',
-                        flexShrink: 0,
-                    }}
-                >
-                    <FaUserCircle className="me-1" style={{ color: '#2757aa' }} />
-                    <span className="me-2 text-dark">{item.email}</span>
-                    {item.phone && (
-                        <Tooltip title="OTP authentication enabled" placement="top">
-                            <span style={{ display: 'inline-flex' }}><FaMobile className="text-primary me-2" /></span>
-                        </Tooltip>
-                    )}
-                    {item.authenticate && (
-                        <Tooltip title="Account verification enabled" placement="top">
-                            <span style={{ display: 'inline-flex' }}><FaUserShield className="text-primary me-2" /></span>
-                        </Tooltip>
-                    )}
-                    <FaTrashAlt
-                        className="text-danger"
-                        style={{ cursor: 'pointer' }}
-                        onClick={e => removeSigner(e, item.email)}
-                    />
-                </div>
-                {index < signers.length - 1 && (
-                    <FaArrowRight
-                        className="me-2 text-nowrap"
-                        style={{ color: '#2757aa', fontSize: 16 }}
-                    />
-                )}
-            </React.Fragment>
-        ))}
-    </div>
-);
+// Signers of a workflow in signing order: move up/down, edit SMS OTP and phone, remove.
+const SignersList = ({ signers, removeSigner, moveSigner, updateSigner, otpAvailable = true, otpMessage = '' }) => {
+    const [editing, setEditing] = useState(null) // email of the signer being edited
+    return (
+        <div className="wf-signers">
+            <div className="wf-section-label">
+                <span>Signers, in signing order</span>
+                <span>{signerCount(signers.length)}</span>
+            </div>
+            <ol className="wf-signer-list">
+                {signers.map((item, index) => (
+                    <li key={item.email} className={`wf-signer${editing === item.email ? ' is-editing' : ''}`}>
+                        <span className="wf-signer-num">{index + 1}</span>
+                        <span className="wf-signer-main">
+                            <span className="wf-signer-email">{item.email}</span>
+                            {item.phone && <span className="wf-signer-phone">{item.phone}</span>}
+                        </span>
+                        <span className="wf-signer-tags">
+                            {item.phone && (
+                                <Tooltip title="OTP authentication enabled" placement="top">
+                                    <span className="wf-tag wf-tag-otp"><LuShieldCheck aria-hidden="true" />OTP</span>
+                                </Tooltip>
+                            )}
+                            {item.authenticate && (
+                                <Tooltip title="Account verification enabled" placement="top">
+                                    <span className="wf-tag wf-tag-verify"><LuUserCheck aria-hidden="true" />Verified</span>
+                                </Tooltip>
+                            )}
+                            {moveSigner && (
+                                <>
+                                    <button type="button" className="admin-icon-btn" title="Move up" aria-label={`Move ${item.email} up`}
+                                        disabled={index === 0} onClick={() => moveSigner(index, -1)}><LuChevronUp /></button>
+                                    <button type="button" className="admin-icon-btn" title="Move down" aria-label={`Move ${item.email} down`}
+                                        disabled={index === signers.length - 1} onClick={() => moveSigner(index, 1)}><LuChevronDown /></button>
+                                </>
+                            )}
+                            {updateSigner && (
+                                <button type="button" className="admin-icon-btn" title="Edit signer" aria-label={`Edit ${item.email}`}
+                                    onClick={() => setEditing(editing === item.email ? null : item.email)}><LuPencil /></button>
+                            )}
+                            <button
+                                type="button"
+                                className="admin-icon-btn"
+                                title="Remove signer"
+                                aria-label={`Remove ${item.email}`}
+                                onClick={e => removeSigner(e, item.email)}
+                            >
+                                <LuX />
+                            </button>
+                        </span>
+                        {editing === item.email && (
+                            <SignerEditor
+                                signer={item}
+                                otpAvailable={otpAvailable}
+                                otpMessage={otpMessage}
+                                onCancel={() => setEditing(null)}
+                                onSave={(phone) => { updateSigner(item.email, phone); setEditing(null) }}
+                            />
+                        )}
+                    </li>
+                ))}
+            </ol>
+        </div>
+    )
+}
 
 function AdminDashboard() {
     // --- State ---
-    const selectRef = useRef()
     const [value, setValue] = useState(0)
+    useSelectedTabInView(value)
     const [value2, setValue2] = useState(0)
     const [showPassword, setShowPassword] = useState(false)
     const [opendialognewuser, setOpenDialogNewUser] = useState(false)
@@ -301,6 +297,28 @@ function AdminDashboard() {
             }
             return updated
         })
+    }, [value2])
+
+    // Change the signing order: swap a signer with the one above (-1) or below (+1).
+    const moveSigner = useCallback((index, direction) => {
+        setSigners(prev => {
+            const target = index + direction
+            if (target < 0 || target >= prev.length) return prev
+            const next = [...prev];
+            [next[index], next[target]] = [next[target], next[index]]
+            return next
+        })
+        if (value2 === 0) setUpdateWorkflow(true)
+    }, [value2])
+
+    // Turn SMS OTP on (with a phone number) or off (empty phone) for one signer.
+    const updateSigner = useCallback((email, phone) => {
+        setSigners(prev => prev.map(s => {
+            if (s.email !== email) return s
+            const { phone: _old, ...rest } = s // eslint-disable-line no-unused-vars
+            return phone ? { ...rest, phone } : rest
+        }))
+        if (value2 === 0) setUpdateWorkflow(true)
     }, [value2])
 
     const addMailList = useCallback((e) => {
@@ -521,8 +539,12 @@ function AdminDashboard() {
             setSigners([])
             getWorkflows()
         } catch (error) {
+            // Show why: an SMS (OTP) block or the server's own message, else a general one.
+            const e = otpError(error, "Error creating workflow, please try again later")
+            const d = error?.response?.data || {}
+            const text = e.code ? e.message : [d.detail, d.error, d.message].find((v) => typeof v === 'string' && v.trim())
             setOpenAlert(true)
-            setAlertMsg("Error creating workflow, please try again later")
+            setAlertMsg(text || (error?.response ? `Error creating workflow (server error ${error.response.status}), please try again later` : "Could not reach the server, check your connection"))
             setAlertSeverity("error")
         }
         setWorkflowLoading(false)
@@ -725,7 +747,7 @@ function AdminDashboard() {
                     // Top: Home; then the dashboard's tabs (same list as the tab bar); then
                     // actions on this page. Bottom (just above "Signed in as"): the other dashboard.
                     sections={[
-                        { key: 'home', label: 'Back home', icon: <TiArrowBack size={18} /> },
+                        { key: 'home', label: 'Back to DSS', icon: <LuArrowLeft size={16} /> },
                         ...adminTabGroups.flatMap((g) => [
                             { key: `h-${g.key}`, type: 'heading', label: g.label },
                             ...g.tabs.map((t) => ({ key: `tab-${t.index}`, label: t.label, icon: t.icon })),
@@ -761,7 +783,7 @@ function AdminDashboard() {
                     userName={[user.first_name, user.last_name].filter(Boolean).join(' ') || user.username}
                     avatarSrc={avatar}
                     onLogout={logoutUser}
-                    headerExtra={<BrandLogo src={companylogo} alt="Organization logo" className="admin-topbar-logo" />}
+                    headerExtra={companylogo ? <BrandLogo src={companylogo} alt="Organization logo" className="admin-topbar-logo" /> : null}
                     mainSx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
                 >
                     <div className='admin-main'>
@@ -830,148 +852,80 @@ function AdminDashboard() {
                             </CustomTabPanel>
                             <CustomTabPanel value={value} index={3} className='admin-tabpanel'>
                                 <PanelHeader title="Mailer SMTP settings" subtitle="The mail server used to send signing emails from your organisation." />
-                                <div id='SMT Settings'>
-                                    <div>
-                                        <form onSubmit={saveSettings} autoComplete="off">
-                                            <div className='row g-3'>
-
-                                                <div className='col-12 col-lg-6'>
-                                                    <div className="admin-card h-100">
-                                                        {loading ? <LoadingMini /> :
-                                                            <>
-                                                                <h3 className='admin-card-title'>Current configuration</h3>
-                                                                <dl className='admin-kv'>
-                                                                    <dt>SMTP port</dt><dd>{smtpconfigs.port || '—'}</dd>
-                                                                    <dt>SMTP host</dt><dd>{smtpconfigs.url || '—'}</dd>
-                                                                    <dt>SMTP username</dt><dd>{smtpconfigs.username || '—'}</dd>
-                                                                    <dt>Mail from</dt><dd>{smtpconfigs.display_name || '—'}</dd>
-                                                                    <dt>SMTP password</dt>
-                                                                    <dd>
-                                                                                <TextField
-                                                                                    disabled
-                                                                                    fullWidth
-                                                                                    style={{ fontSize: 13 }}
-                                                                                    variant="standard"
-                                                                                    type={showPassword ? 'text' : 'password'}
-                                                                                    InputProps={{
-                                                                                        endAdornment: (
-                                                                                            <InputAdornment position="end">
-                                                                                                <IconButton onClick={handleTogglePassword} edge="end" style={{ fontSize: 10 }}>
-                                                                                                    {showPassword ? <FaEye /> : <FaEyeSlash />}
-                                                                                                </IconButton>
-                                                                                            </InputAdornment>
-                                                                                        ),
-                                                                                    }}
-                                                                                    value={smtpconfigs.password}
-                                                                                    autoComplete="off"
-                                                                                    onChange={() => { }}
-                                                                                />
-                                                                    </dd>
-                                                                </dl>
-                                                            </>
-                                                        }
-                                                    </div>
+                                <form onSubmit={saveSettings} autoComplete="off" className='smtp-layout' id='SMT Settings'>
+                                    <section className="admin-card smtp-current">
+                                        {loading ? <LoadingMini /> :
+                                            <>
+                                                <div className='admin-card-head'>
+                                                    <span className='admin-card-icon'><LuServer aria-hidden="true" /></span>
+                                                    <h3 className='admin-card-title'>Current configuration</h3>
                                                 </div>
-                                                <div className='col-12 col-lg-6'>
-                                                    <div className='admin-card h-100'>
-                                                    <h3 className='admin-card-title'>Update configuration</h3>
-                                                    <div className="form-group admin-form-grid">
-                                                        <label htmlFor="smtpPort"><small style={{ fontSize: 12 }}>SMTP Port </small></label>
-                                                        <div className="input-group mt-2">
-                                                            <FormControl variant="standard" fullWidth>
-                                                                <Input
-                                                                    style={{ fontSize: 13 }}
-                                                                    id="smtpPort"
-                                                                    name="smtpPort"
-                                                                    placeholder='Enter new SMTP port'
-                                                                    type='number'
-                                                                    autoComplete="off"
-                                                                    value={formData.smtpPort}
-                                                                    onChange={e => setFormData({ ...formData, smtpPort: e.target.value })}
-                                                                />
-                                                            </FormControl>
-                                                        </div>
-                                                        <label htmlFor="smtpHost"><small style={{ fontSize: 13 }}>SMTP Host </small></label>
-                                                        <div className="input-group mt-2">
-                                                            <FormControl variant="standard" fullWidth>
-                                                                <Input
-                                                                    style={{ fontSize: 13 }}
-                                                                    id="smtpHost"
-                                                                    name="smtpHost"
-                                                                    placeholder='Enter new SMTP host'
-                                                                    type='text'
-                                                                    autoComplete="off"
-                                                                    value={formData.smtpHost}
-                                                                    onChange={e => setFormData({ ...formData, smtpHost: e.target.value })}
-                                                                />
-                                                            </FormControl>
-                                                        </div>
-                                                        <label htmlFor="smtpUsername"><small style={{ fontSize: 13 }}>SMTP Username </small></label>
-                                                        <div className="input-group mt-2">
-                                                            <FormControl variant="standard" fullWidth>
-                                                                <Input
-                                                                    style={{ fontSize: 13 }}
-                                                                    id="smtpUsername"
-                                                                    name="smtpUsername"
-                                                                    placeholder='Enter new SMTP username'
-                                                                    type='email'
-                                                                    autoComplete="off"
-                                                                    value={formData.smtpUsername}
-                                                                    onChange={e => setFormData({ ...formData, smtpUsername: e.target.value })}
-                                                                />
-                                                            </FormControl>
-                                                        </div>
-                                                        <label htmlFor="smtpDisplayname"><small style={{ fontSize: 13 }}>SMTP Mail From </small></label>
-                                                        <div className="input-group mt-2">
-                                                            <FormControl variant="standard" fullWidth>
-                                                                <Input
-                                                                    style={{ fontSize: 13 }}
-                                                                    id="smtpDisplayName"
-                                                                    name="smtpDisplayName"
-                                                                    placeholder='Enter new SMTP display name'
-                                                                    type='text'
-                                                                    autoComplete="off"
-                                                                    value={formData.smtpDisplayName}
-                                                                    onChange={e => setFormData({ ...formData, smtpDisplayName: e.target.value })}
-                                                                />
-                                                            </FormControl>
-                                                        </div>
-                                                        <label htmlFor="smtpPassword"><small style={{ fontSize: 13 }}>SMTP Password </small></label>
-                                                        <div className="input-group mt-2">
-                                                            <FormControl variant="standard" fullWidth>
-                                                                <TextField
-                                                                    fullWidth
-                                                                    style={{ fontSize: 13 }}
-                                                                    variant="standard"
-                                                                    type={showPassword ? 'text' : 'password'}
-                                                                    id="smtpPassword"
-                                                                    name="smtpPassword"
-                                                                    autoComplete="off"
-                                                                    value={formData.smtpPassword}
-                                                                    onChange={e => setFormData({ ...formData, smtpPassword: e.target.value })}
-                                                                />
-                                                            </FormControl>
-                                                        </div>
+                                                <dl className='smtp-kv'>
+                                                    <div><dt>SMTP host</dt><dd className='mono'>{smtpconfigs.url || '—'}</dd></div>
+                                                    <div><dt>SMTP port</dt><dd className='mono'>{smtpconfigs.port || '—'}</dd></div>
+                                                    <div><dt>SMTP username</dt><dd>{smtpconfigs.username || '—'}</dd></div>
+                                                    <div><dt>Mail from</dt><dd>{smtpconfigs.display_name || '—'}</dd></div>
+                                                    <div>
+                                                        <dt>SMTP password</dt>
+                                                        <dd className='smtp-password'>
+                                                            <span>{!smtpconfigs.password ? '—' : showPassword ? smtpconfigs.password : '••••••••'}</span>
+                                                            {smtpconfigs.password && (
+                                                                <button type='button' className='admin-icon-btn' onClick={handleTogglePassword}
+                                                                    aria-label={showPassword ? 'Hide password' : 'Show password'} title={showPassword ? 'Hide password' : 'Show password'}>
+                                                                    {showPassword ? <LuEyeOff /> : <LuEye />}
+                                                                </button>
+                                                            )}
+                                                        </dd>
                                                     </div>
-                                                    <div className="form-group">
-                                                        <div className="text-center mt-2 pt-2 mb-4">
-                                                            <Button
-                                                                variant="contained"
-                                                                color="primary"
-                                                                className='m-2 p-2'
-                                                                style={{ textTransform: 'none', fontWeight: 'lighter', fontSize: 13 }}
-                                                                disabled={loading}
-                                                                type='submit'
-                                                            > <span className='mx-2'> {loading ? 'Updating...' : 'Update Settings'}</span> </Button>
-                                                        </div>
-                                                    </div>
-                                                    </div>
-                                                </div>
-
+                                                </dl>
+                                            </>
+                                        }
+                                    </section>
+                                    <section className='admin-card smtp-update'>
+                                        <div className='admin-card-head'>
+                                            <div>
+                                                <h3 className='admin-card-title'>Update configuration</h3>
+                                                <p className='admin-card-hint'>Fill in only the values you want to change. Empty fields keep their current value.</p>
                                             </div>
-                                        </form>
-                                    </div>
-                                </div>
+                                        </div>
+                                        <div className='smtp-grid'>
+                                            <label className='admin-field' htmlFor='smtpHost'>SMTP Host
+                                                <input className='admin-input' id='smtpHost' name='smtpHost' type='text' autoComplete='off'
+                                                    placeholder='Enter new SMTP host' value={formData.smtpHost}
+                                                    onChange={e => setFormData({ ...formData, smtpHost: e.target.value })} />
+                                            </label>
+                                            <label className='admin-field' htmlFor='smtpPort'>SMTP Port
+                                                <input className='admin-input' id='smtpPort' name='smtpPort' type='number' autoComplete='off'
+                                                    placeholder='Enter new SMTP port' value={formData.smtpPort}
+                                                    onChange={e => setFormData({ ...formData, smtpPort: e.target.value })} />
+                                            </label>
+                                            <label className='admin-field' htmlFor='smtpUsername'>SMTP Username
+                                                <input className='admin-input' id='smtpUsername' name='smtpUsername' type='email' autoComplete='off'
+                                                    placeholder='Enter new SMTP username' value={formData.smtpUsername}
+                                                    onChange={e => setFormData({ ...formData, smtpUsername: e.target.value })} />
+                                            </label>
+                                            <label className='admin-field' htmlFor='smtpDisplayName'>SMTP Mail From
+                                                <input className='admin-input' id='smtpDisplayName' name='smtpDisplayName' type='text' autoComplete='off'
+                                                    placeholder='Enter new SMTP display name' value={formData.smtpDisplayName}
+                                                    onChange={e => setFormData({ ...formData, smtpDisplayName: e.target.value })} />
+                                            </label>
+                                            <label className='admin-field smtp-wide' htmlFor='smtpPassword'>SMTP Password
+                                                <input className='admin-input' id='smtpPassword' name='smtpPassword' type={showPassword ? 'text' : 'password'} autoComplete='new-password'
+                                                    placeholder='Enter new SMTP password' value={formData.smtpPassword}
+                                                    onChange={e => setFormData({ ...formData, smtpPassword: e.target.value })} />
+                                            </label>
+                                        </div>
+                                        <div className='admin-card-foot'>
+                                            <Button type='button' variant='outlined' sx={PILL} disabled={loading}
+                                                onClick={() => setFormData({ smtpPort: '', smtpHost: '', smtpUsername: '', smtpPassword: '', smtpDisplayName: '' })}>
+                                                Clear
+                                            </Button>
+                                            <Button type='submit' variant='contained' color='primary' sx={PILL} disabled={loading}>
+                                                {loading ? 'Updating...' : 'Update configuration'}
+                                            </Button>
+                                        </div>
+                                    </section>
+                                </form>
                             </CustomTabPanel>
                             {/* --- Time zone Tab --- */}
                             <CustomTabPanel value={value} index={8} className='admin-tabpanel'>
@@ -1000,117 +954,131 @@ function AdminDashboard() {
                             {/* --- Organization Workflows Tab --- */}
                             <CustomTabPanel value={value} index={4} className='admin-tabpanel'>
                                 <PanelHeader title="Organization workflows" subtitle="Reusable signer lists that anyone in your organisation can send documents to." />
-                                <div className='row g-3'>
-                                    <div className='col-12 col-lg-5'>
-                                        <div id='Organization Workflows' className='admin-card h-100' style={{ fontFamily: 'Segoe UI, Arial, sans-serif' }}>
+                                <div id='Organization Workflows' className='wf-panel'>
+                                    <div className='wf-tabs' role='tablist' aria-label="workflow tabs">
+                                        <button type='button' role='tab' aria-selected={value2 === 0} className={`wf-tab${value2 === 0 ? ' is-active' : ''}`}
+                                            onClick={e => { setSigners([]); setWorkflow(''); setChecked(false); handleChange2(e, 0); }}>
+                                            Saved workflows
+                                        </button>
+                                        <button type='button' role='tab' aria-selected={value2 === 1} className={`wf-tab${value2 === 1 ? ' is-active' : ''}`}
+                                            onClick={e => { setSigners([]); setWorkflow(''); setUpdateWorkflow(false); setWfTitleUpdated(false); setChecked(false); handleChange2(e, 1); }}>
+                                            Create new workflow
+                                        </button>
+                                    </div>
 
-                                            <Box sx={{ width: '100%' }}>
-                                                <Box sx={{ borderColor: 'divider', backgroundColor: '#fff' }}>
-                                                    <Tabs value={value2} onChange={handleChange2} aria-label="workflow tabs" variant="fullWidth">
-                                                        <Tab
-                                                            style={{ textTransform: 'none', fontSize: 14, fontFamily: 'inherit' }}
-                                                            onClick={() => { setSigners([]); setWorkflow(''); setChecked(false); }}
-                                                            label="Saved workflows"
-                                                            {...a11yProps2(0)}
-                                                        />
-                                                        <Tab
-                                                            style={{ textTransform: 'none', fontSize: 14, fontFamily: 'inherit' }}
-                                                            onClick={() => { setSigners([]); setWorkflow(''); setUpdateWorkflow(false); setWfTitleUpdated(false); setChecked(false); }}
-                                                            label="Create new workflow"
-                                                            {...a11yProps2(1)}
-                                                        />
-                                                    </Tabs>
-                                                    <CustomTabPanel value={value2} index={0}>
-
-                                                        {/* <FormControl variant="filled" fullWidth className="bg-white my-4" size="small">
-                                                            <InputLabel
-                                                                id="workflow-select-label"
-                                                                style={{ fontSize: 15, color: '#222', fontFamily: 'inherit' }}
-                                                            >
-                                                                Select Organization Workflow
-                                                            </InputLabel>
-                                                            <Select
-                                                                ref={selectRef}
-                                                                labelId="workflow-select-label"
-                                                                id="owf"
-                                                                value={workflow}
-                                                                onClick={getWorkflows}
-                                                                onChange={e => AddOrganizationWorkflow(e, e.target.value)}
-                                                                name="wf"
-                                                                sx={{
-                                                                    backgroundColor: 'white',
-                                                                    fontFamily: 'inherit',
-                                                                    '& .MuiFilledInput-input': { backgroundColor: 'white' },
-                                                                    '&.MuiFilledInput-root': { backgroundColor: 'white' }
+                                    {value2 === 0 && (
+                                        <div className='wf-layout'>
+                                            <section className='admin-card wf-list'>
+                                                <div className='admin-card-head'>
+                                                    <h3 className='admin-card-title'>{`${organizationWorkflows?.length || 0} saved ${organizationWorkflows?.length === 1 ? 'workflow' : 'workflows'}`}</h3>
+                                                </div>
+                                                <div className='wf-list-body'>
+                                                    {organizationWorkflows && organizationWorkflows.length > 0 ? (
+                                                        organizationWorkflows.map((wf) => (
+                                                            <button
+                                                                type='button'
+                                                                key={wf.id}
+                                                                aria-pressed={+workflow === wf.id}
+                                                                className={`wf-item${+workflow === wf.id ? ' is-selected' : ''}`}
+                                                                onClick={() => {
+                                                                    setWorkflow(wf.id);
+                                                                    setSelectedWorkflowTitle(wf.title);
+                                                                    setSigners(wf.signers || []);
                                                                 }}
                                                             >
-                                                                <MenuItem value="" disabled style={{ fontSize: 14 }}>
-                                                                    <span style={{ color: '#2757aa' }}>
-                                                                        {organizationWorkflows ? `Total saved (${organizationWorkflows.length})` : 'No Results Found'}
-                                                                    </span>
-                                                                </MenuItem>
-                                                                {organizationWorkflows.map((wf) => (
-                                                                    <MenuItem key={wf.id} value={wf.id} style={{ fontSize: 14, fontFamily: 'inherit' }}>
-                                                                        {wf.title}
-                                                                    </MenuItem>
-                                                                ))}
-                                                            </Select>
-                                                        </FormControl> */}
-                                                        <div style={{ fontSize: 13, color: '#2757aa', marginTop: 8 }}>
-                                                            {organizationWorkflows ? `Total saved (${organizationWorkflows.length})` : ''}
-                                                        </div>
+                                                                <span className='wf-item-icon'><LuUsers aria-hidden="true" /></span>
+                                                                <span className='wf-item-text'>
+                                                                    <span className='wf-item-title'>{wf.title}</span>
+                                                                    <span className='wf-item-meta'>{signerCount(wf.signers?.length || 0)}</span>
+                                                                </span>
+                                                                {+workflow === wf.id && <LuCheck className='wf-item-check' aria-hidden="true" />}
+                                                            </button>
+                                                        ))
+                                                    ) : (
+                                                        <p className='wf-empty'>No saved workflows yet. Use <b>Create new workflow</b> to add one.</p>
+                                                    )}
+                                                </div>
+                                            </section>
 
-                                                        <List
-                                                            sx={{
-                                                                width: '100%',
-                                                                maxHeight: 300,
-                                                                overflowY: 'auto',
-                                                            }}
-                                                        >
-                                                            {organizationWorkflows && organizationWorkflows.length > 0 ? (
-                                                                organizationWorkflows.map((wf) => (
-                                                                    <ListItemButton
-                                                                        key={wf.id}
-                                                                        selected={+workflow === wf.id}
+                                            <section className='admin-card wf-detail'>
+                                                {!workflow && !(signers?.length > 0) && (
+                                                    <div className='wf-placeholder'>
+                                                        <LuUsers aria-hidden="true" />
+                                                        <p>Select a workflow to see and edit its signers.</p>
+                                                    </div>
+                                                )}
+                                                {workflow && (
+                                                    <div className='admin-card-head wf-detail-head'>
+                                                        {editingTitle ? (
+                                                            <div className='wf-title-edit'>
+                                                                <input
+                                                                    className='admin-input'
+                                                                    type='text'
+                                                                    aria-label='Workflow title'
+                                                                    value={editingTitleValue}
+                                                                    onChange={e => setEditingTitleValue(e.target.value)}
+                                                                    autoFocus
+                                                                    onKeyDown={e => {
+                                                                        if (e.key === 'Enter') {
+                                                                            if (editingTitleValue.trim() && editingTitleValue !== selectedworkflowtitle) {
+                                                                                setSelectedWorkflowTitle(editingTitleValue.trim());
+                                                                                setWfTitleUpdated(true);
+                                                                                setEditingTitle(false);
+                                                                                updateOrganizationWorkflow();
+                                                                            } else {
+                                                                                setEditingTitle(false);
+                                                                            }
+                                                                        }
+                                                                    }}
+                                                                />
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="contained"
+                                                                    color="primary"
+                                                                    sx={PILL}
+                                                                    onClick={() => {
+                                                                        if (editingTitleValue.trim() && editingTitleValue !== selectedworkflowtitle) {
+                                                                            setSelectedWorkflowTitle(editingTitleValue.trim());
+                                                                            setWfTitleUpdated(true);
+                                                                            setEditingTitle(false);
+                                                                            updateOrganizationWorkflow();
+                                                                        } else {
+                                                                            setEditingTitle(false);
+                                                                        }
+                                                                    }}
+                                                                >
+                                                                    Save
+                                                                </Button>
+                                                            </div>
+                                                        ) : (
+                                                            <>
+                                                                <div className='wf-title'>
+                                                                    <h3>{selectedworkflowtitle}</h3>
+                                                                    <button
+                                                                        type='button'
+                                                                        className='admin-icon-btn'
+                                                                        title="Edit title"
+                                                                        aria-label="Edit title"
                                                                         onClick={() => {
-                                                                            setWorkflow(wf.id);
-                                                                            setSelectedWorkflowTitle(wf.title);
-                                                                            setSigners(wf.signers || []);
-                                                                        }}
-                                                                        sx={{
-                                                                            fontSize: 14,
-                                                                            fontFamily: 'inherit',
-                                                                            color: '#222',
-                                                                            borderBottom: '1px solid #f0f0f0',
-                                                                            '&.Mui-selected': {
-                                                                                backgroundColor: '#e3f0ff',
-                                                                                color: '#2757aa',
-                                                                            },
+                                                                            setEditingTitleValue(selectedworkflowtitle);
+                                                                            setEditingTitle(true);
                                                                         }}
                                                                     >
-                                                                        <span style={{ flex: 1 }}>{wf.title}</span>
-                                                                        {+workflow === wf.id && (
-                                                                            <FaCheckCircle className="ms-2" style={{ color: '#2757aa', fontSize: 18 }} />
-                                                                        )}
-                                                                    </ListItemButton>
-                                                                ))
-                                                            ) : (
-                                                                <ListItem>
-                                                                    <span style={{ color: '#2757aa', fontSize: 14 }}>
-                                                                        No Results Found
-                                                                    </span>
-                                                                </ListItem>
-                                                            )}
-                                                        </List>
-
-
-
-
-
-                                                    </CustomTabPanel>
-                                                    <CustomTabPanel value={value2} index={1}>
-
-                                                        <div className='my-4'>
+                                                                        <LuPencil />
+                                                                    </button>
+                                                                </div>
+                                                                <Button type="button" variant="outlined" color="error" sx={PILL}
+                                                                    onClick={handleOpenDeleteDialog} startIcon={<LuTrash2 />}>
+                                                                    Delete workflow
+                                                                </Button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                )}
+                                                {(signers?.length > 0 || workflow) && (
+                                                    <div className='wf-body'>
+                                                        {signers?.length > 0 && <SignersList signers={signers} removeSigner={removeSigner} moveSigner={moveSigner} updateSigner={updateSigner} otpAvailable={otpAvailability.available} otpMessage={otpAvailability.message} />}
+                                                        {workflow && (
                                                             <AddSignerForm
                                                                 onSubmit={addMailList}
                                                                 checked={checked}
@@ -1122,230 +1090,82 @@ function AdminDashboard() {
                                                                 otpLoading={otpAvailability.loading}
                                                                 otpMessage={otpAvailability.message}
                                                             />
-                                                        </div>
-
-
-                                                    </CustomTabPanel>
-
-                                                </Box>
-
-                                            </Box>
-                                        </div>
-
-                                    </div>
-                                    <div className='col-12 col-lg-7'>
-                                        <div className='admin-card h-100'>
-                                        <CustomTabPanel value={value2} index={0}>
-                                            {workflow && (
-                                                <>
-                                                    <p className=" text-center p-1" style={{ color: '#2757aa', fontSize: 14, fontWeight: '560' }}>
-                                                        Edit Workflow
-                                                    </p>
-                                                    {editingTitle ? (
-                                                        <div className="d-flex align-items-center mb-2" style={{ color: '#2757aa', gap: 8 }}>
-                                                            <input
-                                                                className="form-control form-control-sm"
-                                                                type="text"
-                                                                value={editingTitleValue}
-                                                                onChange={e => setEditingTitleValue(e.target.value)}
-                                                                style={{ maxWidth: 300, marginRight: 8, fontFamily: 'inherit', fontSize: 15 }}
-                                                                autoFocus
-                                                                onKeyDown={e => {
-                                                                    if (e.key === 'Enter') {
-                                                                        if (editingTitleValue.trim() && editingTitleValue !== selectedworkflowtitle) {
-                                                                            setSelectedWorkflowTitle(editingTitleValue.trim());
-                                                                            setWfTitleUpdated(true);
-                                                                            setEditingTitle(false);
-                                                                            updateOrganizationWorkflow();
-                                                                        } else {
-                                                                            setEditingTitle(false);
-                                                                        }
-                                                                    }
-                                                                }}
-                                                            />
-                                                            <Button
-                                                                type="button"
-                                                                variant="contained"
-                                                                color="success"
-                                                                sx={PILL}
-                                                                onClick={() => {
-                                                                    if (editingTitleValue.trim() && editingTitleValue !== selectedworkflowtitle) {
-                                                                        setSelectedWorkflowTitle(editingTitleValue.trim());
-                                                                        setWfTitleUpdated(true);
-                                                                        setEditingTitle(false);
-                                                                        updateOrganizationWorkflow();
-                                                                    } else {
-                                                                        setEditingTitle(false);
-                                                                    }
-                                                                }}
-                                                            >
-                                                                Save
-                                                            </Button>
-                                                        </div>
-                                                    ) : (
-                                                        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2" style={{ color: '#2757aa' }}>
-                                                            <h6 style={{ color: '#2757aa', fontSize: 15, fontFamily: 'inherit' }} className="d-flex align-items-center mb-0">
-                                                                <span className="me-2">{selectedworkflowtitle}</span>
-                                                                <FaPen
-                                                                    className="mx-1"
-                                                                    style={{ cursor: 'pointer', color: '#555', fontSize: 16 }}
-                                                                    title="Edit title"
-                                                                    onClick={() => {
-                                                                        setEditingTitleValue(selectedworkflowtitle);
-                                                                        setEditingTitle(true);
-                                                                    }}
-                                                                />
-                                                            </h6>
-                                                            <Button
-                                                                type="button"
-                                                                variant="contained"
-                                                                color="error"
-                                                                style={{
-                                                                    textTransform: 'none',
-                                                                    fontWeight: 'lighter',
-                                                                    padding: '4px 16px',
-                                                                    fontSize: 14,
-                                                                    borderRadius: 8,
-                                                                    fontFamily: 'inherit'
-                                                                }}
-                                                                onClick={handleOpenDeleteDialog}
-                                                            
-                                                                startIcon={<FaTrashAlt />}>
-                                                                Delete Selected Workflow
-                                                            </Button>
-                                                        </div>
-                                                    )}
-                                                </>
-                                            )}
-                                            {signers?.length > 0 && (
-                                                <p className="mb-2 text-center" style={{ color: '#555', fontSize: 14, fontFamily: 'inherit' }}>
-                                                    Workflow signers
-                                                </p>
-                                            )}
-                                            {signers?.length > 0 && (
-                                                <SignersList signers={signers} removeSigner={removeSigner} />
-                                            )}
-                                            {workflow && (
-                                                <div className='my-2'>
-                                                    <AddSignerForm
-                                                        onSubmit={addMailList}
-                                                        checked={checked}
-                                                        setChecked={setChecked}
-                                                        emailInputRef={emailInputRef}
-                                                        phoneNumberRef={phoneNumberRef}
-                                                        phoneCodeRef={phoneCodeRef}
-                                                        otpAvailable={otpAvailability.available}
-                                                        otpLoading={otpAvailability.loading}
-                                                        otpMessage={otpAvailability.message}
-                                                    />
-                                                </div>
-                                            )}
-                                            <div className="mt-auto d-flex justify-content-center" style={{ gap: '1rem', flexWrap: 'wrap' }}>
+                                                        )}
+                                                    </div>
+                                                )}
                                                 {workflow && (
                                                     (
                                                         (organizationWorkflows.find(wf => wf.id === workflow)?.signers?.length !== signers.length) ||
-                                                        (organizationWorkflows.find(wf => wf.id === workflow)?.signers?.some((s, i) => s.email !== signers[i]?.email))
+                                                        (organizationWorkflows.find(wf => wf.id === workflow)?.signers?.some((s, i) => s.email !== signers[i]?.email || (s.phone || '') !== (signers[i]?.phone || '')))
                                                     ) && (
-                                                        <Button
-                                                            type="button"
-                                                            variant="contained"
-                                                            color="success"
-                                                            style={{
-                                                                textTransform: 'none',
-                                                                fontWeight: 'lighter',
-                                                                padding: '10px 24px',
-                                                                minWidth: '160px',
-                                                                position: 'relative',
-                                                                fontSize: 15,
-                                                                fontFamily: 'inherit'
-                                                            }}
-                                                            onClick={updateOrganizationWorkflow}
-                                                            disabled={workflowLoading}
-                                                        >
-                                                            {workflowLoading ? (
-                                                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                                                    <CircularProgress size={18} color="inherit" style={{ marginRight: 8 }} />
-                                                                    Processing...
-                                                                </span>
-                                                            ) : (
-                                                                <>Update Workflow</>
-                                                            )}
-                                                        </Button>
+                                                        <div className='admin-card-foot'>
+                                                            <Button
+                                                                type="button"
+                                                                variant="contained"
+                                                                color="primary"
+                                                                sx={PILL}
+                                                                onClick={updateOrganizationWorkflow}
+                                                                disabled={workflowLoading}
+                                                                startIcon={workflowLoading ? <CircularProgress size={16} color="inherit" /> : null}
+                                                            >
+                                                                {workflowLoading ? 'Processing...' : 'Update Workflow'}
+                                                            </Button>
+                                                        </div>
                                                     )
                                                 )}
-                                            </div>
-
-                                        </CustomTabPanel>
-                                        <CustomTabPanel value={value2} index={1}>
-
-                                            {signers?.length > 0 && (
-
-                                                <p className=" text-center p-1" style={{ color: '#2757aa', fontSize: 14, fontWeight: '560' }}>
-                                                    New Workflow
-                                                </p>
-                                            )}
-                                            <form
-                                                onSubmit={createOrganizationWorkflow}
-                                                className="d-flex flex-column"
-                                                style={{ position: 'relative' }}
-                                            >
-                                                {signers?.length > 0 && !workflow && (
-                                                    <div className="mb-3">
-                                                        <div className="d-flex flex-wrap align-items-center gap-2" style={{ color: '#2757aa', fontFamily: 'inherit' }}>
-
-                                                            <input
-                                                                ref={wfTitleRef}
-                                                                className="form-control form-control-sm"
-                                                                type="text"
-                                                                placeholder="Add a title for the new workflow.."
-                                                                required
-                                                                style={{ flex: '1 1 250px', minWidth: 200, maxWidth: 300, fontFamily: 'inherit', fontSize: 15 }}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                )}
-                                                {signers?.length > 0 && (
-                                                    <p className="mb-2 text-center" style={{ color: '#555', fontSize: 14, fontFamily: 'inherit' }}>
-                                                        Signers
-                                                    </p>
-                                                )}
-                                                {signers?.length > 0 && (
-                                                    <SignersList signers={signers} removeSigner={removeSigner} />
-                                                )}
-                                                <div className="mt-auto d-flex justify-content-center" style={{ gap: '1rem', flexWrap: 'wrap' }}>
-                                                    {signers?.length > 0 && !workflow && (
-                                                        <Button
-                                                            type="submit"
-                                                            variant="contained"
-                                                            color="success"
-                                                            style={{
-                                                                textTransform: 'none',
-                                                                fontWeight: 'lighter',
-                                                                padding: '8px 16px',
-                                                                minWidth: '160px',
-                                                                position: 'relative',
-                                                                fontSize: 15,
-                                                                fontFamily: 'inherit'
-                                                            }}
-                                                            disabled={workflowLoading}
-                                                        >
-                                                            {workflowLoading ? (
-                                                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                                                    <CircularProgress size={18} color="inherit" style={{ marginRight: 8 }} />
-                                                                    Processing...
-                                                                </span>
-                                                            ) : (
-                                                                <>Save Workflow</>
-                                                            )}
-                                                        </Button>
-                                                    )}
-                                                </div>
-                                            </form>
-
-
-                                        </CustomTabPanel>
+                                            </section>
                                         </div>
-                                    </div>
+                                    )}
+
+                                    {value2 === 1 && (
+                                        <section className='admin-card wf-create'>
+                                            <form id='wf-create-form' onSubmit={createOrganizationWorkflow} className='wf-body'>
+                                                {!workflow && (
+                                                    <label className='admin-field' htmlFor='wfTitle'>Workflow title
+                                                        <input
+                                                            id='wfTitle'
+                                                            ref={wfTitleRef}
+                                                            className='admin-input'
+                                                            type='text'
+                                                            placeholder="Add a title for the new workflow.."
+                                                            required
+                                                        />
+                                                    </label>
+                                                )}
+                                                {signers?.length > 0
+                                                    ? <SignersList signers={signers} removeSigner={removeSigner} moveSigner={moveSigner} updateSigner={updateSigner} otpAvailable={otpAvailability.available} otpMessage={otpAvailability.message} />
+                                                    : <p className='wf-empty'>Add the people who sign, in the order they sign.</p>}
+                                            </form>
+                                            <div className='wf-body pt-0'>
+                                                <AddSignerForm
+                                                    onSubmit={addMailList}
+                                                    checked={checked}
+                                                    setChecked={setChecked}
+                                                    emailInputRef={emailInputRef}
+                                                    phoneNumberRef={phoneNumberRef}
+                                                    phoneCodeRef={phoneCodeRef}
+                                                    otpAvailable={otpAvailability.available}
+                                                    otpLoading={otpAvailability.loading}
+                                                    otpMessage={otpAvailability.message}
+                                                />
+                                            </div>
+                                            {signers?.length > 0 && !workflow && (
+                                                <div className='admin-card-foot'>
+                                                    <Button
+                                                        type="submit"
+                                                        form='wf-create-form'
+                                                        variant="contained"
+                                                        color="primary"
+                                                        sx={PILL}
+                                                        disabled={workflowLoading}
+                                                        startIcon={workflowLoading ? <CircularProgress size={16} color="inherit" /> : null}
+                                                    >
+                                                        {workflowLoading ? 'Processing...' : 'Save Workflow'}
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </section>
+                                    )}
                                 </div>
                             </CustomTabPanel>
                         </Box>

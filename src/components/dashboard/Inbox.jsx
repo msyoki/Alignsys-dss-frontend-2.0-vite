@@ -353,7 +353,7 @@ function Inbox(props) {
               initialState={{
                 pagination: {
                   paginationModel: {
-                    pageSize: 15,
+                    pageSize: 100,
                   },
                 },
               }}

@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { PILL_COMPACT } from '../common/pillButton';
 import {
   FaTrash,
   FaBars,
   FaBarsStaggered,
-  FaKeyboard,
   FaStamp,
   FaSignature,
   FaMagnifyingGlassMinus,
@@ -25,7 +24,6 @@ import DeleteAnnotationDialog from '../dialogs/DeleteAnnotationDialog';
 import MultipageInfoDialog from '../dialogs/MultipageInfoDialog';
 // eslint-disable-next-line no-unused-vars -- "Sign assigned areas" confirmation, switched off for now (see below)
 import SignSignatureBoxesDialog from '../dialogs/SignSignatureBoxesDialog';
-import ColorPicker from '../common/ColorPicker';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { Button, Box, Typography, Switch } from '@mui/material';
 import { FaImages } from "react-icons/fa";
@@ -38,11 +36,17 @@ import { TfiLayoutSidebarLeft } from "react-icons/tfi";
 import { TfiLayoutSidebarNone } from "react-icons/tfi";
 import ThumbnailOverlay from "./ThumbnailOverlay";
 import ViewerToolbar from './ViewerToolbar';
-import { localDateISO } from '../../utils/datetime';
+import { localDateISO, formatPattern } from '../../utils/datetime';
+import AuthContext from '../../context/AuthContext';
+import { TextStyleBar, AddTextButton, TextBoxEditor, DEFAULT_FONT_SIZE, fitTextBox, fitTextAnnotation, textPadding, TEXT_PAD, TEXT_LINE_HEIGHT, TEXT_FONT, TEXT_PLACEHOLDER } from './TextTools';
 
 const PDFViewerSigning = (props) => {
   // State
   const [color, setColor] = useState("#000000");
+  const [textBold, setTextBold] = useState(false); // style for the next text box
+  const [textSize, setTextSize] = useState(DEFAULT_FONT_SIZE);
+  const [pendingText, setPendingText] = useState(''); // Quick insert: placed on the next page click
+  const { user } = useContext(AuthContext);
   const [numPages, setNumPages] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [selectedAnnotationId, setSelectedAnnotationId] = useState(null);
@@ -202,12 +206,15 @@ const PDFViewerSigning = (props) => {
         console.error("Image decoding failed:", error);
       }
     } else if (selectedTool === 'text') {
-      let px = x - 60;
-      let py = y - 10;
-      // Clamp to page bounds (assume text box 120x40)
-      px = Math.max(0, Math.min(px, pageWidth - 120));
-      py = Math.max(0, Math.min(py, pageHeight - 40));
-      addTextToCanvas("Double click to edit text", px, py, pageNumber, pageDim);
+      // The text starts where the page was clicked (the middle of its first line).
+      // Only the empty box (or the Quick insert text) must fit; it then grows to the right.
+      const box = fitTextBox({ content: pendingText, fontSize: textSize, bold: textBold });
+      let px = x - TEXT_PAD;
+      let py = y - TEXT_PAD - (textSize * TEXT_LINE_HEIGHT) / 2;
+      px = Math.max(0, Math.min(px, pageWidth - box.width));
+      py = Math.max(0, Math.min(py, pageHeight - box.height));
+      addTextToCanvas(pendingText, px, py, pageNumber, pageDim);
+      setPendingText('');
       setSelectedTool(null);
     }
   };
@@ -279,8 +286,10 @@ const PDFViewerSigning = (props) => {
 
 
 
+  // A new text box: empty and ready to type (a box left empty is removed), or
+  // pre-filled from Quick insert. Size, colour and bold follow the last choice.
   const addTextToCanvas = (text, x, y, pageNumber, pageDim) => {
-    console.log(color)
+    const fontSize = textSize;
     const newAnnotation = {
       id: Date.now(),
       type: 'text',
@@ -289,15 +298,41 @@ const PDFViewerSigning = (props) => {
       y,
       pageNumber,
       color: color,
-      size: '10px',
+      fontSize,
+      bold: textBold,
+      size: `${fontSize}px`,
       pageWidth: pageDim?.width || 0,
       pageHeight: pageDim?.height || 0,
       isDraggable: true,
-      width: 120, // Default width for text annotation
-      height: 40 // Default height for text annotation
     };
+    Object.assign(newAnnotation, fitTextAnnotation(newAnnotation));
     props.updateAnnotations([...props.annotations, newAnnotation]);
+    setSelectedAnnotationId(newAnnotation.id);
+    if (!text) setEditingAnnotationId(newAnnotation.id);
   };
+
+  // Size, colour or bold for one text box; also the style for the next new box.
+  const applyTextStyle = (id, patch) => {
+    if (patch.color) setColor(patch.color);
+    if (patch.fontSize) setTextSize(patch.fontSize);
+    if (patch.bold !== undefined) setTextBold(patch.bold);
+    props.updateAnnotations(props.annotations.map((a) => {
+      if (a.id !== id) return a;
+      const next = { ...a, ...patch };
+      if (patch.fontSize) next.size = `${patch.fontSize}px`;
+      return { ...next, ...fitTextAnnotation(next) };
+    }));
+  };
+
+  // Ready-made texts for Quick insert (name and initials only when signed in).
+  const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim();
+  const initials = fullName.split(/\s+/).filter(Boolean).map((w) => w[0].toUpperCase()).join('');
+  const quickInsertItems = [
+    { label: "Today's date", text: formatPattern(new Date(), 'DD MMM YYYY') },
+    ...(fullName ? [{ label: 'My name', text: fullName }] : []),
+    ...(initials ? [{ label: 'My initials', text: initials }] : []),
+    { label: 'Cross mark (for a box)', text: 'X' },
+  ];
 
   const addImageToCanvas = async (src, w, h, x, y, pageNumber, pageDim) => {
     const newAnnotation = {
@@ -353,18 +388,59 @@ const PDFViewerSigning = (props) => {
     props.setPendingMultipage(false);
   };
 
+  // While placing text, a faint preview of the box follows the pointer (moved directly,
+  // without re-rendering the pages) so it is clear where the text will start.
+  const textGhostRef = useRef(null);
+  useEffect(() => {
+    if (props.selectedTool !== 'text') return undefined;
+    const move = (e) => {
+      const el = textGhostRef.current;
+      if (!el) return;
+      el.style.opacity = e.target.closest?.('.pdf-page-wrapper') ? '1' : '0';
+      el.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    };
+    document.addEventListener('mousemove', move);
+    return () => document.removeEventListener('mousemove', move);
+  }, [props.selectedTool]);
+
   // Annotation selection and editing
   const selectAnnotation = (annotationId) => setSelectedAnnotationId(annotationId);
 
-  const updateTextAnnotation = (id, newText) => {
-    const updatedAnnotations = props.annotations.map(annotation => {
-      if (annotation.id === id && annotation.type === 'text') {
-        return { ...annotation, content: newText };
-      }
-      return annotation;
-    });
-    props.updateAnnotations(updatedAnnotations);
+  // Always the latest annotations, for callbacks that run after a re-render (editing ends).
+  const annotationsRef = useRef(props.annotations);
+  annotationsRef.current = props.annotations;
+
+  // Editing a text box ended: keep its text and fit the box to it, or remove the box if empty.
+  const finishTextEdit = (id, text) => {
+    const current = annotationsRef.current;
+    const target = current.find((a) => a.id === id);
+    if (!target) return; // deleted while editing
+    if (!String(text || '').trim()) {
+      props.updateAnnotations(current.filter((a) => a.id !== id));
+      setSelectedAnnotationId((sel) => (sel === id ? null : sel));
+      return;
+    }
+    props.updateAnnotations(current.map((a) => (a.id === id ? { ...a, content: text, ...fitTextAnnotation(a, text) } : a)));
   };
+
+  // The text typed in the box being edited (kept here, not in state, so typing is smooth).
+  // When editing moves off a box, its text is saved (or the box removed if empty).
+  const textDraftRef = useRef({ id: null, text: '' });
+  const lastEditedRef = useRef(null);
+  useEffect(() => {
+    const previous = lastEditedRef.current;
+    lastEditedRef.current = editingAnnotationId;
+    if (previous && previous !== editingAnnotationId) {
+      const draft = textDraftRef.current;
+      const saved = annotationsRef.current.find((a) => a.id === previous);
+      finishTextEdit(previous, draft.id === previous ? draft.text : saved?.content);
+    }
+    if (editingAnnotationId) {
+      const editing = annotationsRef.current.find((a) => a.id === editingAnnotationId);
+      textDraftRef.current = { id: editingAnnotationId, text: editing?.content || '' };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingAnnotationId]);
 
   const deleteAnnotation = (annotationId) => {
     if (annotationId === multipageAnnotation.id) handleAbortMultipageAnnotation();
@@ -464,7 +540,10 @@ const PDFViewerSigning = (props) => {
       }));
     }
     const updatedAnnotations = props.annotations.map(a =>
-      a.id === annotation.id ? { ...a, x: newX, y: newY } : a
+      a.id !== annotation.id ? a
+        // a moved text box re-wraps for the room it now has to the page's right edge
+        : a.type === 'text' ? { ...a, x: newX, y: newY, ...fitTextAnnotation({ ...a, x: newX, y: newY }) }
+        : { ...a, x: newX, y: newY }
     );
     props.updateAnnotations(updatedAnnotations);
   };
@@ -512,18 +591,22 @@ const PDFViewerSigning = (props) => {
               right: (pageWidth * pageScale) - (annotation.width * pageScale),
               bottom: (pageHeight * pageScale) - (annotation.height * pageScale),
             }}
-            disabled={!annotation.isDraggable}
+            disabled={!annotation.isDraggable || editingAnnotationId === annotation.id}
+            cancel=".text-style-bar"
           >
             <div
-              className={`annotation ${annotation.type} ${selectedAnnotationId === annotation.id ? 'selected' : ''}`}
+              className={`annotation ${annotation.type} ${selectedAnnotationId === annotation.id ? 'selected' : ''} ${editingAnnotationId === annotation.id ? 'editing' : ''}`}
               style={{
-                width: `${annotation.width * pageScale}px`,
-                height: `${annotation.height * pageScale}px`,
+                // While typing, the box wraps the editor, which sizes itself to the text.
+                width: editingAnnotationId === annotation.id ? 'auto' : `${annotation.width * pageScale}px`,
+                height: editingAnnotationId === annotation.id ? 'auto' : `${annotation.height * pageScale}px`,
                 position: 'absolute',
                 cursor: 'move',
               }}
               onClick={(e) => {
                 e.stopPropagation();
+                // A second click (or tap) on a selected text box starts editing it.
+                if (annotation.type === 'text' && selectedAnnotationId === annotation.id) setEditingAnnotationId(annotation.id);
                 selectAnnotation(annotation.id);
               }}
               onDoubleClick={(e) => {
@@ -533,92 +616,32 @@ const PDFViewerSigning = (props) => {
             >
               {annotation.type === 'text' ? (
                 editingAnnotationId === annotation.id ? (
-                  <textarea
-                    value={annotation.content}
-                    onChange={e => {
-                      updateTextAnnotation(annotation.id, e.target.value);
-                      // Auto-resize textarea as user types
-                      const textarea = e.target;
-                      textarea.style.height = 'auto';
-                      textarea.style.height = textarea.scrollHeight + 'px';
-                      textarea.style.width = 'auto';
-                      textarea.style.width = textarea.scrollWidth + 'px';
-                    }}
-                    onBlur={e => {
-                      // Use scrollWidth/scrollHeight for best fit
-                      const textarea = e.target;
-                      const pageDim = pageDimensions.find(dim => dim.pageNumber === annotation.pageNumber);
-                      const pageScale = (pageDim ? getScaleForPage(annotation.pageNumber) : 1) * zoom;
-                      const newWidth = textarea.scrollWidth / pageScale;
-                      const newHeight = textarea.scrollHeight / pageScale;
-                      const updatedAnnotations = props.annotations.map(a =>
-                        a.id === annotation.id
-                          ? { ...a, width: newWidth, height: newHeight }
-                          : a
-                      );
-                      props.updateAnnotations(updatedAnnotations);
-                      setEditingAnnotationId(null);
-                    }}
-                    autoFocus
-                    style={{
-                      width: `${annotation.width * pageScale}px`,
-                      minWidth: '40px',
-                      height: `${annotation.height * pageScale}px`,
-                      minHeight: '24px',
-                      border: `1px dashed ${annotation.color || 'gray'}`,
-                      outline: 'none',
-                      background: 'transparent',
-                      fontSize: `${12 * pageScale}px`,
-                      color: annotation.color,
-                      resize: 'both',
-                      padding: '4px',
-                      whiteSpace: 'pre-wrap',
-                      overflowWrap: 'break-word',
-                      boxSizing: 'border-box',
-                    }}
-                    rows={3}
-                    onMouseDown={e => e.stopPropagation()}
-                    onClick={e => e.stopPropagation()}
-                    onKeyDown={e => {
-                      // Allow Enter for new lines, update size on Enter
-                      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
-                        e.target.select();
-                        e.preventDefault();
-                      }
-                      if (e.key === 'Enter') {
-                        // On Enter, update annotation size
-                        const textarea = e.target;
-                        const pageDim = pageDimensions.find(dim => dim.pageNumber === annotation.pageNumber);
-                        const pageScale = (pageDim ? getScaleForPage(annotation.pageNumber) : 1) * zoom;
-                        setTimeout(() => {
-                          const newWidth = textarea.scrollWidth / pageScale;
-                          const newHeight = textarea.scrollHeight / pageScale;
-                          const updatedAnnotations = props.annotations.map(a =>
-                            a.id === annotation.id
-                              ? { ...a, width: newWidth, height: newHeight }
-                              : a
-                          );
-                          props.updateAnnotations(updatedAnnotations);
-                        }, 0);
-                      }
-                    }}
+                  <TextBoxEditor
+                    annotation={annotation}
+                    pageScale={pageScale}
+                    onDraft={(text) => { textDraftRef.current = { id: annotation.id, text }; }}
+                    onBlur={() => setEditingAnnotationId(null)}
                   />
                 ) : (
                   <div
                     className="annotation-item"
                     onDoubleClick={() => setEditingAnnotationId(annotation.id)}
                     style={{
-                      whiteSpace: 'pre-wrap',
+                      whiteSpace: 'pre',
                       color: annotation.color,
-                      fontSize: `${12 * pageScale}px`,
+                      fontSize: `${(annotation.fontSize || DEFAULT_FONT_SIZE) * pageScale}px`,
+                      fontWeight: annotation.bold ? 700 : 400,
+                      fontFamily: TEXT_FONT,
+                      lineHeight: TEXT_LINE_HEIGHT,
                       background: 'transparent',
                       cursor: annotation.isSelected ? 'grab' : 'text',
                       userSelect: 'none',
                       width: '100%',
-                      height: `${annotation.height * pageScale}px`, // always match annotation height
-                      overflowWrap: 'break-word',
-                      display: 'flex',
-                      alignItems: 'flex-start',
+                      height: '100%',
+                      overflow: 'hidden',
+                      display: 'block',
+                      padding: textPadding(pageScale),
+                      boxSizing: 'border-box',
                     }}
                     onMouseEnter={(e) => {
                       if (annotation.isSelected) e.currentTarget.style.cursor = 'grab';
@@ -627,7 +650,7 @@ const PDFViewerSigning = (props) => {
                       e.currentTarget.style.cursor = annotation.isSelected ? 'grab' : 'text';
                     }}
                   >
-                    {annotation.content}
+                    {annotation.printText ?? annotation.content}
                   </div>
                 )
 
@@ -641,7 +664,14 @@ const PDFViewerSigning = (props) => {
 
                 />
               )}
-              {selectedAnnotationId === annotation.id && (
+              {selectedAnnotationId === annotation.id && annotation.type === 'text' && (
+                <TextStyleBar
+                  annotation={annotation}
+                  onChange={(patch) => applyTextStyle(annotation.id, patch)}
+                  onDelete={() => askToDelete(annotation.id)}
+                />
+              )}
+              {selectedAnnotationId === annotation.id && annotation.type !== 'text' && (
                 <FaTrash
                   className="delete-icon"
                   onClick={(e) => {
@@ -905,38 +935,17 @@ const PDFViewerSigning = (props) => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
-        if (editingAnnotationId) {
-          // Find the textarea for the editing annotation
-          const textarea = document.querySelector('.annotation textarea');
-          if (textarea) {
-            // Find pageScale for the annotation
-            const annotation = props.annotations.find(a => a.id === editingAnnotationId);
-            let pageScale = 1;
-            if (annotation) {
-              const pageDim = pageDimensions.find(dim => dim.pageNumber === annotation.pageNumber);
-              pageScale = (pageDim ? getScaleForPage(annotation.pageNumber) : 1) * zoom;
-            }
-            const rect = textarea.getBoundingClientRect();
-            const newWidth = rect.width / pageScale;
-            const newHeight = rect.height / pageScale;
-            const updatedAnnotations = props.annotations.map(a =>
-              a.id === editingAnnotationId
-                ? { ...a, width: newWidth, height: newHeight }
-                : a
-            );
-            props.updateAnnotations(updatedAnnotations);
-          }
-        }
         setEditingAnnotationId(null);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [editingAnnotationId, props.annotations, pageDimensions, zoom]);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Delete' && selectedAnnotationId) {
+      const typing = ['TEXTAREA', 'INPUT'].includes(event.target?.tagName) || event.target?.isContentEditable;
+      if (event.key === 'Delete' && selectedAnnotationId && !typing) {
         askToDelete(selectedAnnotationId);
       }
     };
@@ -1091,11 +1100,12 @@ const PDFViewerSigning = (props) => {
             if (annotation.type === 'text') {
               // Add text annotation
               const color = hexToRgb(annotation.color || '#000000');
-              const fontSize = parseInt(annotation.size?.replace('px', '')) || 12;
+              const fontSize = annotation.fontSize || parseInt(annotation.size?.replace('px', '')) || DEFAULT_FONT_SIZE;
 
-              page.drawText(annotation.content || '', {
-                x: x,
-                y: y,
+              page.drawText(annotation.printText ?? annotation.content ?? '', {
+                x: (annotation.x + TEXT_PAD) * scaleX,
+                y: pageHeight - (annotation.y + TEXT_PAD + fontSize) * scaleY,
+                lineHeight: fontSize * TEXT_LINE_HEIGHT * scaleY,
                 size: fontSize * scaleY,
                 color: rgb(color.r, color.g, color.b),
               });
@@ -1202,20 +1212,12 @@ const PDFViewerSigning = (props) => {
           </>
         )}
 
-        <Tooltip title="Add Text">
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<FaKeyboard />}
-            onClick={() => props.setSelectedTool("text")}
-            sx={{ ...PILL_COMPACT, display: "flex", alignItems: "center", gap: 0.75 }}
-          >
-            Add Text
-            <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: color }} />
-          </Button>
-        </Tooltip>
-
-        <ColorPicker color={color} setColor={setColor} />
+        <AddTextButton
+          items={quickInsertItems}
+          active={props.selectedTool === 'text'}
+          onAddText={() => { setPendingText(''); props.setSelectedTool("text"); }}
+          onPick={(text) => { setPendingText(text); props.setSelectedTool("text"); }}
+        />
       </ViewerToolbar>
 
       <div className="pdf-viewer-container">
@@ -1324,6 +1326,7 @@ const PDFViewerSigning = (props) => {
                         width: `${scaledWidth}px`,
                         height: `${scaledHeight}px`,
                         pointerEvents: props.selectedTool ? 'auto' : 'none',
+                        cursor: props.selectedTool === 'text' ? 'text' : undefined,
                         position: 'absolute',
                         top: 0,
                         left: 0,
@@ -1340,6 +1343,24 @@ const PDFViewerSigning = (props) => {
                 </React.Fragment>
               );
             })}
+            {props.selectedTool === 'text' && (() => {
+              const s = getScaleForPage(1) * zoom;
+              const box = fitTextBox({ content: pendingText, fontSize: textSize, bold: textBold });
+              return (
+                <div ref={textGhostRef} className="text-ghost" aria-hidden="true"
+                  style={{ position: 'fixed', top: 0, left: 0, zIndex: 9999, pointerEvents: 'none', opacity: 0 }}>
+                  <div style={{
+                    width: box.width * s, height: box.height * s, boxSizing: 'border-box',
+                    transform: `translate(${-TEXT_PAD * s}px, ${-(TEXT_PAD + (textSize * TEXT_LINE_HEIGHT) / 2) * s}px)`,
+                    padding: TEXT_PAD * s, border: '1.5px dashed #2757aa', borderRadius: 4, background: 'rgba(39,87,170,.06)',
+                    fontFamily: TEXT_FONT, fontSize: textSize * s, lineHeight: TEXT_LINE_HEIGHT, whiteSpace: 'pre',
+                    fontWeight: textBold ? 700 : 400, color: pendingText ? color : '#9ca3af',
+                  }}>
+                    {pendingText || TEXT_PLACEHOLDER}
+                  </div>
+                </div>
+              );
+            })()}
             {/* Floating Image - Locked to Cursor */}
             {isImageLocked && props.customImage && !props.openDialogSignBoxes && (
               <img

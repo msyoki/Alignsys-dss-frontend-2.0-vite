@@ -178,7 +178,7 @@ export default function OtpLogs({ showOrganization = false }) {
             columnVisibilityModel={columnVisibilityModel}
             loading={loading}
             initialState={{
-              pagination: { paginationModel: { pageSize: 25 } },
+              pagination: { paginationModel: { pageSize: 100 } },
               sorting: { sortModel: [{ field: 'time', sort: 'desc' }] },
             }}
             pageSizeOptions={[25, 50, 100]}

@@ -66,27 +66,34 @@ Tokens are per browser tab (`sessionStorage`), so closing the tab signs out.
 ## Signing
 
 ```
-FileUpload ── "sign myself" ──► /sign (SigningSelfPage)
+FileUpload ── "I want to sign myself now" ──► /sign (SigningSelfPage)
                                    └─ PDFViewerSigningLoader   loads the PDF, toolbar, place / sign / void / decline
                                         └─ PDFViewerSigning    renders pages, places and moves annotations
                                              ├─ SignatureDialog       choose or create a signature / stamp
                                              ├─ MultipageInfoDialog   every page: proceed or abort
                                              └─ DeleteAnnotationDialog
-FileUpload ── "send to others" ──► AddSignersDialog ──► PDFViewerSigningAreas (draw boxes per signer) ──► send
+FileUpload ── "I want to send to others to sign" ──► AddSignersDialog ──► PDFViewerSigningAreas (draw boxes per signer) ──► send
 Email link ──► /mail/sign/... (SigningRedirectPage) ──► AuthenticateGuest / OtpDialog ──► sign in assigned boxes
 ```
 
 - **PDF rendering:** react-pdf. The worker is set once in `config/pdfWorker.js`; every viewer imports it.
-- **Shared viewer parts** (`components/viewer/`): `SmoothPage`, `ViewerToolbar`, `useFitWidthZoom`, `usePanelWidth`, `ThumbnailOverlay`, `SignBoxVisual`, `signerColors`.
+- **Shared viewer parts** (`components/viewer/`): `SmoothPage`, `ViewerToolbar`, `useFitWidthZoom`, `usePanelWidth`, `ThumbnailOverlay`, `SignBoxVisual`, `signerColors`, `TextTools` (Add Text split button with Quick insert, and the style bar on a selected text box).
+- **Text boxes** carry `content`, `fontSize` (8 / 10 / 12), `bold` and `color`; `PDFViewerSigningLoader` sends them to the annotation service as `fontSize`, `isBold` and `fontColor`.
+- **Text box size** comes from `fitTextBox` / `fitTextAnnotation` in `TextTools` (text measured on a canvas): the box grows right and wraps at the page's right edge; `printText` holds the lines as shown and is what the annotation service and the PDF download get. While typing, `TextBoxEditor` keeps the text to itself and hands it back once when editing ends, so keystrokes don't re-render the pages. The frame is an inset outline so it takes no room from the text.
+- **Workflows** are saved signer lists. Personal: `api/workflows/` (list), `new/workflow/`, `workflow/<id>/update/`, `workflow/<id>/delete/`, used by `AddSignersDialog`. Organisation: `api/organization/workflows/` (list), `.../create/`, `.../<id>/update/`, `organization/workflow/<id>/delete/`, managed on the admin dashboard. A signer is `{ email, phone? }`; a phone means an SMS code, and the order sent is the signing order. Saves with phones are refused when the organisation can't send SMS codes.
 - **Annotations** are positions on a page (page number, x, y, width, height, page size) plus an image (signature, stamp) or text. They are sent to the backend when signing completes.
 - **Send for others from M-Files** (`pages/integration/sendforothers/`) is a self-contained flow with its own `api.js`, `auth.js` and viewer (`SfoSigningAreasViewer`), lazy-loaded so it doesn't add to the main bundle.
 
 ## UI building blocks
 
+- **Signer editor:** `components/common/SignerEditor.jsx` turns SMS OTP on or off and edits the phone for one signer; used by the send dialog and the admin Workflows panel.
 - **Dialogs:** `components/common/dialogKit.jsx` (`DialogHeader`, `DialogFooter`, `PrimaryButton`, `SecondaryButton`, `ConfirmDialog`, `SlideUpTransition`). Every new dialog uses these.
-- **Theme:** `config/muiTheme.js`, `components/layout/shellTheme.js`; the dashboards share `components/layout/AppShell.jsx`.
+- **Theme:** `config/muiTheme.js`, `components/layout/shellTheme.js`; the dashboards share `components/layout/AppShell.jsx`. The header height is `HEADER_HEIGHT` (58px) / `HEADER_HEIGHT_PHONE` (54px) in `shellTheme.js`, mirrored by the CSS variable `--header-height` in `styles/index.css` for layouts that size against the header.
 - **Tables:** MUI DataGrid with `components/admin/AdminTableKit.jsx` and `components/common/` helpers (`autoSizeColumns`, `mergeActionColumns`, `TableIconButton`).
 - **Icons:** react-icons, Lucide first; no Font Awesome in new code.
+- **Upload panel:** `components/dashboard/FileUpload.jsx` with `styles/FileUpload.css`. While it is shown it listens for file drags on the whole window (overlay `.fu-overlay`). Files that fail the type or 20 MB check stay in its own `rejected` list and never reach `files`, so they are never uploaded. The dashboard's three upload requests report `onUploadProgress` as `uploadProgress`; conversion and merging happen on the server, so after 100% the panel shows that step without a percentage. With files attached the panel (`.fu.is-files`) has a max height of the screen below the header on wider screens; the file card shrinks and `.fu-rows` scrolls, so the name field and the four buttons never leave the screen. A rejected file keeps the list open.
+- **Phones:** phone layouts are CSS media queries (max-width 767.98px) or a `windowWidth < 768` check, so desktop is untouched: narrower signing action buttons (`PDFViewerSigningLoader`), the page tools (`.sa-zoom-slider`, `.sa-page-label`, `.sa-divider` hidden in `SigningLayout.css`), swipeable admin tabs (`AdminDashboard.css` + `hooks/useSelectedTabInView.js`), and table header menus hidden on touch (`DataTable.css`). On phones the dashboard tables fill the screen below the header (`#col2` is `calc(100dvh - 64px)` at every size) and `DataTable.css` keeps the search row on one line and brings back **Rows per page**, which MUI X hides below 600px. `tests/smoke/mobile.mjs` checks the signing and admin layouts at 390px; `tests/smoke/mobile-tables.mjs` checks the dashboard tables at 360px and 390px.
+- **Tables** default to 100 rows per page: `ADMIN_GRID_PROPS` in `components/admin/AdminTableKit.jsx` for admin tables, and each dashboard tab, `OtpLogs` and `ReportsOverview` set it themselves.
 
 ## Folder layout
 
@@ -105,6 +112,6 @@ docs/          features, architecture, user manual
 
 ## Testing and build
 
-- `npm run smoke`: starts Vite on port 3010 and runs `tests/smoke/*.mjs` in headless Chrome with the backend mocked. Covers every route for each kind of user, the signature dialog, placing, every-page signing, deleting, and the shared dialogs.
+- `npm run smoke`: starts Vite on port 3010 and runs `tests/smoke/*.mjs` in headless Chrome with the backend mocked. Covers every route for each kind of user, the signature dialog, placing, every-page signing, deleting, the shared dialogs, the admin Workflows and SMTP panels, and editing a personal workflow. `npm run smoke -- <name>` runs only matching tests.
 - `npm run build`: production build to `dist/`. The host must send unknown paths to `index.html` (`web.config` does this on IIS).
 - Refactors are checked by building before and after with `--minify false` and comparing the output statement by statement.

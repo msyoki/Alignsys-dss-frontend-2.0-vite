@@ -220,8 +220,8 @@ export default function ReportsOverview() {
             columnVisibilityModel={orgColumnVisibility}
             density="compact"
             disableRowSelectionOnClick
-            initialState={{ pagination: { paginationModel: { pageSize: 10 } }, sorting: { sortModel: [{ field: 'total', sort: 'desc' }] } }}
-            pageSizeOptions={[10, 25, 50]}
+            initialState={{ pagination: { paginationModel: { pageSize: 100 } }, sorting: { sortModel: [{ field: 'total', sort: 'desc' }] } }}
+            pageSizeOptions={[10, 25, 50, 100]}
             localeText={{ noRowsLabel: 'No documents in this period' }}
             sx={{ fontSize: 12.5 }}
           />

@@ -1,7 +1,6 @@
 import "./styles/App.css";
 import "./styles/index.css";
 import "./styles/ButtonClasses.css";
-import "./styles/DragDrop.css";
 import "./styles/Loading.css";
 import "./styles/Login.css";
 import "./styles/Otp.css";

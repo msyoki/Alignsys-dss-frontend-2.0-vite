@@ -1,11 +1,23 @@
 // Building blocks for the password pages (see styles/AuthPages.css).
-import React, { useId, useState } from 'react';
+import React, { createContext, useContext, useId, useState } from 'react';
 import LoginBanner from './LoginBanner.jsx';
 import '../../styles/Login.css';
 import '../../styles/AuthPages.css';
+import logoWhite from '../../images/ZFWHITE.png';
 
-/** Same frame as the Sign in page: the form column on the left, the LoginBanner on the right (hidden on phones). */
-export const AuthLayout = ({ below, children }) => (
+/**
+ * Same frame as the Sign in page: the form column on the left, the LoginBanner on the right (hidden on phones).
+ * tone="blue": the password reset pages' look (as Signed Successfully / Page not found): blue page, frosted card, white logo.
+ */
+export const AuthLayout = ({ below, children, tone }) => (tone === 'blue' ? (
+  <div className="auth-page auth-blue">
+    <main className="auth-blue-card">
+      <img src={logoWhite} alt="Alignsys" className="auth-blue-logo" />
+      <ProductContext.Provider value={PRODUCT}>{children}</ProductContext.Provider>
+    </main>
+    {below && <p className="auth-note-below">{below}</p>}
+  </div>
+) : (
   <div className="login-container auth-page d-flex flex-column flex-md-row">
     <main className="left-side auth-main w-100 w-md-50 bg-white">
       {children}
@@ -13,7 +25,12 @@ export const AuthLayout = ({ below, children }) => (
     </main>
     <LoginBanner />
   </div>
-);
+));
+
+// The product's name, set by the blue layout so each page's heading can say which
+// system the password belongs to.
+const PRODUCT = 'DSS';
+const ProductContext = createContext(null);
 
 const svg = (children, size = 24, width = 2) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -35,12 +52,16 @@ export const Badge = ({ tone = 'blue', round = false, children }) => (
   <div className={`auth-badge ${tone}${round ? ' round' : ''}`}>{children}</div>
 );
 
-export const Heading = ({ title, children }) => (
-  <div>
-    <h1 className="auth-title">{title}</h1>
-    {children && <p className="auth-lead">{children}</p>}
-  </div>
-);
+export const Heading = ({ title, children }) => {
+  const product = useContext(ProductContext);
+  return (
+    <div>
+      <h1 className="auth-title">{title}</h1>
+      {product && <p className="auth-blue-product">{product}</p>}
+      {children && <p className="auth-lead">{children}</p>}
+    </div>
+  );
+};
 
 /**
  * Labelled underline input, like the Sign in page's fields; `icon` goes in front (password fields get the key).
@@ -117,9 +138,9 @@ export const StrengthMeter = ({ password }) => {
   return (
     <div className="auth-strength" aria-live="polite">
       <div className="auth-strength-bars" aria-hidden="true">
-        {[1, 2, 3, 4].map((i) => <span key={i} style={{ background: i <= s ? STRENGTH[s].color : undefined }} />)}
+        {[1, 2, 3, 4].map((i) => <span key={i} data-on={i <= s ? s : undefined} style={{ background: i <= s ? STRENGTH[s].color : undefined }} />)}
       </div>
-      <span className="auth-strength-label" style={{ color: STRENGTH[s].color }}>
+      <span className="auth-strength-label" data-level={s} style={{ color: STRENGTH[s].color }}>
         <span className="visually-hidden">Password strength: </span>{STRENGTH[s].label}
       </span>
     </div>

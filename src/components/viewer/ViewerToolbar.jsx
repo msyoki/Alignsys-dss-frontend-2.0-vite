@@ -15,7 +15,7 @@ const iconBtn = (disabled) => ({
   cursor: disabled ? 'default' : 'pointer', flexShrink: 0, padding: 0,
 });
 const pillBtn = { font: 'inherit', fontSize: 12, minHeight: 32, padding: '2px 12px', borderRadius: 999, border: '1px solid #d0d5dd', background: '#fff', color: '#4b5563', cursor: 'pointer', whiteSpace: 'nowrap' };
-const divider = <span aria-hidden style={{ width: 1, height: 22, background: '#e5e7eb', flexShrink: 0 }} />;
+const divider = <span aria-hidden className="sa-divider" style={{ width: 1, height: 22, background: '#e5e7eb', flexShrink: 0 }} />;
 
 export default function ViewerToolbar({
   asideOpen, onToggleAside, asideIcon,
@@ -44,7 +44,7 @@ export default function ViewerToolbar({
       {/* Page navigation and zoom are groups that wrap as a whole on narrow screens. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'nowrap', flexShrink: 0 }}>
       <button type="button" aria-label="Previous page" onClick={onPrev} disabled={atFirst} style={iconBtn(atFirst)}>{prevIcon}</button>
-      <label htmlFor={pageInputId} style={{ fontSize: 12.5 }}>Page</label>
+      <label htmlFor={pageInputId} className="sa-page-label" style={{ fontSize: 12.5 }}>Page</label>
       <input
         id={pageInputId}
         type="number"
@@ -71,6 +71,7 @@ export default function ViewerToolbar({
         min={25}
         max={200}
         aria-label="Zoom"
+        className="sa-zoom-slider"
         sx={{ width: 100, color: '#2757aa' }}
       />
       <Tooltip title="Zoom in">

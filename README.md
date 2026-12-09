@@ -84,7 +84,7 @@ The backend addresses are read in [`src/config/env.js`](src/config/env.js), and 
 
 ## Testing
 
-`npm run smoke` starts a dev server on port 3010, runs every test in `tests/smoke/` in headless Chrome, and exits with code 1 if any check fails. The backend is mocked, so no server or real account is needed.
+`npm run smoke` starts a dev server on port 3010, runs every test in `tests/smoke/` in headless Chrome, and exits with code 1 if any check fails. `npm run smoke -- admin` runs only the tests whose file name contains "admin". The backend is mocked, so no server or real account is needed.
 
 | Test | Covers |
 |---|---|
@@ -95,6 +95,17 @@ The backend addresses are read in [`src/config/env.js`](src/config/env.js), and 
 | `delete-in-viewer.mjs` | Deleting a placed signature through the confirmation dialog, with its location |
 | `delete-dialog.mjs` | Delete dialog for signatures, stamps and text |
 | `slide-dialogs.mjs` | Dialogs that use the shared slide-up animation open and close |
+| `admin-settings.mjs` | Admin Workflows (pick, signers, Create tab) and Email (SMTP) panels, the SMTP confirm dialog |
+| `upload.mjs` | Upload panel: choose files, unusable file listed and not uploaded (list opens, only cancel works), whole-page drop, collapsible list and merge order, name, the four buttons, upload progress, 10 files on a short screen keep the buttons in view, cancel & upload again |
+| `navbar-logo.mjs` | The Alignsys logo beside the menu button: hidden while the sidebar is open, shown once it's closed; fits a 360px phone |
+| `sidebar.mjs` | The dashboard sidebar starts closed; the edge tab opens and closes it on desktop and a 360px phone, the choice survives a reload, and on a phone a tap outside closes it |
+| `not-found.mjs` | 404 page: the address, Go to sign in / Go to dashboard, Go back; a used signing link shows the document; fits a 360px phone |
+| `password-reset.mjs` | Password reset in the blue look: request, Check your email, set a new password, Password updated, expired link; fits a 360px phone; Sign in unchanged |
+| `profile-dialog.mjs` | Profile dialog: opens from the account menu, a click outside keeps it open, Cancel and the ✕ close it |
+| `mobile-tables.mjs` | Dashboard on phones (360px and 390px): upload illustration and button at phone size; tables fill the screen below the header, at least 5 rows in view, search and buttons on one row, Rows per page shown |
+| `mobile.mjs` | Phone layouts at 390px: signing page fits the screen, Sign / Stamp / More bar and its menu, zoom slider hidden; admin tabs one row, selected tab in view |
+| `add-text.mjs` | Add Text: placing preview, empty box ready to type, box grows with the text, Enter for a new line, wrapping at the page edge, style bar (size, bold), empty boxes removed, Quick insert, click again to edit, Delete key while typing |
+| `personal-workflow.mjs` | Send dialog: pick a personal workflow, change its signers, Update workflow, Delete workflow |
 
 Chrome is expected at its default Windows location. To use another, set `CHROME_PATH`:
 

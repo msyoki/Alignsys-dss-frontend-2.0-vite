@@ -28,6 +28,8 @@ import {
   FaExclamationCircle,
 } from 'react-icons/fa';
 import TimedAlert from '../common/TimedAlert';
+import SignerEditor from '../common/SignerEditor';
+import { LuPencil } from 'react-icons/lu';
 import useOtpAvailability from '../../hooks/useOtpAvailability';
 import { otpError } from '../../api/otp';
 import { PILL_COMPACT, PILL_OUTLINE } from '../common/pillButton';
@@ -117,11 +119,7 @@ const AddSignersDialog = (props) => {
   const preventSelfSigning = props.preventSelfSigning ?? !isV1;
 
   // ── Delete URL ────────────────────────────────────────────────────────────
-  const buildDeleteUrl = props.buildDeleteUrl ?? (
-    isV1
-      ? (id) => `${constants.devApiBaseUrl}/api/workflow/${id}/delete/`
-      : (id) => `${constants.devApiBaseUrl}/api/workflows/${id}/`
-  );
+  const buildDeleteUrl = props.buildDeleteUrl ?? ((id) => `${constants.devApiBaseUrl}/api/workflow/${id}/delete/`);
 
   // ── Destructure remaining shared props ───────────────────────────────────
   const {
@@ -170,6 +168,8 @@ const AddSignersDialog = (props) => {
   const [loadingSend, setLoadingSend] = useState(false);
   const [loadingAddSigner, setLoadingAddSigner] = useState(false);
   const [loadingDeleteWorkflow, setLoadingDeleteWorkflow] = useState(false);
+  const [loadingUpdateWorkflow, setLoadingUpdateWorkflow] = useState(false);
+  const [editingSigner, setEditingSigner] = useState(null); // email of the signer being edited
 
   const otpAvailability = useOtpAvailability(!!opendialogaddsigners);
   useEffect(() => {
@@ -346,7 +346,8 @@ const AddSignersDialog = (props) => {
   const addMailList = async (e) => {
     e.preventDefault();
     setLoadingAddSigner(true);
-    clearWorkflow();
+    // A personal workflow stays selected so the new signer can be saved to it (Update workflow).
+    if (!workflow.startsWith('personal-')) clearWorkflow();
 
     const email = emailInputRef.current.value.trim();
 
@@ -408,6 +409,16 @@ const AddSignersDialog = (props) => {
     emailInputRef.current.focus();
   };
 
+  // Turn SMS OTP on (with this phone) or off ('') for one signer already in the list.
+  const updateSignerPhone = (email, phone) => {
+    setSigners((prev) => prev.map((s) => {
+      if (s.email !== email) return s;
+      const { phone: _old, ...rest } = s; // eslint-disable-line no-unused-vars
+      return phone ? { ...rest, phone } : rest;
+    }));
+    setEditingSigner(null);
+  };
+
   const removeSigner = (email) => {
     const next = signers.filter((item) => item.email !== email);
     setSigners(next);
@@ -428,6 +439,27 @@ const AddSignersDialog = (props) => {
     setSigners(next);
     setSignatureBoxes((prev) => reindexBoxes(prev, next));
     setSelectedUser(null); // positions changed; pick the signer again
+  };
+
+  // Saved signers in the shape the workflow API stores: email, plus phone for an SMS code.
+  const workflowSigners = (list) => list.map(({ email, phone }) => (phone ? { email, phone } : { email }));
+
+  // Save the current signing order (signers, order, SMS codes) over the selected personal workflow.
+  const updateWorkflow = async () => {
+    setLoadingUpdateWorkflow(true);
+    try {
+      await axios.put(
+        `${constants.devApiBaseUrl}/api/workflow/${workflow.split('-')[1]}/update/`,
+        { wfsigners: workflowSigners(signers) },
+        { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authTokens.access}` } },
+      );
+      await getWorkflows();
+      showAlert('Workflow was updated successfully', 'success');
+    } catch (err) {
+      const e = requestError(err, 'Could not update the workflow.');
+      showAlert(e.message, 'error', e.duration);
+    }
+    setLoadingUpdateWorkflow(false);
   };
 
   const saveWorkflow = async () => {
@@ -531,6 +563,11 @@ const AddSignersDialog = (props) => {
   const boxCount = (email) => signatureBoxes.find((b) => b.signer.email === email)?.annotations?.length || 0;
   const signersWithBoxes = signers.filter((s) => boxCount(s.email) > 0).length;
   const workflowIsPersonal = workflow.startsWith('personal-');
+  // The selected personal workflow's signers were changed here (added, removed, reordered).
+  // Not offered when its SMS codes were left off, so saving can't drop them by accident.
+  const savedPersonalWorkflow = workflowIsPersonal ? workflows.find((wf) => wf.id === +workflow.split('-')[1]) : null;
+  const personalWorkflowChanged = !!savedPersonalWorkflow && !workflowNote && signers.length > 0 &&
+    JSON.stringify(workflowSigners(signers)) !== JSON.stringify(workflowSigners(savedPersonalWorkflow.signers || []));
 
   // --- Render --------------------------------------------------------------
   return (
@@ -727,6 +764,19 @@ const AddSignersDialog = (props) => {
                 <Tooltip title="Remove this workflow's signers and start again">
                   <Button onClick={clearWorkflowSigners} sx={{ ...PILL_OUTLINE, minHeight: 30, py: 0.25, px: 1.5, fontSize: 12 }}>Clear</Button>
                 </Tooltip>
+                {personalWorkflowChanged && (
+                  <Tooltip title="Save these signers and this order to the workflow">
+                    <Button
+                      variant="contained"
+                      onClick={updateWorkflow}
+                      disabled={loadingUpdateWorkflow}
+                      startIcon={loadingUpdateWorkflow ? <CircularProgress size={12} color="inherit" /> : null}
+                      sx={{ ...PILL_OUTLINE, minHeight: 30, py: 0.25, px: 1.5, fontSize: 12, bgcolor: '#2757aa', color: '#fff', borderColor: '#2757aa', '&:hover': { bgcolor: '#1d4282', borderColor: '#1d4282' } }}
+                    >
+                      Update workflow
+                    </Button>
+                  </Tooltip>
+                )}
                 {workflowIsPersonal && (
                   <Button
                     onClick={() => deleteWorkflow(workflow.split('-')[1])}
@@ -778,7 +828,7 @@ const AddSignersDialog = (props) => {
                   {signers.map((s, index) => {
                     const boxes = boxCount(s.email);
                     return (
-                      <Box component="li" key={s.email} sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.25, py: '5px', minHeight: 40, boxSizing: 'border-box', borderTop: index ? '1px solid #f3f4f6' : 'none' }}>
+                      <Box component="li" key={s.email} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, px: 1.25, bgcolor: editingSigner === s.email ? '#f8fafd' : 'transparent', py: '5px', minHeight: 40, boxSizing: 'border-box', borderTop: index ? '1px solid #f3f4f6' : 'none' }}>
                         <Box component="span" sx={{ width: 20, height: 20, borderRadius: '50%', bgcolor: '#e3edf7', color: '#1a3a7a', fontSize: 10.5, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           {index + 1}
                         </Box>
@@ -805,6 +855,11 @@ const AddSignersDialog = (props) => {
                           <IconButton aria-label={`Move ${s.email} down`} disabled={index === signers.length - 1} onClick={() => moveSigner(index, 1)} sx={{ ...ROUND_BTN, width: 26, height: 26, visibility: index === signers.length - 1 ? 'hidden' : 'visible' }}>
                             <FaChevronDown size={11} />
                           </IconButton>
+                          <Tooltip title="Edit SMS code and phone">
+                            <IconButton aria-label={`Edit ${s.email}`} onClick={() => setEditingSigner(editingSigner === s.email ? null : s.email)} sx={{ ...ROUND_BTN, width: 26, height: 26 }}>
+                              <LuPencil size={12} />
+                            </IconButton>
+                          </Tooltip>
                           <IconButton
                             aria-label={`Remove ${s.email}`} onClick={() => removeSigner(s.email)}
                             sx={{ ...ROUND_BTN, width: 26, height: 26, borderColor: '#f5c2c0', color: '#b42318', '&:hover': { bgcolor: '#fdecea' } }}
@@ -812,6 +867,15 @@ const AddSignersDialog = (props) => {
                             <FaTimes size={11} />
                           </IconButton>
                         </Box>
+                        {editingSigner === s.email && (
+                          <SignerEditor
+                            signer={s}
+                            otpAvailable={otpAvailability.available}
+                            otpMessage={otpAvailability.message}
+                            onCancel={() => setEditingSigner(null)}
+                            onSave={(phone) => updateSignerPhone(s.email, phone)}
+                          />
+                        )}
                       </Box>
                     );
                   })}
