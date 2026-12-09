@@ -43,6 +43,10 @@ const clickText = (text, sel = 'button, [role=tab], [role=button], a') => page.e
 }, text, sel);
 const bodyText = () => page.evaluate(() => document.body.innerText);
 
+// --- Sidebar: Back to DSS with the left arrow (as Back to EDMS) ---
+const back = await page.evaluate(() => { const el = [...document.querySelectorAll('nav button, nav [role=button], nav li, nav a')].find((e) => e.innerText.trim() === 'Back to DSS'); return { found: !!el, arrow: !!el?.querySelector('svg'), oldLabel: document.body.innerText.includes('Back home') }; });
+check(back.found && back.arrow && !back.oldLabel, 'sidebar reads Back to DSS, with its arrow');
+
 // --- Workflows ---
 check(await clickText('Workflows'), 'Workflows menu item found');
 await wait(1200);

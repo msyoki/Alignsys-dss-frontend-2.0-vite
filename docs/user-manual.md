@@ -28,6 +28,8 @@ You stay signed in while the browser tab is open. Closing the tab signs you out.
 
 ## The dashboard
 
+When the left menu is hidden, the Alignsys logo appears beside the menu button. Open or close the menu with the menu button or the small tab on its edge; it stays as you left it until you close the browser tab. On a phone or tablet the menu opens over the page: tap outside it to close it.
+
 The left menu has your document folders:
 
 | Folder | What's in it |
@@ -112,7 +114,7 @@ Open the account menu (your name, top right) for **My profile** and **Change pas
 
 ## For organisation admins
 
-Open **Administration** from the menu. On a phone, swipe the row of tabs sideways to see them all, and swipe a table sideways to see its other columns.
+Open **Administration** from the menu; **Back to DSS** at the top of its menu returns to your documents. On a phone, swipe the row of tabs sideways to see them all, and swipe a table sideways to see its other columns.
 
 | Section | What you can do |
 |---|---|

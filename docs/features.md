@@ -58,6 +58,8 @@ Keep this file current: add, change or remove an entry in the same change that a
 | Feature | Notes | Where |
 |---|---|---|
 | Inbox, Outbox, Completed, Voided, Saved for later, Trashed | Search, date filters, actions per document; 100 rows per page by default (every table in the app, admin ones included) | `components/dashboard/` |
+| System logo in the header | While the sidebar is closed (collapsed on desktop; phones start closed), the Alignsys logo sits beside the menu button; the page's name is kept only for screen readers. The organisation's logo on the right shows only if it uploaded one, a little smaller than the system logo | `components/layout/SystemLogo.jsx`, `components/layout/AppShell.jsx` |
+| Sidebar, as in EDMS | The dashboard's sidebar starts closed and the choice is remembered for the browser tab (`ss_sidebarOpen`). The edge tab (the bump) on the sidebar's edge opens and closes it on every screen size. Below 992px the sidebar slides over the page; the bump stays above the backdrop, and a tap outside also closes it. The header is 58px high (54px on phones), the same as EDMS | `components/layout/AppShell.jsx`, `pages/dashboards/Dashboard.jsx` |
 | Tables on a phone | The tables fill the screen below the header (scroll past the upload box to reach them); search, **Filters** and **Export** on one row; **Rows per page** stays in the footer | `pages/dashboards/Dashboard.jsx`, `styles/DataTable.css` |
 | Document details | Signers and status, activity, comments, preview, download | `dialogs/DocumentDetailsDialog.jsx` |
 | Signed document preview | Signed document and summary report | `dialogs/SignedDocumentPreviewDialog.jsx` |
@@ -69,6 +71,7 @@ Keep this file current: add, change or remove an entry in the same change that a
 
 | Feature | Notes | Where |
 |---|---|---|
+| Back to DSS | The first item in the admin and super admin sidebars returns to the dashboard, with the same left arrow as Back to EDMS in EDMS | `pages/dashboards/AdminDashboard.jsx`, `pages/dashboards/SuperAdminDashboard.jsx` |
 | On a phone | Admin and super admin tabs are one row you swipe sideways (the selected tab scrolls into view); tables scroll sideways inside their card and hide the column ⋮ menus | `hooks/useSelectedTabInView.js`, `styles/AdminDashboard.css`, `styles/DataTable.css` |
 | Users | Add, import (CSV), edit, roles, licences | `admin/Users.jsx`, `admin/ImportUsersDialog.jsx`, `dialogs/NewUserDialog.jsx` |
 | Organisation documents and their logs | Admin can manage signers | `admin/DocumentLogs.jsx`, `dialogs/AdminDocDetailsDialog.jsx` |

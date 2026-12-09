@@ -94,7 +94,7 @@
    is 24px top and bottom); the open file list shrinks and scrolls so the name and buttons
    always stay in view. On phones the page scrolls instead and the list caps at half the screen. */
 @media (min-width: 768px) {
-  .fu.is-files { max-height: calc(100dvh - 64px - 48px); min-height: 0; }
+  .fu.is-files { max-height: calc(100dvh - var(--header-height) - 48px); min-height: 0; }
 }
 .fu.is-files > * { flex: none; }
 .fu.is-files > .fu-card { flex: 0 1 auto; min-height: 0; }

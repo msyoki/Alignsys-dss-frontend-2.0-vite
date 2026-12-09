@@ -28,7 +28,7 @@ import OrganizationDocChart from '../../components/admin/DocumentStats';
 import ReportsOverview from '../../components/admin/ReportsOverview';
 import OtpLogs from '../../components/admin/OtpLogs';
 import useProfileEditor from '../../hooks/useProfileEditor';
-import { TiArrowBack } from 'react-icons/ti';
+import { LuArrowLeft } from 'react-icons/lu';
 import { FaChartLine, FaShieldAlt } from 'react-icons/fa';
 
 function CustomTabPanel({ children, value, index, fill = false, className = '', ...other }) {
@@ -319,10 +319,10 @@ function SuperAdminDashboard() {
           <AppShell
               caption="Super Admin Dashboard"
               orgName={user.company}
-              // Top: Back home and the organisation Admin dashboard, then this
+              // Top: Back to DSS and the organisation Admin dashboard, then this
               // dashboard's tabs in groups (same list as the tab bar).
               sections={[
-                  { key: 'home', label: 'Back home', icon: <TiArrowBack size={18} /> },
+                  { key: 'home', label: 'Back to DSS', icon: <LuArrowLeft size={16} /> },
                   { key: 'admin', label: 'Admin Dashboard', icon: <FaUserShield /> },
                   ...superTabGroups.flatMap((g) => [
                       { key: `h-${g.key}`, type: 'heading', label: g.label },
@@ -342,7 +342,7 @@ function SuperAdminDashboard() {
               onLogout={logoutUser}
               onOpenProfile={profile.openProfile}
               accountMenuItems={[profile.resetPasswordItem]}
-              headerExtra={<BrandLogo src={companylogo} alt="Organization logo" className="admin-topbar-logo" />}
+              headerExtra={companylogo ? <BrandLogo src={companylogo} alt="Organization logo" className="admin-topbar-logo" /> : null}
               mainSx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
           >
           <div className='admin-main'>

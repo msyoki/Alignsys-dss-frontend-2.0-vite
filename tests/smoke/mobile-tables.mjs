@@ -38,7 +38,7 @@ for (const [name, vp] of [['360x640', { width: 360, height: 640, isMobile: true,
     const tb = document.querySelector('.app-table .MuiDataGrid-toolbarContainer');
     const tops = tb ? [...tb.children].map((c) => Math.round(c.getBoundingClientRect().top)) : [];
     return {
-      col2: box('#col2').height, header: box('header')?.height || 64, vh: innerHeight,
+      col2: box('#col2').height, header: box('header')?.height, vh: innerHeight,
       rowsShown: [...document.querySelectorAll('.app-table .MuiDataGrid-row')].filter((r) => { const b = r.getBoundingClientRect(); const v = box('.app-table .MuiDataGrid-virtualScroller'); return b.bottom <= v.bottom + 1; }).length,
       toolbarOneRow: tops.length >= 3 && new Set(tops).size === 1,
       perPage: shown('.app-table .MuiTablePagination-input') && shown('.app-table .MuiTablePagination-selectLabel'),
@@ -47,7 +47,7 @@ for (const [name, vp] of [['360x640', { width: 360, height: 640, isMobile: true,
       browse: (() => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Select File/s from Device')?.getBoundingClientRect(); return !!b && b.height <= 40 && b.right <= innerWidth; })(),
     };
   });
-  check(`${name}: the tables fill the screen below the header`, Math.abs(m.col2 - (m.vh - 64)) <= 2, JSON.stringify(m));
+  check(`${name}: the tables fill the screen below the header`, Math.abs(m.col2 - (m.vh - m.header)) <= 2, JSON.stringify(m));
   check(`${name}: at least 5 rows in view`, m.rowsShown >= 5, String(m.rowsShown));
   check(`${name}: search, Filters and Export on one row`, m.toolbarOneRow);
   check(`${name}: Rows per page is shown`, m.perPage);

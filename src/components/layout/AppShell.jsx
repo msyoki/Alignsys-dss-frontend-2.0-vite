@@ -4,8 +4,9 @@ import {
 } from '@mui/material';
 import { FaBars, FaChevronDown, FaPen, FaCaretLeft, FaCaretRight, FaSignOutAlt, FaUserCircle } from 'react-icons/fa';
 import alignsysWhiteLogo from '../../images/ZFWHITE.webp';
+import SystemLogo from './SystemLogo';
 import {
-  BRAND, COMPACT_QUERY, HEADER_HEIGHT, NEUTRAL_COLORS, SIDEBAR_COLORS, SIDEBAR_WIDTH,
+  BRAND, COMPACT_QUERY, HEADER_HEIGHT, HEADER_HEIGHT_PHONE, NEUTRAL_COLORS, SIDEBAR_COLORS, SIDEBAR_WIDTH,
 } from './shellTheme';
 
 /** Look of a sidebar row. */
@@ -167,7 +168,7 @@ const AppShell = ({
       {/* Same height as the header, with a divider on the header's bottom border line. */}
       <Box
         sx={{
-          height: HEADER_HEIGHT,
+          height: { xs: HEADER_HEIGHT_PHONE, sm: HEADER_HEIGHT },
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
@@ -180,7 +181,7 @@ const AppShell = ({
         <img
           src={alignsysWhiteLogo}
           alt="Alignsys"
-          style={{ height: HEADER_HEIGHT - 32, maxWidth: 140, objectFit: 'contain', display: 'block' }}
+          style={{ height: 32, maxWidth: 140, objectFit: 'contain', display: 'block' }}
         />
       </Box>
 
@@ -278,7 +279,8 @@ const AppShell = ({
           PaperProps={{
             component: 'nav',
             'aria-label': navLabel,
-            sx: { ...sidebarSx, width: 'max-content', minWidth: SIDEBAR_WIDTH, maxWidth: '85vw', overflowX: 'hidden', border: 0 },
+            // Fixed width, as in EDMS, so the edge tab sits right against it.
+            sx: { ...sidebarSx, width: SIDEBAR_WIDTH, maxWidth: '85vw', overflowX: 'hidden', border: 0 },
           }}
         >
           {sidebarContent}
@@ -299,9 +301,9 @@ const AppShell = ({
         </Box>
       )}
 
-      {/* Desktop: tab on the sidebar's edge that collapses and expands it. */}
-      {!isCompact && (
-        <Tooltip title={open ? 'Minimize sidebar' : 'Expand sidebar'} placement="right">
+      {/* Tab on the sidebar's edge that collapses and expands it, on every screen size (as in EDMS).
+          On smaller screens it stays above the drawer's backdrop, so it can close it too. */}
+      <Tooltip title={open ? 'Minimize sidebar' : 'Expand sidebar'} placement="right">
           <Box
             component="button"
             type="button"
@@ -322,7 +324,7 @@ const AppShell = ({
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              zIndex: 1100,
+              zIndex: isCompact ? 1301 : 1100,
               clipPath: 'polygon(0% 0%, 100% 8px, 100% calc(100% - 8px), 0% 100%)',
               boxShadow: '2px 2px 5px rgba(0, 0, 0, 0.2)',
               transition: 'left 0.3s ease',
@@ -331,14 +333,13 @@ const AppShell = ({
           >
             {open ? <FaCaretLeft size={14} aria-hidden /> : <FaCaretRight size={14} aria-hidden />}
           </Box>
-        </Tooltip>
-      )}
+      </Tooltip>
 
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <Box
           component="header"
           sx={{
-            height: HEADER_HEIGHT,
+            height: { xs: HEADER_HEIGHT_PHONE, sm: HEADER_HEIGHT },
             boxSizing: 'border-box',
             flexShrink: 0,
             display: 'flex',
@@ -349,7 +350,7 @@ const AppShell = ({
             borderBottom: `1px solid ${NEUTRAL_COLORS.borderSubtle}`,
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, flex: '1 1 auto' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.75, sm: 1.25 }, minWidth: 0, flex: '1 1 auto' }}>
             <Tooltip title={open ? 'Hide menu' : 'Show menu'}>
               <IconButton
                 size="small"
@@ -360,18 +361,19 @@ const AppShell = ({
                 <FaBars size={20} />
               </IconButton>
             </Tooltip>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography
-                component="h1"
-                sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3, color: BRAND.primary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-              >
-                {caption}
-              </Typography>
-            </Box>
+            {/* The system logo while the sidebar (which has the Alignsys logo) is closed, on every screen
+                size. The page's name is already in the content, so it's only kept here for screen readers. */}
+            {!open && <SystemLogo />}
+            <Typography
+              component="h1"
+              sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}
+            >
+              {caption}
+            </Typography>
           </Box>
 
           {/* Right side: one pill with the organisation logo, greeting, avatar and menu arrow. */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1.5 }, flexShrink: 0, ml: { xs: 1, sm: 2 }, '& img': { maxWidth: { xs: 96, sm: 140 } } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1.5 }, flexShrink: 0, ml: { xs: 1, sm: 2 }, '& img': { maxWidth: { xs: 72, sm: 140 } } }}>
             <Box
               component="button"
               type="button"
@@ -396,10 +398,12 @@ const AppShell = ({
                 '&:focus-visible': { outline: `2px solid ${BRAND.primary}`, outlineOffset: 2 },
               }}
             >
-              {/* Organisation logo first, then a thin divider; the avatar + arrow stay together at the end. */}
+              {/* Organisation logo first (only one it uploaded: the Alignsys logo is beside the menu button),
+                  then a thin divider; the avatar + arrow stay together at the end. */}
               {headerExtra && (
                 <>
-                  <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', '& img': { height: 32, maxHeight: 32, padding: 0 } }}>
+                  {/* Slightly smaller than the system logo beside the menu button. */}
+                  <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', '& img': { height: { xs: 18, sm: 22 }, maxHeight: { xs: 18, sm: 22 }, width: 'auto', padding: 0 } }}>
                     {headerExtra}
                   </Box>
                   <Box component="span" aria-hidden sx={{ width: '1px', alignSelf: 'stretch', my: 0.5, bgcolor: NEUTRAL_COLORS.borderSubtle, flexShrink: 0 }} />

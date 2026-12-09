@@ -3,7 +3,7 @@ import '../../styles/Dashboard.css'
 import '../../styles/AdminDashboard.css'
 import useSelectedTabInView from '../../hooks/useSelectedTabInView'
 import { FaUserPlus, FaMobile, FaUserShield, FaTrashAlt, FaUser, FaFolderOpen, FaList, FaProjectDiagram, FaImages, FaCog } from 'react-icons/fa';
-import { LuCheck, LuEye, LuEyeOff, LuPencil, LuPlus, LuServer, LuShieldCheck, LuTrash2, LuUserCheck, LuUserPlus, LuUsers, LuX, LuChevronUp, LuChevronDown } from 'react-icons/lu';
+import { LuCheck, LuEye, LuEyeOff, LuPencil, LuPlus, LuServer, LuShieldCheck, LuTrash2, LuUserCheck, LuUserPlus, LuUsers, LuX, LuChevronUp, LuChevronDown, LuArrowLeft } from 'react-icons/lu';
 import AuthContext from '../../context/AuthContext'
 import axios from 'axios'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -14,7 +14,6 @@ import ActivityLogs from '../../components/admin/ActivityLogs'
 import OtpLogs from '../../components/admin/OtpLogs'
 import ReportsOverview from '../../components/admin/ReportsOverview'
 import useProfileEditor from '../../hooks/useProfileEditor'
-import { TiArrowBack } from 'react-icons/ti'
 import { FaShieldAlt, FaChartLine, FaGlobeAfrica } from 'react-icons/fa'
 import { companyLogoUrl } from '../../utils/companyLogo'
 import { isValidEmail } from '../../utils/email'
@@ -748,7 +747,7 @@ function AdminDashboard() {
                     // Top: Home; then the dashboard's tabs (same list as the tab bar); then
                     // actions on this page. Bottom (just above "Signed in as"): the other dashboard.
                     sections={[
-                        { key: 'home', label: 'Back home', icon: <TiArrowBack size={18} /> },
+                        { key: 'home', label: 'Back to DSS', icon: <LuArrowLeft size={16} /> },
                         ...adminTabGroups.flatMap((g) => [
                             { key: `h-${g.key}`, type: 'heading', label: g.label },
                             ...g.tabs.map((t) => ({ key: `tab-${t.index}`, label: t.label, icon: t.icon })),
@@ -784,7 +783,7 @@ function AdminDashboard() {
                     userName={[user.first_name, user.last_name].filter(Boolean).join(' ') || user.username}
                     avatarSrc={avatar}
                     onLogout={logoutUser}
-                    headerExtra={<BrandLogo src={companylogo} alt="Organization logo" className="admin-topbar-logo" />}
+                    headerExtra={companylogo ? <BrandLogo src={companylogo} alt="Organization logo" className="admin-topbar-logo" /> : null}
                     mainSx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
                 >
                     <div className='admin-main'>

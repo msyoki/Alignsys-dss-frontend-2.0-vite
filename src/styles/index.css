@@ -1,3 +1,7 @@
+/* The app header's height (layout/shellTheme.js HEADER_HEIGHT / HEADER_HEIGHT_PHONE), for page heights. */
+:root { --header-height: 58px; }
+@media (max-width: 599.98px) { :root { --header-height: 54px; } }
+
 
 
 /* body {
