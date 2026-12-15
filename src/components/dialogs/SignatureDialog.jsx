@@ -10,8 +10,9 @@ import {
 import { SignatureComponent } from '@syncfusion/ej2-react-inputs';
 import { getComponent } from '@syncfusion/ej2-base';
 import {
-    FaCheck, FaEraser, FaFileUpload, FaMapMarkerAlt, FaPenAlt, FaPlus, FaRegStar, FaStamp, FaTrashAlt,
+    FaEraser, FaFileUpload, FaMapMarkerAlt, FaPenAlt, FaStamp, FaTrashAlt,
 } from 'react-icons/fa';
+import { LuCheck, LuPlus, LuStar, LuTrash2 } from 'react-icons/lu';
 import axios from 'axios';
 import imageCompression from 'browser-image-compression';
 
@@ -128,6 +129,24 @@ const SignatureDialog = (props) => {
     // Kinds whose saved list has been loaded at least once while this page is open.
     // Those open instantly from the list we have (refreshed in the background).
     const loadedKinds = useRef({});
+    // Names saved while this page is open (lower case, per kind), so the suggested name for the
+    // next one never repeats one just saved, even before the saved list has refreshed.
+    const savedNames = useRef(new Set());
+    // The list of other saved items scrolls in its own box; fades show there is more above or below.
+    const listRef = useRef(null);
+    const [listEdges, setListEdges] = useState({ above: false, below: false });
+    const updateListEdges = () => {
+        const el = listRef.current;
+        const next = el
+            ? { above: el.scrollTop > 2, below: el.scrollTop + el.clientHeight < el.scrollHeight - 2 }
+            : { above: false, below: false };
+        setListEdges((prev) => (prev.above === next.above && prev.below === next.below ? prev : next));
+    };
+    useEffect(() => {
+        const frame = requestAnimationFrame(updateListEdges);
+        window.addEventListener('resize', updateListEdges);
+        return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', updateListEdges); };
+    });
 
     const defaultId = localDefaultId ?? savedItems.find(isDefaultItem)?.id ?? null;
     const defaultItem = savedItems.find((s) => s.id === defaultId) || null;
@@ -180,7 +199,7 @@ const SignatureDialog = (props) => {
             // Nothing saved yet: go straight to creating one.
             if (list.length === 0) {
                 setSelectedId(null);
-                openCreate(0);
+                openCreate([]);
                 return;
             }
             setSelectedId(def?.id ?? list[0]?.id ?? null);
@@ -208,8 +227,16 @@ const SignatureDialog = (props) => {
         props.setOpenDialogSignature(false);
     };
 
-    // Suggested name when saving a new one ("Signature 2"), so "Save" can stay on.
-    const suggestedTitle = `${Kind} ${savedItems.length + 1}`;
+    // Suggested name when saving a new one ("Signature 2"), so "Save" can stay on: the next
+    // number not already used by a saved one (or one saved moments ago).
+    const nextTitle = (list = savedItems) => {
+        const used = new Set(list.map((x) => `${kind}:${(x.title || '').trim().toLowerCase()}`));
+        savedNames.current.forEach((n) => used.add(n));
+        let n = list.length + 1;
+        while (used.has(`${kind}:${Kind} ${n}`.toLowerCase())) n += 1;
+        return `${Kind} ${n}`;
+    };
+    const suggestedTitle = nextTitle();
 
     const goToTab = (next, { keepSave = false } = {}) => {
         const keep = keepSave && checked;
@@ -222,12 +249,12 @@ const SignatureDialog = (props) => {
     };
 
     // "Create new signature": Draw (or Upload for stamps), with "Save" on.
-    // `count` = how many are saved (to suggest "Signature 1", "Signature 2", ...).
-    const openCreate = (count = savedItems.length) => {
+    // `list` = the saved ones, to suggest the next free name ("Signature 1", "Signature 2", ...).
+    const openCreate = (list = savedItems) => {
         setView('create');
         goToTab(props.isStamp ? 'upload' : 'draw');
         setChecked(true);
-        setSignatureTitle(`${Kind} ${count + 1}`);
+        setSignatureTitle(nextTitle(list));
     };
 
     const backToChoose = () => {
@@ -290,11 +317,13 @@ const SignatureDialog = (props) => {
                 // default itself, so reload the list to get its id, then set it.
                 const isFirst = savedItems.length === 0;
                 const title = signaturetitle.trim();
+                savedNames.current.add(`${kind}:${title.toLowerCase()}`);
+                // Reload the list after every save, so it (and the next suggested name) is current.
                 axios.post(`${apiBase}/Create`, { email: props.signeremail, signature: dataUri, titile: title },
                     { headers: { 'Content-Type': 'application/json' } })
-                    .then(() => (isFirst ? loadSaved() : null))
+                    .then(() => loadSaved())
                     .then((list) => {
-                        if (!list || list.some(isDefaultItem)) return null;
+                        if (!isFirst || !list || list.some(isDefaultItem)) return null;
                         const created = list.length === 1 ? list[0] : list.find((s) => s.title === title);
                         return created ? putDefault(created.id).then(() => loadSaved()) : null;
                     })
@@ -397,7 +426,7 @@ const SignatureDialog = (props) => {
             if (localDefaultId === toDelete.id) setLocalDefaultId(null);
             const data = await loadSaved();
             // That was the last one: go straight to creating a new one.
-            if (data && data.length === 0) openCreate(0);
+            if (data && data.length === 0) openCreate([]);
             if (selectedId === toDelete.id) {
                 const list = data || [];
                 setSelectedId(list.find(isDefaultItem)?.id ?? list[0]?.id ?? null);
@@ -484,7 +513,7 @@ const SignatureDialog = (props) => {
     // ── Pieces ─────────────────────────────────────────────────────────────
     const savedImage = (item, alt) => (
         <Box component="img" src={toDataUri(item.signature)} alt={alt}
-            sx={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' }} />
+            sx={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
     );
 
     // Email and date/time stamps added to signatures (not stamps).
@@ -504,7 +533,8 @@ const SignatureDialog = (props) => {
         </Box>
     );
 
-    const placingOn = props.clickedSignatureBox
+    // Replace / Customise choose the pages after the signature, so there's nothing to show yet.
+    const placingOn = props.pagesChosenAfter ? null : props.clickedSignatureBox
         ? 'Assigned areas'
         : props.multipage ? 'All pages' : 'Current page';
 
@@ -544,12 +574,15 @@ const SignatureDialog = (props) => {
     // One screen to choose: the default (if any), the other saved items, or create a new one.
     const busy = loading || Boolean(placingId);
     const others = defaultItem ? savedItems.filter((s) => s.id !== defaultId) : savedItems;
+    const listScrolls = listEdges.above || listEdges.below;
 
     const topRow = (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 2, rowGap: 0.5 }}>
-            <Typography component="div" sx={{ fontSize: 13, color: '#4b5563', display: 'flex', alignItems: 'center', gap: 1 }}>
-                Placing on <StatusChip tone="info">{placingOn}</StatusChip>
-            </Typography>
+            {placingOn && (
+                <Typography component="div" sx={{ fontSize: 13, color: '#4b5563', display: 'flex', alignItems: 'center', gap: 1 }}>
+                    Placing on <StatusChip tone="info">{placingOn}</StatusChip>
+                </Typography>
+            )}
             {stampOptions && <Box sx={{ ml: { sm: 'auto' } }}>{stampOptions}</Box>}
         </Box>
     );
@@ -571,6 +604,86 @@ const SignatureDialog = (props) => {
         </Box>
     );
 
+    const binButton = (item, name) => (
+        <Tooltip title="Delete">
+            <span>
+                <IconButton
+                    onClick={() => setToDelete(item)}
+                    disabled={busy}
+                    aria-label={`Delete ${name}`}
+                    size="small"
+                    sx={{ width: 34, height: 34, borderRadius: '8px', color: '#9aa3b2', '&:hover': { color: '#b42318', bgcolor: '#fdeeec' } }}
+                >
+                    <LuTrash2 size={16} />
+                </IconButton>
+            </span>
+        </Tooltip>
+    );
+
+    // One card per saved item: name, preview, action and bin. The default comes first, outlined,
+    // with "Use default"; the others have "Set as default". Tapping the name or preview places it.
+    // Phones: the bin sits top right, then the preview and the action run full width.
+    const savedCard = (item, isDef) => {
+        const name = item.title || `Untitled ${kind}`;
+        const place = isDef ? () => placeSaved(item) : () => placeFromList(item);
+        return (
+            <Box component={isDef ? 'div' : 'li'} key={item.id} sx={{
+                position: 'relative', display: 'flex', flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: { xs: 'stretch', sm: 'center' }, gap: { xs: 1, sm: 1.5 },
+                p: { xs: 1.25, sm: '10px 10px 10px 14px' }, borderRadius: '12px',
+                border: isDef ? `1.5px solid ${BRAND.primary}` : '1px solid #e5e7eb',
+                bgcolor: isDef ? '#f4f8ff' : '#fff',
+                boxShadow: isDef ? '0 4px 14px rgba(39, 87, 170, 0.14)' : 'none',
+                transition: 'border-color 0.15s ease, background-color 0.15s ease',
+                ...(!isDef && { '&:hover': { borderColor: '#9db7e6', bgcolor: '#f7faff' } }),
+            }}>
+                <ButtonBase
+                    onClick={place}
+                    disabled={busy}
+                    aria-label={`Place ${name}`}
+                    sx={{
+                        flex: 1, minWidth: 0, display: 'flex', flexDirection: { xs: 'column', sm: 'row' },
+                        alignItems: { xs: 'stretch', sm: 'center' }, gap: { xs: 1, sm: 1.5 }, textAlign: 'left', borderRadius: '8px',
+                    }}
+                >
+                    <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.5, pr: { xs: 5, sm: 0 } }}>
+                        <Typography noWrap title={name} sx={{ maxWidth: '100%', fontSize: 13.5, fontWeight: 500, color: '#111827' }}>{name}</Typography>
+                        {isDef && (
+                            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 10.5, fontWeight: 500, lineHeight: 1.4, color: '#fff', bgcolor: BRAND.primary, borderRadius: '99px', px: 1, py: 0.25 }}>
+                                <LuStar size={10} fill="currentColor" aria-hidden />Default
+                            </Box>
+                        )}
+                    </Box>
+                    {placingId === item.id
+                        ? <Box sx={{ width: { xs: '100%', sm: 200 }, height: { xs: 96, sm: 76 }, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CircularProgress size={18} aria-label="Placing" /></Box>
+                        : previewBox(item, {
+                            width: { xs: '100%', sm: 200 }, height: { xs: 96, sm: 76 },
+                            // A faint grey behind the others, so a white signature still shows.
+                            bgcolor: isDef ? '#fff' : '#fafbfc', borderColor: isDef ? '#d5e0f3' : '#e5e7eb',
+                        })}
+                </ButtonBase>
+                {isDef ? (
+                    <PrimaryButton onClick={place} loading={loading && !placingId} disabled={busy} startIcon={<LuCheck />} aria-label={`Use default ${kind}`} sx={{ flexShrink: 0, minHeight: { xs: 44, sm: 38 }, minWidth: { sm: 140 } }}>
+                        Use default
+                    </PrimaryButton>
+                ) : (
+                    <Button
+                        onClick={() => makeDefault(item)}
+                        disabled={busy || Boolean(settingDefaultId)}
+                        aria-label={`Set ${name} as your default ${kind}`}
+                        startIcon={settingDefaultId === item.id ? <CircularProgress size={14} /> : <LuStar size={14} />}
+                        sx={{ ...PILL_OUTLINE, flexShrink: 0, minHeight: { xs: 40, sm: 36 }, minWidth: { sm: 140 }, whiteSpace: 'nowrap' }}
+                    >
+                        Set as default
+                    </Button>
+                )}
+                <Box sx={{ position: { xs: 'absolute', sm: 'static' }, top: 6, right: 6, flexShrink: 0 }}>
+                    {binButton(item, name)}
+                </Box>
+            </Box>
+        );
+    };
+
     const renderChoose = () => (
         <DialogContent sx={{ px: { xs: 2, sm: 3 }, pt: '18px !important', pb: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {topRow}
@@ -589,93 +702,41 @@ const SignatureDialog = (props) => {
                 </Box>
             ) : (
                 <>
-                    {defaultItem && (
-                        <Box sx={{
-                            display: 'flex', flexDirection: { xs: 'column-reverse', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, gap: 1.5,
-                            p: 1.5, border: `1.5px solid ${BRAND.primary}`, borderRadius: '12px', bgcolor: '#f4f8ff',
-                        }}>
-                            <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-                                <PrimaryButton onClick={() => placeSaved(defaultItem)} loading={loading && !placingId} disabled={busy} startIcon={<FaCheck />} sx={{ minHeight: 44 }}>
-                                    Use default {kind}
-                                </PrimaryButton>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0, justifyContent: { xs: 'center', sm: 'flex-start' } }}>
-                                    <Typography noWrap title={defaultItem.title} sx={{ fontSize: 12, color: '#5b6170', minWidth: 0 }}>
-                                        {defaultItem.title || `Untitled ${kind}`}
-                                    </Typography>
-                                    <Tooltip title="Delete">
-                                        <span>
-                                            <IconButton
-                                                onClick={() => setToDelete(defaultItem)}
-                                                disabled={busy}
-                                                aria-label={`Delete ${defaultItem.title || `default ${kind}`}`}
-                                                size="small"
-                                                sx={{ color: '#9aa3b2', p: 0.5, '&:hover': { color: '#b42318', bgcolor: '#fdeeec' } }}
-                                            >
-                                                <FaTrashAlt size={12} />
-                                            </IconButton>
-                                        </span>
-                                    </Tooltip>
-                                </Box>
-                            </Box>
-                            {previewBox(defaultItem, { width: { xs: '100%', sm: 170 }, height: { xs: 84, sm: 72 } })}
-                        </Box>
-                    )}
+                    {defaultItem && savedCard(defaultItem, true)}
 
                     {others.length > 0 && (
                         <>
-                            {orLine(defaultItem ? `or pick another ${kind}` : `Pick a ${kind}`)}
-                            <Box component="ul" aria-label={`Saved ${kind}s`} sx={{
-                                listStyle: 'none', m: 0, p: 0, border: '1px solid #e5e7eb', borderRadius: '12px',
-                                maxHeight: 206, overflowY: 'auto', scrollbarGutter: 'stable',
+                            {orLine(`${defaultItem ? `or use another ${kind}` : `Pick a ${kind}`} · ${others.length} saved`)}
+                            {/* About 4 cards tall (2½ on phones), then it scrolls, so the default above and
+                                "Create new" below stay put. The scrollbar sits in the dialog's side margin,
+                                so these cards line up with the default. */}
+                            <Box sx={{
+                                position: 'relative', mr: { xs: -1.5, sm: -1.75 }, display: 'flex', flexDirection: 'column',
+                                // On short laptop screens it shrinks further (to about 2 cards), so Create new stays in view.
+                                flexShrink: { xs: 0, sm: 1 }, minHeight: { sm: Math.min(others.length * 106, 190) },
                             }}>
-                                {others.map((item, i) => {
-                                    const name = item.title || `Untitled ${kind}`;
-                                    return (
-                                        <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'center', gap: 0.5, pr: 0.75, borderTop: i ? '1px solid #f1f3f6' : 'none', '&:hover': { bgcolor: '#f7faff' } }}>
-                                            {/* The row places this item */}
-                                            <ButtonBase
-                                                onClick={() => placeFromList(item)}
-                                                disabled={busy}
-                                                aria-label={`Place ${name}`}
-                                                sx={{ flex: 1, minWidth: 0, minHeight: 62, justifyContent: 'flex-start', gap: 1.5, py: 0.75, pl: 1.5, pr: 0.5, textAlign: 'left', borderRadius: '10px' }}
-                                            >
-                                                <Typography noWrap sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 500, color: '#111827' }}>{name}</Typography>
-                                                {placingId === item.id
-                                                    ? <Box sx={{ width: { xs: 96, sm: 124 }, display: 'flex', justifyContent: 'center' }}><CircularProgress size={18} aria-label="Placing" /></Box>
-                                                    : previewBox(item, { width: { xs: 96, sm: 124 }, height: 46 })}
-                                            </ButtonBase>
-                                            <Tooltip title="Make default">
-                                                <span>
-                                                    <IconButton
-                                                        onClick={() => makeDefault(item)}
-                                                        disabled={busy || Boolean(settingDefaultId)}
-                                                        aria-label={`Make ${name} your default ${kind}`}
-                                                        size="small"
-                                                        sx={{ color: '#9aa3b2', '&:hover': { color: '#c58a00', bgcolor: '#fff8e6' } }}
-                                                    >
-                                                        {settingDefaultId === item.id ? <CircularProgress size={16} /> : <FaRegStar size={15} />}
-                                                    </IconButton>
-                                                </span>
-                                            </Tooltip>
-                                            <Tooltip title="Delete">
-                                                <span>
-                                                    <IconButton
-                                                        onClick={() => setToDelete(item)}
-                                                        disabled={busy}
-                                                        aria-label={`Delete ${name}`}
-                                                        size="small"
-                                                        sx={{ color: '#9aa3b2', '&:hover': { color: '#b42318', bgcolor: '#fdeeec' } }}
-                                                    >
-                                                        <FaTrashAlt size={13} />
-                                                    </IconButton>
-                                                </span>
-                                            </Tooltip>
-                                        </Box>
-                                    );
-                                })}
+                                <Box aria-hidden sx={{
+                                    position: 'absolute', left: 0, right: { xs: 12, sm: 14 }, top: 0, height: 28, zIndex: 1, pointerEvents: 'none',
+                                    background: 'linear-gradient(#fff, rgba(255,255,255,0))',
+                                    opacity: listEdges.above ? 1 : 0, transition: 'opacity 0.15s ease',
+                                }} />
+                                <Box component="ul" ref={listRef} onScroll={updateListEdges} aria-label={`Saved ${kind}s`} sx={{
+                                    listStyle: 'none', m: 0, p: 0, pr: { xs: 1.5, sm: 1.75 }, display: 'flex', flexDirection: 'column', gap: 1,
+                                    flex: '1 1 auto', minHeight: 0, maxHeight: { xs: 300, sm: 378 }, overflowY: 'auto',
+                                    scrollbarWidth: 'thin', scrollbarColor: '#c4cad4 transparent',
+                                    '&::-webkit-scrollbar': { width: 6 },
+                                    '&::-webkit-scrollbar-thumb': { bgcolor: '#c4cad4', borderRadius: 6 },
+                                }}>
+                                    {others.map((item) => savedCard(item, false))}
+                                </Box>
+                                <Box aria-hidden sx={{
+                                    position: 'absolute', left: 0, right: { xs: 12, sm: 14 }, bottom: 0, height: 28, zIndex: 1, pointerEvents: 'none',
+                                    background: 'linear-gradient(rgba(255,255,255,0), #fff)',
+                                    opacity: listEdges.below ? 1 : 0, transition: 'opacity 0.15s ease',
+                                }} />
                             </Box>
-                            <Typography sx={{ mt: -1.25, fontSize: 12, color: '#6b7280' }}>
-                                Tap one to place it. The star makes it your default.
+                            <Typography sx={{ mt: -1, fontSize: 12, color: '#6b7280' }}>
+                                Tap a {kind} to place it.{listScrolls && ' Scroll for more.'}
                             </Typography>
                         </>
                     )}
@@ -687,7 +748,7 @@ const SignatureDialog = (props) => {
             <Button
                 onClick={() => openCreate()}
                 disabled={busy}
-                startIcon={<FaPlus size={12} />}
+                startIcon={<LuPlus size={15} />}
                 sx={{ ...PILL_OUTLINE, minHeight: 44, alignSelf: 'center', minWidth: { xs: '100%', sm: 260 } }}
             >
                 {props.isStamp ? 'Upload a new stamp' : 'Create new signature'}

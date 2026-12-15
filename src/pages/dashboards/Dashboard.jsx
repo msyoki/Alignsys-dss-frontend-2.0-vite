@@ -19,6 +19,7 @@ import { readDraft } from '../../utils/addSignersDraft';
 import CommentsDialog from '../../components/dialogs/CommentsDialog.jsx';
 import ProfileDialog from '../../components/dialogs/ProfileDialog.jsx';
 import { effectiveTimeZone } from '../../utils/datetime';
+import { describeUploadError } from '../../utils/uploadError';
 import PreviewerDialog from '../../components/dialogs/SignedDocumentPreviewDialog.jsx';
 import FileUpload from '../../components/dashboard/FileUpload.jsx';
 import Complete from '../../components/dashboard/Complete'
@@ -406,14 +407,22 @@ function Dashboard() {
     }
 
 
+    // A failed upload shows in the upload panel (not a browser alert): a short title, the file(s)
+    // and what to do, from the API response. Cleared when an upload starts, or the files or name change.
+    const [uploadError, setUploadError] = useState(null); // { action, cause, title, reason, fileLabel, size }
+    useEffect(() => { setUploadError(null); }, [files, title]);
+    const failUpload = (action, error) => setUploadError({ action, ...describeUploadError(error, files || [], action, title) });
+    const noFiles = (action) => setUploadError({ action, cause: 'noFiles', title: 'Add a file first', reason: 'Choose at least one file to upload.' });
+
     const selfSign = async () => {
+        setUploadError(null);
         setLoadingMsg('Preparing your document for signing…');
         setUploadPct(0);
         setLoadingMini(true);
 
         try {
             if (!files || files.length === 0) {
-                alert("Please select at least one file to upload");
+                noFiles('selfSign');
                 setLoadingMini(false);
                 return;
             }
@@ -467,18 +476,19 @@ function Dashboard() {
                     },
                 });
             } else {
-                alert("File upload failed");
+                failUpload('selfSign', null);
                 setLoadingMini(false);
             }
         } catch (error) {
             console.error("Upload error:", error);
-            alert(error.response?.data?.error || "An error occurred during upload");
+            failUpload('selfSign', error);
             setLoadingMini(false);
         }
     };
 
 
     const mailtoSigners = async () => {
+        setUploadError(null);
         setLoadingMsg('Preparing your document for signers…');
         setUploadPct(0);
         setLoadingMini(true);
@@ -486,7 +496,7 @@ function Dashboard() {
 
         try {
             if (!files || files.length === 0) {
-                alert("Please select at least one file to upload");
+                noFiles('mailtoSigners');
                 setLoadingMini(false);
                 return;
             }
@@ -547,11 +557,11 @@ function Dashboard() {
                 setFiles([]);
                 setTitle(''); // ✅ Reset title state after successful upload
             } else {
-                alert("File upload failed");
+                failUpload('mailtoSigners', null);
             }
         } catch (error) {
             console.error("Upload error:", error);
-            alert(error.response?.data?.error || "An error occurred during upload");
+            failUpload('mailtoSigners', error);
         } finally {
             setLoadingMini(false);
         }
@@ -565,6 +575,7 @@ function Dashboard() {
 
 
     const saveToMyFolder = async () => {
+        setUploadError(null);
         setLoadingMsg('Saving your document…');
         setUploadPct(0);
         setLoadingMini(true);
@@ -572,7 +583,7 @@ function Dashboard() {
 
         try {
             if (!files || files.length === 0) {
-                alert("Please select at least one file to upload");
+                noFiles('saveToMyFolder');
                 setLoadingMini(false);
                 return;
             }
@@ -608,9 +619,12 @@ function Dashboard() {
                 setUploadedFileUrl(fileurl);
                 setFiles([]); // Clear selected files after upload
             } else {
-                alert("File upload failed");
+                failUpload('saveToMyFolder', null);
             }
         } catch (error) {
+            // Used to fail silently.
+            console.error("Upload error:", error);
+            failUpload('saveToMyFolder', error);
             setLoadingMini(false);
         } finally {
             setLoadingMini(false);
@@ -826,6 +840,9 @@ function Dashboard() {
                                                     selfSign={selfSign}
                                                     mailtoSigners={mailtoSigners}
                                                     saveToMyFolder={saveToMyFolder}
+                                                    uploadError={uploadError}
+                                                    onRetryUpload={() => ({ selfSign, mailtoSigners, saveToMyFolder })[uploadError?.action]?.()}
+                                                    onDismissUploadError={() => setUploadError(null)}
                                                 />
                                             </div>
                                         )}

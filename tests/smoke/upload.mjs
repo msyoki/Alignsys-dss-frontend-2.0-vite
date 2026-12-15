@@ -42,7 +42,7 @@ page.on('request', (r) => {
   r.respond({ status: 200, contentType: 'application/json', headers: h, body });
 });
 const errors = []; page.on('pageerror', (e) => errors.push(e.message.slice(0, 160)));
-page.on('dialog', (d) => d.dismiss()); // the dashboard alerts the test's failed upload
+page.on('dialog', (d) => d.dismiss()); // none expected: a failed upload shows in the panel (see upload-error.mjs)
 await page.evaluateOnNewDocument((t) => sessionStorage.setItem('authTokens', JSON.stringify(t)), tokens);
 // Record what each upload sends (the test browser doesn't expose multipart bodies).
 await page.evaluateOnNewDocument(() => {
@@ -102,6 +102,19 @@ check('opening the list shows the rows numbered in merge order', order === '1,2'
 // Send to others: uploads both files and shows progress
 await page.type('.fu-name input', 'Supply agreement');
 await page.screenshot({ path: 'tests/smoke/shots/upload-ready.png' });
+{ let b = await page.evaluate(() => {
+    const panel = document.querySelector('.fu').getBoundingClientRect();
+    const els = [...document.querySelectorAll('.fu-actions button')];
+    const btns = els.map((x, i) => { const r = x.getBoundingClientRect(); return { w: Math.round(r.width), l: Math.round(r.left - panel.left), r: Math.round(panel.right - r.right), h: Math.round(r.height), gap: i ? Math.round(r.top - els[i - 1].getBoundingClientRect().bottom) : Math.round(r.top - document.querySelector('.fu-actions-title').getBoundingClientRect().bottom) }; });
+    const t = document.querySelector('.fu-actions-title');
+    btns.title = { text: t?.innerText, above: Math.round(t.getBoundingClientRect().top - document.querySelector('.fu-name').getBoundingClientRect().bottom) };
+    return { btns, title: btns.title };
+  });
+  const title = b.title; b = b.btns;
+  const same = b.every((x) => x.w === b[0].w);
+  check('the four buttons: one width (240–300px), centred, labels on one line', same && b[0].w >= 240 && b[0].w <= 300 && b.every((x) => Math.abs(x.l - x.r) <= 2 && x.h === 36), JSON.stringify(b));
+  check('a heading over the buttons, 24px below the name field', title.text === 'What would you like to do next?' && title.above === 24, JSON.stringify(title));
+  check('10px from the heading to the first button, 12px between them', b[0].gap === 10 && b.slice(1).every((x) => x.gap === 12), JSON.stringify(b.map((x) => x.gap))); }
 await clickButton('I want to send to others to sign');
 await wait(800);
 check('preparing view shows the steps', await has('Uploading 2 files') && await has('Converting to PDF and merging'));
@@ -110,7 +123,7 @@ check('files are locked while preparing', !(await page.$('[aria-label^="Remove "
   const fields = (sent[0] || []).join(' | ');
   check('one upload with both files and the name', uploads.length === 1 && sent.length === 1 && fields.includes('formFile=Sample.pdf') && fields.includes('formFile=Schedule A.docx') && fields.includes('Supply agreement') && !fields.includes('Site photos.zip'), fields); }
 releaseUpload?.(); await wait(800);
-check('after a failed upload the files are still there', await has('2 files → one PDF'));
+check('after a failed upload the files are still there, with the reason in the panel', await has('2 files → one PDF') && await has('A problem on our side'));
 
 // Ten files with the list open on a short screen: the buttons stay in view, the list scrolls
 await pick(...Array(8).fill(pdf));

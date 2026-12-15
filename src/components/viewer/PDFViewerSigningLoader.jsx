@@ -47,6 +47,9 @@ function PDFViewerSigningLoader(props) {
     const [landscape, setLandscape] = useState(false)
     const [isRotated, setIsRotated] = useState(false);
     const [pendingMultipage, setPendingMultipage] = useState(false);
+    // Replace / Customise signature: the signature is chosen first, then the pages.
+    const [chooseFirst, setChooseFirst] = useState(false);
+    const [pendingImage, setPendingImage] = useState(null); // the chosen signature, held until the pages are picked
     const [loadingPercentage, setLoadingPercentage] = useState(0);
     const [windowWidth, setWindowWidth] = useState(window.innerWidth);
     const [openDialogSignBoxes, setOpenDialogSignBoxes] = useState(false)
@@ -202,7 +205,8 @@ function PDFViewerSigningLoader(props) {
      * Sign (and the signer's "Sign here" boxes): after choosing where it goes,
      * the signature is placed in one click when possible (see SignatureDialog).
      * mode "choose" always opens the signature dialog: "Customize signature", and
-     * "Replace Signature" once one is placed (unchanged behaviour).
+     * "Replace Signature" once one is placed. There the signature is chosen first and
+     * "current page or all pages" is asked afterwards (see placeSignature).
      */
     function handleSign(modeArg) {
         const mode = typeof modeArg === 'string' ? modeArg : (hasSignature ? 'choose' : 'auto');
@@ -219,9 +223,22 @@ function PDFViewerSigningLoader(props) {
         // console.log(props.signerAnnotations);
 
         if (props.signerAnnotations && props.signerAnnotations.length > 0) { // Check if the list is defined and not empty
+            setChooseFirst(false);
             props.setClickedSignatureBox(true);
             props.SignSignatureBoxes();
+        } else if (mode === 'choose') {
+            // Replace / Customise: the signature dialog first; the pages are asked once it's chosen.
+            setChooseFirst(true);
+            props.newSignature();
+            props.setSinglepage(false);
+            props.setMultipage(false);
+            props.setAllPgebtnCssClass('e-custom-light');
+            props.setOnePgebtnCssClass('e-custom-light');
+            props.setSigningPadDisabled(true);
+            props.setAddSignature(false);
+            props.setOpenDialogSignature(true);
         } else {
+            setChooseFirst(false);
             props.newSignature();
             setOpenSignatureOptions(true);
             props.setSinglepage(false);
@@ -243,6 +260,7 @@ function PDFViewerSigningLoader(props) {
         }
 
         setIsStamp(true);
+        setChooseFirst(false);
         setPickerMode('choose');
         props.newSignature();
         props.setSinglepage(false);
@@ -279,19 +297,44 @@ function PDFViewerSigningLoader(props) {
         // }
 
 
-        // Set signature type and base64 string
-
-        setSelectedTool('image')
-        // console.log(combinedBase64String)
-        setCustomImage(combinedBase64String)
         if (annotations) {
             setSignatureHasAnnotations(true)
         }
         else {
             setSignatureHasAnnotations(false)
         }
+        // Replace / Customise: now that the signature is chosen, ask where it goes. It only
+        // follows the pointer once an option is picked and that dialog has closed.
+        if (chooseFirst && !isStamp && !props.clickedSignatureBox) {
+            setPendingImage(combinedBase64String);
+            setOpenSignatureOptions(true);
+            return;
+        }
 
+        // Set signature type and base64 string
+        setSelectedTool('image')
+        setCustomImage(combinedBase64String)
+    };
 
+    // After choosing first: put it on the current page or on all pages (the signature is already chosen).
+    const choosePagesAfter = (allPages) => {
+        props.setMultipage(allPages);
+        props.setSinglepage(!allPages);
+        props.setAllPgebtnCssClass(allPages ? 'e-custom-primary' : 'e-custom-light');
+        props.setOnePgebtnCssClass(allPages ? 'e-custom-light' : 'e-custom-primary');
+        setChooseFirst(false);
+        // It follows the pointer once the dialog has finished closing (its fade is ~225 ms).
+        const image = pendingImage;
+        setPendingImage(null);
+        setTimeout(() => {
+            setSelectedTool('image');
+            setCustomImage(image);
+        }, 250);
+    };
+    // Closing "where should it go" after choosing cancels placing it.
+    const cancelChooseFirst = () => {
+        setPendingImage(null);
+        setChooseFirst(false);
     };
 
     const placeSignatureAgain = async () => {
@@ -367,8 +410,9 @@ function PDFViewerSigningLoader(props) {
                 setOpen={setOpenSignatureOptions}
                 onepagebtncssclass={props.onepagebtncssclass}
                 allpagebtncssclass={props.allpagebtncssclass}
-                signonePage={props.signonePage}
-                signAllpages={props.signAllpages}
+                signonePage={chooseFirst ? () => choosePagesAfter(false) : props.signonePage}
+                signAllpages={chooseFirst ? () => choosePagesAfter(true) : props.signAllpages}
+                onCancel={chooseFirst ? cancelChooseFirst : undefined}
                 isStamp={isStamp}
                 numPages={numPages}
                 docname={props.docname}
@@ -410,6 +454,7 @@ function PDFViewerSigningLoader(props) {
                 setOpenDialogSignBoxes={setOpenDialogSignBoxes}
                 clickedSignatureBox={props.clickedSignatureBox}
                 multipage={props.multipage}
+                pagesChosenAfter={chooseFirst}
             />
 
             <div className="row bg-white shadow-lg p-2 align-items-center signing-toolbar">

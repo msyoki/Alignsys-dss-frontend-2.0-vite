@@ -2,14 +2,15 @@ import * as React from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import { Box, ButtonBase, Typography } from '@mui/material';
-import { FaInfoCircle, FaSignature, FaStamp } from 'react-icons/fa';
+import { FaSignature, FaStamp } from 'react-icons/fa';
 
 import { DialogHeader } from '../common/dialogKit';
 import { BRAND } from '../layout/shellTheme';
 
 /*
- * First step of Sign / Stamp: put it on the current page or on all pages.
- * Next comes the signature dialog (it offers the default signature first).
+ * Sign / Stamp: put it on the current page or on all pages. For Sign and Stamp this is the
+ * first step and the signature dialog comes next. For Replace and Customise signature it
+ * comes after the signature is chosen, and closing it cancels (props.onCancel).
  */
 
 // A page outline with a small signature bar in the corner.
@@ -65,7 +66,10 @@ function SigningOptionDialog(props) {
     props.signAllpages();
   };
 
-  const handleClose = () => props.setOpen(false);
+  const handleClose = () => {
+    props.setOpen(false);
+    props.onCancel?.();
+  };
 
   return (
     <Dialog open={!!props.open} onClose={handleClose} fullWidth maxWidth="xs" aria-labelledby="signing-option-title"
@@ -98,10 +102,6 @@ function SigningOptionDialog(props) {
           />
         </Box>
 
-        <Typography component="p" sx={{ m: 0, display: 'flex', alignItems: 'flex-start', gap: 1, px: 1.5, py: 1.25, borderRadius: '8px', bgcolor: '#f3f5f8', fontSize: 12, lineHeight: 1.45, color: '#4b5563' }}>
-          <FaInfoCircle size={13} color={BRAND.primary} aria-hidden style={{ flexShrink: 0, marginTop: 1 }} />
-          Next you can use your default {kind} or choose another one.
-        </Typography>
       </DialogContent>
     </Dialog>
   );

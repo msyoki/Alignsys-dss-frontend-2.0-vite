@@ -4,7 +4,9 @@
 //   files / setFiles ([{ file, id }]), title / setTitle (name of the merged PDF),
 //   selfSign, mailtoSigners, saveToMyFolder (the three actions), loading, loadingMessage,
 //   uploadProgress (0–100, the request upload; conversion and merging happen on the server),
-//   firstName (optional, for the greeting above the drop area).
+//   firstName (optional, for the greeting above the drop area),
+//   uploadError ({ title, fileLabel, size, reason, cause } when the last upload failed), onRetryUpload, onDismissUploadError:
+//   the failure shows as a card under the heading, with Try again (same action) and ✕ to dismiss.
 // Files that can't be used (type or size) are listed with the reason but never added to
 // `files`, so they are never uploaded. While this panel is shown, files can be dropped
 // anywhere on the page. On wider screens the panel never grows past the screen: the open
@@ -15,7 +17,7 @@ import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSe
 import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
-  LuArchive, LuCheck, LuChevronDown, LuEye, LuGripVertical, LuMail, LuPenLine, LuPlus, LuUpload, LuX,
+  LuArchive, LuCheck, LuChevronDown, LuEye, LuGripVertical, LuMail, LuPenLine, LuPlus, LuRotateCw, LuTriangleAlert, LuUpload, LuX,
 } from 'react-icons/lu';
 import UploadPreviewDialog from '../dialogs/UploadPreviewDialog.jsx';
 import { PILL } from '../common/pillButton';
@@ -156,6 +158,7 @@ function FileUpload(props) {
   const converting = files.some((f) => !/\.pdf$/i.test(f.file.name));
   // A file that can't be used keeps the list open so its reason shows.
   const open = listOpen || rejected.length > 0;
+  const failed = !loading && !!props.uploadError;
   const run = (action) => () => { if (!blocked && !loading) props[action]?.(); };
   const names = [...files.map((f) => f.file.name), ...rejected.map((r) => r.file.name)];
 
@@ -264,7 +267,7 @@ function FileUpload(props) {
 
       <div className="fu-head">
         <div>
-          <div className="fu-eyebrow">{loading ? 'Preparing' : blocked ? 'Check your files' : 'Ready'}</div>
+          <div className={`fu-eyebrow${failed ? ' is-error' : ''}`}>{loading ? 'Preparing' : failed ? 'Upload failed' : blocked ? 'Check your files' : 'Ready'}</div>
           <h2 className="fu-title">
             {loading ? (props.loadingMessage || 'Getting your document ready…')
               : files.length > 1 ? `${files.length} files → one PDF`
@@ -278,6 +281,42 @@ function FileUpload(props) {
           </Button>
         )}
       </div>
+
+      {/* The last upload failed, kept compact: title with Try again and ✕, then the file and its
+          size, then what to do (from the API response). Try again repeats the same action. */}
+      {failed && (
+        <Box role="alert" sx={{ p: '8px 8px 9px 12px', borderRadius: '10px', border: '1px solid #f3c2bd', bgcolor: '#fff6f5', flexShrink: 0 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minHeight: 28 }}>
+            <LuTriangleAlert size={15} aria-hidden style={{ flexShrink: 0, color: '#b42318' }} />
+            <Box component="h3" sx={{ m: 0, flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 600, color: '#7a1d14', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {props.uploadError.title}
+            </Box>
+            {props.uploadError.cause !== 'noFiles' && (
+              <Button size="small" startIcon={<LuRotateCw size={12} />} onClick={() => props.onRetryUpload?.()}
+                sx={{ ...PILL, flexShrink: 0, minHeight: 28, height: 28, px: 1.25, fontSize: '12.5px', fontWeight: 600, color: '#b42318', '&:hover': { bgcolor: '#fde4e1' }, '& .MuiButton-startIcon': { mr: 0.5 } }}>
+                Try again
+              </Button>
+            )}
+            <Tooltip title="Dismiss">
+              <IconButton size="small" aria-label="Dismiss" onClick={() => props.onDismissUploadError?.()}
+                sx={{ flexShrink: 0, p: 0.5, color: '#a8726b', '&:hover': { bgcolor: '#fde4e1', color: '#7a1d14' } }}>
+                <LuX size={15} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+          <Box sx={{ pl: '21px', pr: 0.5 }}>
+            {props.uploadError.fileLabel && (
+              <Box title={props.uploadError.fileLabel} sx={{ display: 'flex', gap: 0.75, minWidth: 0, fontSize: 12, color: '#475467' }}>
+                <Box component="span" sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{props.uploadError.fileLabel}</Box>
+                <Box component="span" sx={{ flexShrink: 0, fontWeight: 600, color: props.uploadError.cause === 'tooLarge' ? '#b42318' : '#667085' }}>{props.uploadError.size}</Box>
+              </Box>
+            )}
+            <Box component="p" sx={{ m: '2px 0 0', fontSize: 12, lineHeight: 1.4, color: '#5b3a36' }}>
+              {props.uploadError.reason}
+            </Box>
+          </Box>
+        </Box>
+      )}
 
       {/* Collapsible file list: one line when closed; open, it takes only the room left */}
       <div className={`fu-card${open ? ' is-open' : ''}`}>
@@ -351,11 +390,12 @@ function FileUpload(props) {
           <div className="fu-steps-note">This can take a moment for large or several files.</div>
         </div>
       ) : (
-        <div className="fu-actions">
+        <div className="fu-actions" role="group" aria-labelledby="fu-actions-title">
+          <h3 className="fu-actions-title" id="fu-actions-title">What would you like to do next?</h3>
           {ACTIONS.map(({ key, label, Icon, tone, onClick }) => (
             <Button key={key} variant={toneSx[tone].variant} disableElevation onClick={onClick}
               disabled={key !== 'cancel' && blocked} startIcon={<Icon size={15} />}
-              sx={{ ...PILL, width: '100%', minHeight: 36, height: 36, px: 2, justifyContent: 'flex-start', fontSize: '13px', fontWeight: 500, boxShadow: 'none', '& .MuiButton-startIcon': { mr: 1 }, ...toneSx[tone].sx }}>
+              sx={{ ...PILL, width: '100%', minHeight: 36, height: 36, px: 2, justifyContent: 'center', fontSize: '13px', fontWeight: 500, boxShadow: 'none', '& .MuiButton-startIcon': { mr: 1 }, ...toneSx[tone].sx }}>
               {label}
             </Button>
           ))}

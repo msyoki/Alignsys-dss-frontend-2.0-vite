@@ -89,14 +89,16 @@ The backend addresses are read in [`src/config/env.js`](src/config/env.js), and 
 | Test | Covers |
 |---|---|
 | `routes.mjs` | Every route renders for a signed-out user, a user, an organisation admin and a super admin, with no errors |
-| `signature-dialog.mjs` | Choosing, creating, making default and deleting saved signatures |
+| `sign-order.mjs` | Customize and Replace Signature: the signature dialog first, then current page or all pages, the signature only follows the pointer once an option is picked and that dialog has closed, and closing it cancels; Sign and Stamp ask where first; no line under the options |
+| `signature-dialog.mjs` | Choosing, creating, making default and deleting saved signatures; one card each (default first with Use default, the others with Set as default and a bin) on desktop and a 360px phone; previews 200 × 76; after saving one, coming back suggests the next name, not the one just used; with 5 saved the list scrolls on a 1366 × 768 laptop with Create new in view; with 10 saved the others scroll in a box about 4 cards tall (2½ on a phone) with the count, "Scroll for more", fades top and bottom, and previews lined up with the default |
 | `placing-toolbar.mjs` | Toolbar while placing a signature, Place again, Cancel |
 | `multipage.mjs` | Signing every page: proceed, Abort, the dialog can't be dismissed by accident |
 | `delete-in-viewer.mjs` | Deleting a placed signature through the confirmation dialog, with its location |
 | `delete-dialog.mjs` | Delete dialog for signatures, stamps and text |
 | `slide-dialogs.mjs` | Dialogs that use the shared slide-up animation open and close |
 | `admin-settings.mjs` | Admin Workflows (pick, signers, Create tab) and Email (SMTP) panels, the SMTP confirm dialog |
-| `upload.mjs` | Upload panel: choose files, unusable file listed and not uploaded (list opens, only cancel works), whole-page drop, collapsible list and merge order, name, the four buttons, upload progress, 10 files on a short screen keep the buttons in view, cancel & upload again |
+| `upload-error.mjs` | A failed upload shows in the panel, not an alert: 413 too large with the size, 413 hidden by CORS, 500 on save for later; three compact lines: title, file and size (long names cut short), what to do; Try again, ✕, renaming clears it; fits 360px |
+| `upload.mjs` | Upload panel (the four buttons under "What would you like to do next?": one width, centred, spaced): choose files, unusable file listed and not uploaded (list opens, only cancel works), whole-page drop, collapsible list and merge order, name, the four buttons, upload progress, 10 files on a short screen keep the buttons in view, cancel & upload again |
 | `navbar-logo.mjs` | The Alignsys logo beside the menu button: hidden while the sidebar is open, shown once it's closed; fits a 360px phone |
 | `sidebar.mjs` | The dashboard sidebar starts closed; the edge tab opens and closes it on desktop and a 360px phone, the choice survives a reload, and on a phone a tap outside closes it |
 | `not-found.mjs` | 404 page: the address, Go to sign in / Go to dashboard, Go back; a used signing link shows the document; fits a 360px phone |

@@ -48,15 +48,17 @@ Select a document to see its details, or use the search and date filters above t
 1. Drop files anywhere on the dashboard, or select **Select File/s from Device**. Files up to 20 MB each: PDF, Word, Excel, PowerPoint, CSV, images and RTF.
 2. Your files are listed under **Uploaded files** as one line. Select **Show** to open the list: the files are numbered in the order they'll be merged into one PDF. Drag a file by its handle to change the order, preview it with the eye, or remove it with the cross. **Add files** adds more. With several files, type a **Name** for the merged PDF.
 3. A file that can't be used (an unsupported type, or over 20 MB) opens the list and is shown in red with the reason. Remove it to carry on.
-4. Select what happens next: **I want to sign myself now**, **I want to send to others to sign** or **I want to save for later**. **I want to cancel & upload again** clears the files.
+4. Under **What would you like to do next?**, select: **I want to sign myself now**, **I want to send to others to sign** or **I want to save for later**. **I want to cancel & upload again** clears the files.
 5. While the document is prepared you'll see the upload progress, then the conversion and merging step.
+6. If the upload fails, the panel says **Upload failed** and shows why, for example **Too large to send**, with the file and its size and what to do. Your files stay in the panel: select **Try again**, or remove a file or upload smaller copies first. The ✕ hides the message.
 
 ## Signing a document yourself
 
 1. After uploading, select **I want to sign myself now**. The document opens in the signing viewer.
 2. Choose where your signature goes:
    - **Sign with default signature** (if you've set a default) or **Sign** to choose one. While the page checks your saved signatures you'll briefly see "Checking your saved signatures…" in their place.
-   - In the signature window, pick a saved signature or stamp, or create one by drawing or uploading an image. You can add your email and the date and time to it, make it your default, or delete ones you no longer need.
+   - In the signature window each saved signature (or stamp) is a card. Your default comes first, with a blue outline and a **Default** tag: select **Use default**. The others are listed below it, with how many you have saved; if there are more than fit, scroll that list. To use another one, tap its name or preview; **Set as default** makes it your default, and the bin deletes it. Or select **Create new signature** to draw or upload one. You can add your email and the date and time to whatever you place.
+   - **Customize signature**, and **Replace Signature** once one is placed, open the signature window first; after you pick one, choose **Sign current page** or **Sign all pages**. Closing that window cancels.
 3. Click or tap the page where the signature should go. While you're placing it, the toolbar shows **Cancel** if you change your mind.
 4. Move it by dragging and resize it from the corner. **Place again** puts a copy of the same signature on the page.
 5. **Every page:** if you chose to sign all pages, a window asks you to confirm. **I understand, proceed** copies the signature to every page in the same position; **Abort** removes it.

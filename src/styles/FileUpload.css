@@ -13,6 +13,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+.fu-eyebrow.is-error { color: #b42318; }
 .fu-title {
   margin: 2px 0 0;
   font-size: 15px;
@@ -152,8 +153,10 @@
 .fu-name input { flex: 1; min-width: 0; border: none; outline: none; font: inherit; font-size: 13.5px; font-weight: 600; color: #101828; background: transparent; }
 .fu-name-ext { font-size: 12px; color: #98a2b3; }
 
-/* The four buttons */
-.fu-actions { display: flex; flex-direction: column; gap: 10px; }
+/* The four buttons: one width (fits the longest label), centred in the panel, with room
+   above them (24px with the panel gap) and 12px between them. */
+.fu-actions { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 300px; margin: 10px auto 0; }
+.fu-actions-title { margin: 0 0 -2px; text-align: center; font-size: 13px; font-weight: 600; color: #344054; }
 
 /* Preparing: real upload progress, then the server's step */
 .fu-steps { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #fff; border: 1px solid #e3e8ef; }

@@ -60,6 +60,7 @@ Tokens are per browser tab (`sessionStorage`), so closing the tab signs out.
 ## Talking to the backend
 
 - **`src/api/`** holds calls grouped by area: `accounts`, `documentFiles`, `licensing`, `otp`, `reports`. Each turns server errors into readable messages. New backend calls go here.
+- **Upload errors** on the dashboard go through `utils/uploadError.js` (`describeUploadError`), which turns the axios error (status, the backend's `error`/`detail`/`message`) into the reason shown in the upload panel. A 413 from the web server without CORS headers reaches the app as a network error, so that case names the total size too.
 - **Older components** still call axios directly with `config/env.js` addresses (about 16 files). Move a call into `src/api/` when you work on that component.
 - **Addresses** come only from `config/env.js` (backends) and `config/links.js` (public links, with defaults), both reading `.env`.
 
